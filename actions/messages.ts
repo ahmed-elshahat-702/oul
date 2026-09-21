@@ -3,6 +3,9 @@
 import { db } from "@/prisma/db";
 import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
+import { getRequestFingerprint } from "@/lib/fingerprint";
+import { checkMessageRateLimit } from "@/lib/rate-limit";
+import { containsBlockedKeyword } from "@/lib/keyword-filter";
 
 const MAX_MESSAGE_LENGTH = 1000;
 
@@ -19,9 +22,12 @@ export async function sendMessage(
   const recipientUsername = formData.get("recipientUsername") as string;
   const content = formData.get("content") as string;
 
-  if (!recipientUsername || !content) {
-    return { error: "messageEmpty" };
-  }
+  // First protection on anonymous writes; raw request data is never persisted.
+  const fingerprint = await getRequestFingerprint();
+  if (!fingerprint || !recipientUsername) return { error: "protectionUnavailable" };
+  const rateLimit = await checkMessageRateLimit(fingerprint, recipientUsername);
+  if (!rateLimit.allowed) return { error: rateLimit.reason === "limited" ? "rateLimited" : "protectionUnavailable" };
+  if (!content) return { error: "messageEmpty" };
 
   if (content.trim().length === 0) {
     return { error: "messageEmpty" };
@@ -40,6 +46,9 @@ export async function sendMessage(
     return { error: "userNotFound" };
   }
 
+  const isBlocked = await db.orm.public.BlockedFingerprint.where({ userId: recipient.id, fingerprint }).first();
+  if (isBlocked) return { error: "senderBlocked" };
+
   // Check privacy settings: does recipient accept messages?
   const privacy = recipient.privacySettings as { acceptMessages?: boolean } | null;
   if (privacy && privacy.acceptMessages === false) {
@@ -51,22 +60,31 @@ export async function sendMessage(
     userId: recipient.id,
   }).all();
 
-  const lowerContent = content.toLowerCase();
-  for (const filter of wordFilters) {
-    if (lowerContent.includes(filter.word.toLowerCase())) {
-      return { error: "messageFiltered" };
-    }
-  }
+  if (containsBlockedKeyword(content, wordFilters.map((filter) => filter.word))) return { error: "messageFiltered" };
 
-  // Create message with status = approved (Phase 1, no moderation queue yet)
-  // Placeholder fingerprint until Phase 2
+  // Phase 4 moves pending messages through the moderation queue before delivery.
   await db.orm.public.Message.create({
     recipientId: recipient.id,
     content: content.trim(),
-    senderFingerprint: "placeholder-no-fingerprint-yet",
-    status: "approved",
+    senderFingerprint: fingerprint,
+    status: "pending",
   });
 
+  return { success: true };
+}
+
+export async function blockSender(messageId: string): Promise<MessageState> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "unauthorized" };
+  const message = await db.orm.public.Message.where({ id: messageId }).first();
+  if (!message || message.recipientId !== session.user.id) return { error: "unauthorized" };
+
+  const existing = await db.orm.public.BlockedFingerprint.where({ userId: session.user.id, fingerprint: message.senderFingerprint }).first();
+  if (!existing) {
+    await db.orm.public.BlockedFingerprint.create({ userId: session.user.id, fingerprint: message.senderFingerprint });
+  }
+  revalidatePath("/inbox");
+  revalidatePath("/settings");
   return { success: true };
 }
 

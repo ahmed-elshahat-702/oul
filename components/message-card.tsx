@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteMessage } from "@/actions/messages";
+import { blockSender, deleteMessage } from "@/actions/messages";
 import { useState } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
@@ -25,6 +25,15 @@ export default function MessageCard({
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDeleted, setIsDeleted] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [isBlocking, setIsBlocking] = useState(false);
+
+  async function handleBlockSender() {
+    setIsBlocking(true);
+    const result = await blockSender(message.id);
+    setIsBlocking(false);
+    if (result?.success) toast.success(dict.inbox.senderBlocked);
+    else toast.error(dict.common.error);
+  }
 
   async function handleConfirmDelete() {
     setIsDeleting(true);
@@ -72,6 +81,13 @@ export default function MessageCard({
           aria-label={dict.common.delete}
         >
           {isDeleting ? dict.common.loading : dict.common.delete}
+        </button>
+        <button
+          onClick={handleBlockSender}
+          disabled={isBlocking}
+          className="text-xs text-muted-foreground hover:text-red-500 transition-colors disabled:opacity-50"
+        >
+          {isBlocking ? dict.common.loading : dict.inbox.blockSender}
         </button>
       </div>
 

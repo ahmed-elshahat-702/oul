@@ -34,7 +34,7 @@ app/
     moderation-webhook/route.ts   → only if the toxicity API is async/webhook-based
 
 actions/
-  messages.ts               → sendMessage, replyToMessage, deleteMessage, reportMessage
+  messages.ts               → sendMessage, blockSender, replyToMessage, deleteMessage, reportMessage
   users.ts                  → updateProfile, completeUsername
   moderation.ts             → internal helpers called by the worker
 
@@ -43,6 +43,7 @@ lib/
   redis.ts                  → Redis client singleton
   fingerprint.ts            → fingerprint generation + daily salt rotation
   rate-limit.ts             → rate-limit check helper
+  keyword-filter.ts         → synchronous system + recipient keyword filter
   queue.ts                  → BullMQ queue definitions
 
 worker/
@@ -59,7 +60,8 @@ middleware.ts                 → route protection + username-completion redirec
 ## Data flow summary
 
 **Send flow**: visitor opens `[username]` page (SSR) → submits Server Action
-`sendMessage` → fast sync keyword check → Redis rate-limit check (fingerprint) →
+`sendMessage` → derives a one-way daily fingerprint → Redis rate-limit check (fingerprint) →
+block-list check → fast synchronous keyword check →
 saved with `status = pending` → job pushed to BullMQ → Server Action returns
 immediately to the sender.
 

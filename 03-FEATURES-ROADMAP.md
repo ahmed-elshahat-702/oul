@@ -10,41 +10,47 @@ reality.
 - [ ] Wireframes: public profile, send-message form, inbox
 - [ ] Stack finalized, environments provisioned
 
-## Phase 1 — Core MVP
+## Phase 1 — Project scaffolding
+
+- [x] Next.js App Router project and base layout
+- [x] Prisma contract, emitted artifacts, and initial migration snapshot
+- [x] RTL/LTR locale infrastructure
+
+## Phase 2 — Core MVP
 
 - [ ] Auth: register/login (Credentials)
 - [ ] Public profile page (SSR) with shareable link
 - [ ] Send-message form (no protection layer yet)
 - [ ] Basic inbox: list + delete
 
-## Phase 2 — Abuse protection
+## Phase 3 — Abuse protection
 
-- [ ] Fingerprint generation (IP + UA + daily salt, hashed, no raw IP stored)
-- [ ] Redis-based rate limiting per fingerprint/recipient
-- [ ] Synchronous keyword filter
-- [ ] Block sender by fingerprint
+- [x] Fingerprint generation (IP + UA + daily salt, hashed, no raw IP stored)
+- [x] Redis-based rate limiting per fingerprint/recipient
+- [x] Synchronous keyword filter
+- [x] Block sender by fingerprint
 
-## Phase 3 — Moderation & notifications
+## Phase 4 — Moderation & notifications
 
 - [ ] BullMQ moderation queue + standalone worker process
 - [ ] External toxicity-classification API integration
 - [ ] Email notification on new (approved) message
 - [ ] "Reported" view in inbox + manual review action
 
-## Phase 4 — Social layer
+## Phase 5 — Social layer
 
 - [ ] Reply to a message (private or public)
 - [ ] Public replies shown on the profile page
 - [ ] One-click share (Web Share API / platform links)
 - [ ] Suggested-question prompts for senders (reduces blank-box friction)
 
-## Phase 5 — Analytics & privacy
+## Phase 6 — Analytics & privacy
 
 - [ ] Visitor/sender counters, peak-time stats for the recipient
 - [ ] Privacy levels (e.g. "only accept messages linked from followers")
 - [ ] Trust score for anonymous senders, derived from fingerprint history
 
-## Phase 6 — Differentiators (ongoing, post-launch)
+## Phase 7 — Differentiators (ongoing, post-launch)
 
 - [ ] Voice/video short replies
 - [ ] Full bilingual UI (Arabic RTL primary, English LTR secondary)

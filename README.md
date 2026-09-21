@@ -2,6 +2,19 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+### Required protection configuration
+
+Anonymous messaging is disabled unless both variables below are configured. Use a
+long random value for `FINGERPRINT_SECRET`; it is used only to HMAC the request's
+IP and user-agent with a daily rotation, and neither raw value is stored.
+
+```env
+REDIS_URL="redis://..."
+FINGERPRINT_SECRET="long-random-secret"
+# Optional comma-separated system keywords, e.g. BLOCKED_KEYWORDS="word1,word2"
+BLOCKED_KEYWORDS=""
+```
+
 First, run the development server:
 
 ```bash

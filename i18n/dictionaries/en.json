@@ -62,6 +62,9 @@
     "userNotFound": "User not found",
     "notAcceptingMessages": "This user is currently not accepting new messages",
     "messageFiltered": "This message contains words filtered by the recipient",
+    "rateLimited": "Too many messages. Please try again later.",
+    "protectionUnavailable": "Messages are temporarily unavailable. Please try again later.",
+    "senderBlocked": "You cannot send a message to this user.",
     "sendButton": "Send message"
   },
   "inbox": {
@@ -73,7 +76,9 @@
     "anonymous": "Anonymous",
     "shareYourLink": "Share your link",
     "yourLink": "Your personal link",
-    "messagesCount": "messages"
+    "messagesCount": "messages",
+    "blockSender": "Block sender",
+    "senderBlocked": "Sender blocked"
   },
   "landing": {
     "heroTitle": "Send and receive anonymous messages",

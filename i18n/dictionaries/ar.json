@@ -62,6 +62,9 @@
     "userNotFound": "المستخدم غير موجود",
     "notAcceptingMessages": "هذا المستخدم لا يستقبل رسائل جديدة حالياً",
     "messageFiltered": "تحتوي الرسالة على كلمات محظورة من قبل المستخدم",
+    "rateLimited": "تم إرسال رسائل كثيرة. يرجى المحاولة لاحقًا.",
+    "protectionUnavailable": "إرسال الرسائل غير متاح مؤقتًا. يرجى المحاولة لاحقًا.",
+    "senderBlocked": "لا يمكنك إرسال رسالة إلى هذا المستخدم.",
     "sendButton": "أرسل الرسالة"
   },
   "inbox": {
@@ -73,7 +76,9 @@
     "anonymous": "مجهول",
     "shareYourLink": "شارك رابطك",
     "yourLink": "رابطك الشخصي",
-    "messagesCount": "رسالة"
+    "messagesCount": "رسالة",
+    "blockSender": "حظر المرسل",
+    "senderBlocked": "تم حظر المرسل"
   },
   "landing": {
     "heroTitle": "أرسل واستقبل رسائل مجهولة",
