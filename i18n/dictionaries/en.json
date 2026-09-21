@@ -150,6 +150,7 @@
     "noGoogleAvatarFound": "No Google picture associated with this account",
     "fileTooLarge": "File size exceeds 5MB limit",
     "invalidFileType": "Unsupported file format (JPG, PNG, WebP only)",
-    "noFileUploaded": "Please select a file first"
+    "noFileUploaded": "Please select a file first",
+    "storageUnavailable": "File storage is temporarily unavailable. Please try again later."
   }
 }

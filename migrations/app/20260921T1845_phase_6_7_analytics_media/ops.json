@@ -1,0 +1,287 @@
+[
+  {
+    "id": "table.profile_visits",
+    "label": "Create table \"profile_visits\"",
+    "summary": "Creates table \"profile_visits\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "profile_visits"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"profile_visits\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"profile_visits\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"profile_visits\"",
+        "sql": "CREATE TABLE \"public\".\"profile_visits\" (\n  \"created_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"recipient_id\" text NOT NULL,\n  \"visited_day\" text NOT NULL,\n  \"visited_hour\" int4 NOT NULL,\n  \"visitor_fingerprint\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"profile_visits\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"profile_visits\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.messages.reply_media_type",
+    "label": "Add column \"reply_media_type\" to \"messages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reply_media_type",
+        "table": "messages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reply_media_type\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "messages",
+          "reply_media_type"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reply_media_type\"",
+        "sql": "ALTER TABLE \"public\".\"messages\" ADD COLUMN \"reply_media_type\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reply_media_type\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "messages",
+          "reply_media_type"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.messages.reply_media_url",
+    "label": "Add column \"reply_media_url\" to \"messages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reply_media_url",
+        "table": "messages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reply_media_url\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "messages",
+          "reply_media_url"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reply_media_url\"",
+        "sql": "ALTER TABLE \"public\".\"messages\" ADD COLUMN \"reply_media_url\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reply_media_url\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "messages",
+          "reply_media_url"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.profile_visits.profile_visits_recipient_id_visitor_fingerprint_visited_day_key",
+    "label": "Add unique constraint on \"profile_visits\" (recipient_id, visitor_fingerprint, visited_day)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "profile_visits_recipient_id_visitor_fingerprint_visited_day_key",
+        "table": "profile_visits"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"profile_visits_recipient_id_visitor_fingerprint_visited_day_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "profile_visits_recipient_id_visitor_fingerprint_visited_day_key",
+          "public",
+          "\"public\".\"profile_visits\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"profile_visits_recipient_id_visitor_fingerprint_visited_day_key\"",
+        "sql": "ALTER TABLE \"public\".\"profile_visits\" ADD CONSTRAINT \"profile_visits_recipient_id_visitor_fingerprint_visited_day_key\" UNIQUE (\"recipient_id\", \"visitor_fingerprint\", \"visited_day\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"profile_visits_recipient_id_visitor_fingerprint_visited_day_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "profile_visits_recipient_id_visitor_fingerprint_visited_day_key",
+          "public",
+          "\"public\".\"profile_visits\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.profile_visits.profile_visit_day_hour_1e5c596b",
+    "label": "Create index \"profile_visit_day_hour_1e5c596b\" on \"profile_visits\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "profile_visit_day_hour_1e5c596b",
+        "table": "profile_visits"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"profile_visit_day_hour_1e5c596b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"profile_visit_day_hour_1e5c596b\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"profile_visit_day_hour_1e5c596b\"",
+        "sql": "CREATE INDEX \"profile_visit_day_hour_1e5c596b\" ON \"public\".\"profile_visits\" (\"recipient_id\", \"visited_day\", \"visited_hour\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"profile_visit_day_hour_1e5c596b\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"profile_visit_day_hour_1e5c596b\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.profile_visits.profile_visits_recipient_id_idx_1e4ca6fd",
+    "label": "Create index \"profile_visits_recipient_id_idx_1e4ca6fd\" on \"profile_visits\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "profile_visits_recipient_id_idx_1e4ca6fd",
+        "table": "profile_visits"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"profile_visits_recipient_id_idx_1e4ca6fd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"profile_visits_recipient_id_idx_1e4ca6fd\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"profile_visits_recipient_id_idx_1e4ca6fd\"",
+        "sql": "CREATE INDEX \"profile_visits_recipient_id_idx_1e4ca6fd\" ON \"public\".\"profile_visits\" (\"recipient_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"profile_visits_recipient_id_idx_1e4ca6fd\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"profile_visits_recipient_id_idx_1e4ca6fd\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.profile_visits.profile_visits_recipient_id_fkey",
+    "label": "Add foreign key \"profile_visits_recipient_id_fkey\" on \"profile_visits\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "profile_visits_recipient_id_fkey",
+        "table": "profile_visits"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"profile_visits_recipient_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "profile_visits_recipient_id_fkey",
+          "public",
+          "\"public\".\"profile_visits\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"profile_visits_recipient_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"profile_visits\"\nADD CONSTRAINT \"profile_visits_recipient_id_fkey\"\nFOREIGN KEY (\"recipient_id\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"profile_visits_recipient_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "profile_visits_recipient_id_fkey",
+          "public",
+          "\"public\".\"profile_visits\""
+        ]
+      }
+    ]
+  }
+]

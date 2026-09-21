@@ -4,6 +4,7 @@ import { getLocale } from "@/lib/get-locale";
 import { getDictionary } from "@/i18n/get-dictionary";
 import SendMessageForm from "@/components/send-message-form";
 import type { Metadata } from "next";
+import { recordProfileVisit } from "@/lib/analytics";
 
 type Props = {
   params: Promise<{ username: string }>;
@@ -28,6 +29,7 @@ export default async function PublicProfilePage({ params }: Props) {
   if (!user) {
     notFound();
   }
+  await recordProfileVisit(user.id);
 
   // Get count of public replies (Phase 4 — currently 0)
   const publicReplies = await db.orm.public.Message.where({

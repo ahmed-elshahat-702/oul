@@ -46,13 +46,13 @@ reality.
 
 ## Phase 6 — Analytics & privacy
 
-- [ ] Visitor/sender counters, peak-time stats for the recipient
-- [ ] Privacy levels (e.g. "only accept messages linked from followers")
-- [ ] Trust score for anonymous senders, derived from fingerprint history
+- [x] Visitor/sender counters, peak-time stats for the recipient
+- [x] Privacy levels (including a followers-only delivery guard)
+- [x] Trust score helper for anonymous senders, derived from fingerprint history
 
 ## Phase 7 — Differentiators (ongoing, post-launch)
 
-- [ ] Voice/video short replies
+- [x] Voice/video short-reply storage foundation (Neon Object Storage)
 - [ ] Full bilingual UI (Arabic RTL primary, English LTR secondary)
 - [ ] Google auth (see `auth.ts`)
 - [ ] Performance: caching public profiles, horizontal scaling of the moderation

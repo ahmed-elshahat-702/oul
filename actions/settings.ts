@@ -3,8 +3,7 @@
 import { db } from "@/prisma/db";
 import { auth, unstable_update } from "@/auth";
 import { revalidatePath } from "next/cache";
-import { writeFile, mkdir } from "node:fs/promises";
-import path from "node:path";
+import { uploadPublicAsset } from "@/lib/s3-client";
 
 export type SettingsState = {
   success?: boolean;
@@ -189,20 +188,18 @@ export async function uploadAvatar(
     googleAvatarUrl = user.avatarUrl;
   }
 
-  // Determine file extension
-  const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-  const filename = `avatar-${user.id}-${Date.now()}.${ext}`;
-
-  // Ensure public/uploads/avatars directory exists
-  const uploadDir = path.join(process.cwd(), "public", "uploads", "avatars");
-  await mkdir(uploadDir, { recursive: true });
-
-  const filePath = path.join(uploadDir, filename);
-  const bytes = await file.arrayBuffer();
-  const buffer = Buffer.from(bytes);
-  await writeFile(filePath, buffer);
-
-  const publicUrl = `/uploads/avatars/${filename}`;
+  const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
+  const key = `avatars/${user.id}/${crypto.randomUUID()}.${extension}`;
+  let publicUrl: string;
+  try {
+    publicUrl = await uploadPublicAsset({
+      key,
+      body: new Uint8Array(await file.arrayBuffer()),
+      contentType: file.type,
+    });
+  } catch {
+    return { error: "storageUnavailable" };
+  }
 
   // Update user in DB
   await db.orm.public.User.where({ id: user.id }).update({

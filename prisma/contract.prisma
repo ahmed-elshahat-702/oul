@@ -31,6 +31,7 @@ model User {
   wordFilters         WordFilter[]
   accounts            Account[]
   sessions            Session[]
+  profileVisits       ProfileVisit[]
 
   @@map("users")
 }
@@ -45,6 +46,8 @@ model Message {
   toxicityScore     Float?        @map("toxicity_score")
   replyContent      String?       @map("reply_content")
   isReplyPublic     Boolean       @default(false) @map("is_reply_public")
+  replyMediaUrl     String?       @map("reply_media_url")
+  replyMediaType    String?       @map("reply_media_type")
   createdAt         DateTime      @default(now()) @map("created_at")
   updatedAt         temporal.updatedAt() @map("updated_at")
 
@@ -53,6 +56,20 @@ model Message {
   // أهم استعلام في المنصة: جلب رسائل مستلم معيّن مفلترة بالحالة ومرتبة بالتاريخ
   @@index([recipientId, status, createdAt])
   @@map("messages")
+}
+
+model ProfileVisit {
+  id                 String   @id @default(uuid())
+  recipientId        String   @map("recipient_id")
+  recipient          User     @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  visitorFingerprint String   @map("visitor_fingerprint")
+  visitedDay         String   @map("visited_day")
+  visitedHour        Int      @map("visited_hour")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  @@unique([recipientId, visitorFingerprint, visitedDay])
+  @@index([recipientId, visitedDay, visitedHour], name: "profile_visit_day_hour")
+  @@map("profile_visits")
 }
 
 model BlockedFingerprint {
@@ -131,4 +148,3 @@ model VerificationToken {
   @@unique([identifier, token])
   @@map("verification_tokens")
 }
-

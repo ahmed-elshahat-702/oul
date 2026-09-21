@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'8e27b3a194cb4a096c8b296020e8db3611469d262109b4bc14bd4fd9e52e7f07'>;
+  StorageHashBase<'283555b5d379ffa40fa964511c68aca99c1156b107c51550d626517070089c9c'>;
 export type ExecutionHash =
-  ExecutionHashBase<'1b64875fde58cc49e9e4a9c9be7408de9bb618fcafe376e1310b4d64c2757229'>;
+  ExecutionHashBase<'f0c9c31d66a972c998f56b041016fcfc42dc95a9a8be86bc2c0129f6f3fe2b6e'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -271,8 +271,18 @@ export type FieldOutputTypes = {
       readonly toxicityScore: CodecTypes['pg/float8@1']['output'] | null;
       readonly replyContent: CodecTypes['pg/text@1']['output'] | null;
       readonly isReplyPublic: CodecTypes['pg/bool@1']['output'];
+      readonly replyMediaUrl: CodecTypes['pg/text@1']['output'] | null;
+      readonly replyMediaType: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
+    readonly ProfileVisit: {
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly recipientId: CodecTypes['pg/text@1']['output'];
+      readonly visitorFingerprint: CodecTypes['pg/text@1']['output'];
+      readonly visitedDay: CodecTypes['pg/text@1']['output'];
+      readonly visitedHour: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly Report: {
       readonly id: CodecTypes['pg/text@1']['output'];
@@ -342,8 +352,18 @@ export type FieldInputTypes = {
       readonly toxicityScore: CodecTypes['pg/float8@1']['input'] | null;
       readonly replyContent: CodecTypes['pg/text@1']['input'] | null;
       readonly isReplyPublic: CodecTypes['pg/bool@1']['input'];
+      readonly replyMediaUrl: CodecTypes['pg/text@1']['input'] | null;
+      readonly replyMediaType: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly ProfileVisit: {
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly recipientId: CodecTypes['pg/text@1']['input'];
+      readonly visitorFingerprint: CodecTypes['pg/text@1']['input'];
+      readonly visitedDay: CodecTypes['pg/text@1']['input'];
+      readonly visitedHour: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly Report: {
       readonly id: CodecTypes['pg/text@1']['input'];
@@ -411,10 +431,20 @@ export type StorageColumnTypes = {
       readonly is_reply_public: CodecTypes['pg/bool@1']['output'];
       readonly recipient_id: CodecTypes['pg/text@1']['output'];
       readonly reply_content: CodecTypes['pg/text@1']['output'] | null;
+      readonly reply_media_type: CodecTypes['pg/text@1']['output'] | null;
+      readonly reply_media_url: CodecTypes['pg/text@1']['output'] | null;
       readonly sender_fingerprint: CodecTypes['pg/text@1']['output'];
       readonly status: 'pending' | 'approved' | 'flagged' | 'read' | 'starred';
       readonly toxicity_score: CodecTypes['pg/float8@1']['output'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
+    readonly profile_visits: {
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly recipient_id: CodecTypes['pg/text@1']['output'];
+      readonly visited_day: CodecTypes['pg/text@1']['output'];
+      readonly visited_hour: CodecTypes['pg/int4@1']['output'];
+      readonly visitor_fingerprint: CodecTypes['pg/text@1']['output'];
     };
     readonly reports: {
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -482,10 +512,20 @@ export type StorageColumnInputTypes = {
       readonly is_reply_public: CodecTypes['pg/bool@1']['input'];
       readonly recipient_id: CodecTypes['pg/text@1']['input'];
       readonly reply_content: CodecTypes['pg/text@1']['input'] | null;
+      readonly reply_media_type: CodecTypes['pg/text@1']['input'] | null;
+      readonly reply_media_url: CodecTypes['pg/text@1']['input'] | null;
       readonly sender_fingerprint: CodecTypes['pg/text@1']['input'];
       readonly status: 'pending' | 'approved' | 'flagged' | 'read' | 'starred';
       readonly toxicity_score: CodecTypes['pg/float8@1']['input'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly profile_visits: {
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly recipient_id: CodecTypes['pg/text@1']['input'];
+      readonly visited_day: CodecTypes['pg/text@1']['input'];
+      readonly visited_hour: CodecTypes['pg/int4@1']['input'];
+      readonly visitor_fingerprint: CodecTypes['pg/text@1']['input'];
     };
     readonly reports: {
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -538,10 +578,16 @@ export namespace Models {
     accounts: public_Account[];
     blockedFingerprints: public_BlockedFingerprint[];
     messages: public_Message[];
+    profileVisits: public_ProfileVisit[];
     sessions: public_Session[];
     wordFilters: public_WordFilter[];
     readonly [RelationKeys]?:
-      'accounts' | 'blockedFingerprints' | 'messages' | 'sessions' | 'wordFilters';
+      | 'accounts'
+      | 'blockedFingerprints'
+      | 'messages'
+      | 'profileVisits'
+      | 'sessions'
+      | 'wordFilters';
   };
   export type public_Message = {
     id: CodecTypes['pg/text@1']['output'];
@@ -552,11 +598,23 @@ export namespace Models {
     toxicityScore: CodecTypes['pg/float8@1']['output'] | null;
     replyContent: CodecTypes['pg/text@1']['output'] | null;
     isReplyPublic: CodecTypes['pg/bool@1']['output'];
+    replyMediaUrl: CodecTypes['pg/text@1']['output'] | null;
+    replyMediaType: CodecTypes['pg/text@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     recipient: public_User;
     reports: public_Report[];
     readonly [RelationKeys]?: 'recipient' | 'reports';
+  };
+  export type public_ProfileVisit = {
+    id: CodecTypes['pg/text@1']['output'];
+    recipientId: CodecTypes['pg/text@1']['output'];
+    visitorFingerprint: CodecTypes['pg/text@1']['output'];
+    visitedDay: CodecTypes['pg/text@1']['output'];
+    visitedHour: CodecTypes['pg/int4@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    recipient: public_User;
+    readonly [RelationKeys]?: 'recipient';
   };
   export type public_BlockedFingerprint = {
     id: CodecTypes['pg/text@1']['output'];
@@ -620,6 +678,7 @@ export declare const models: {
   public: {
     User: Models.public_User;
     Message: Models.public_Message;
+    ProfileVisit: Models.public_ProfileVisit;
     BlockedFingerprint: Models.public_BlockedFingerprint;
     WordFilter: Models.public_WordFilter;
     Report: Models.public_Report;
@@ -836,6 +895,16 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'pg/bool@1', false>;
                   };
                 };
+                readonly reply_media_url: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly reply_media_type: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly created_at: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -869,6 +938,75 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'messages';
+                    readonly columns: readonly ['recipient_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly profile_visits: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly recipient_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly visitor_fingerprint: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly visited_day: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly visited_hour: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['recipient_id', 'visitor_fingerprint', 'visited_day'];
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'profile_visit_day_hour_1e5c596b';
+                  readonly prefix: 'profile_visit_day_hour';
+                  readonly columns: readonly ['recipient_id', 'visited_day', 'visited_hour'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'profile_visits_recipient_id_idx_1e4ca6fd';
+                  readonly prefix: 'profile_visits_recipient_id_idx';
+                  readonly columns: readonly ['recipient_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'profile_visits';
                     readonly columns: readonly ['recipient_id'];
                   };
                   readonly target: {
@@ -1139,6 +1277,10 @@ type ContractBase = Omit<
   readonly roots: {
     readonly users: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly messages: { readonly namespace: 'public' & NamespaceId; readonly model: 'Message' };
+    readonly profile_visits: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProfileVisit';
+    };
     readonly blocked_fingerprints: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'BlockedFingerprint';
@@ -1318,6 +1460,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly replyMediaUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly replyMediaType: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1367,8 +1517,64 @@ type ContractBase = Omit<
                 readonly toxicityScore: { readonly column: 'toxicity_score' };
                 readonly replyContent: { readonly column: 'reply_content' };
                 readonly isReplyPublic: { readonly column: 'is_reply_public' };
+                readonly replyMediaUrl: { readonly column: 'reply_media_url' };
+                readonly replyMediaType: { readonly column: 'reply_media_type' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly ProfileVisit: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly recipientId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly visitorFingerprint: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly visitedDay: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly visitedHour: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly recipient: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['recipientId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'profile_visits';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly recipientId: { readonly column: 'recipient_id' };
+                readonly visitorFingerprint: { readonly column: 'visitor_fingerprint' };
+                readonly visitedDay: { readonly column: 'visited_day' };
+                readonly visitedHour: { readonly column: 'visited_hour' };
+                readonly createdAt: { readonly column: 'created_at' };
               };
             };
           };
@@ -1541,6 +1747,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'Message';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['recipientId'];
+                };
+              };
+              readonly profileVisits: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProfileVisit';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -1737,6 +1954,14 @@ type ContractBase = Omit<
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'instantNow' };
           readonly onUpdate: { readonly kind: 'generator'; readonly id: 'instantNow' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'profile_visits';
+            readonly column: 'id';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'uuidv4' };
         },
         {
           readonly ref: {

@@ -44,6 +44,8 @@ lib/
   fingerprint.ts            → fingerprint generation + daily salt rotation
   rate-limit.ts             → rate-limit check helper
   keyword-filter.ts         → synchronous system + recipient keyword filter
+  analytics.ts              → deduplicated anonymous profile-visit tracking
+  s3-client.ts              → Neon Object Storage adapter for avatars and reply media
   queue.ts                  → BullMQ queue definitions
 
 worker/

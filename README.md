@@ -15,6 +15,19 @@ FINGERPRINT_SECRET="long-random-secret"
 BLOCKED_KEYWORDS=""
 ```
 
+### Neon Object Storage for avatars
+
+Provision a public-read bucket (for example, `assets`) in Neon, then use its
+S3-compatible credentials. The AWS SDK reads `AWS_ACCESS_KEY_ID` and
+`AWS_SECRET_ACCESS_KEY` automatically.
+
+```env
+S3_BUCKET="assets"
+S3_ENDPOINT="https://your-neon-s3-endpoint"
+S3_PUBLIC_BASE_URL="https://your-public-assets-endpoint/assets"
+AWS_REGION="us-east-1"
+```
+
 First, run the development server:
 
 ```bash

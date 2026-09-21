@@ -16,6 +16,10 @@
       "model": "Message",
       "namespace": "public"
     },
+    "profile_visits": {
+      "model": "ProfileVisit",
+      "namespace": "public"
+    },
     "reports": {
       "model": "Report",
       "namespace": "public"
@@ -341,6 +345,20 @@
                   "kind": "scalar"
                 }
               },
+              "replyMediaType": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "replyMediaUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "senderFingerprint": {
                 "nullable": false,
                 "type": {
@@ -429,6 +447,12 @@
                 "replyContent": {
                   "column": "reply_content"
                 },
+                "replyMediaType": {
+                  "column": "reply_media_type"
+                },
+                "replyMediaUrl": {
+                  "column": "reply_media_url"
+                },
                 "senderFingerprint": {
                   "column": "sender_fingerprint"
                 },
@@ -444,6 +468,94 @@
               },
               "namespaceId": "public",
               "table": "messages"
+            }
+          },
+          "ProfileVisit": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "recipientId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "visitedDay": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "visitedHour": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "visitorFingerprint": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "recipient": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "recipientId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "recipientId": {
+                  "column": "recipient_id"
+                },
+                "visitedDay": {
+                  "column": "visited_day"
+                },
+                "visitedHour": {
+                  "column": "visited_hour"
+                },
+                "visitorFingerprint": {
+                  "column": "visitor_fingerprint"
+                }
+              },
+              "namespaceId": "public",
+              "table": "profile_visits"
             }
           },
           "Report": {
@@ -710,6 +822,21 @@
                 },
                 "to": {
                   "model": "Message",
+                  "namespace": "public"
+                }
+              },
+              "profileVisits": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "recipientId"
+                  ]
+                },
+                "to": {
+                  "model": "ProfileVisit",
                   "namespace": "public"
                 }
               },
@@ -1116,6 +1243,16 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "reply_media_type": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "reply_media_url": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "sender_fingerprint": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -1192,6 +1329,97 @@
                 ]
               },
               "uniques": []
+            },
+            "profile_visits": {
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "recipient_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "visited_day": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "visited_hour": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "visitor_fingerprint": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "recipient_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profile_visits"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "recipient_id",
+                    "visited_day",
+                    "visited_hour"
+                  ],
+                  "name": "profile_visit_day_hour_1e5c596b",
+                  "prefix": "profile_visit_day_hour",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "recipient_id"
+                  ],
+                  "name": "profile_visits_recipient_id_idx_1e4ca6fd",
+                  "prefix": "profile_visits_recipient_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "recipient_id",
+                    "visitor_fingerprint",
+                    "visited_day"
+                  ]
+                }
+              ]
             },
             "reports": {
               "checks": [
@@ -1537,10 +1765,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8e27b3a194cb4a096c8b296020e8db3611469d262109b4bc14bd4fd9e52e7f07"
+    "storageHash": "283555b5d379ffa40fa964511c68aca99c1156b107c51550d626517070089c9c"
   },
   "execution": {
-    "executionHash": "1b64875fde58cc49e9e4a9c9be7408de9bb618fcafe376e1310b4d64c2757229",
+    "executionHash": "f0c9c31d66a972c998f56b041016fcfc42dc95a9a8be86bc2c0129f6f3fe2b6e",
     "mutations": {
       "defaults": [
         {
@@ -1589,6 +1817,17 @@
             "column": "updated_at",
             "namespace": "public",
             "table": "messages"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "id",
+            "namespace": "public",
+            "table": "profile_visits"
           }
         },
         {

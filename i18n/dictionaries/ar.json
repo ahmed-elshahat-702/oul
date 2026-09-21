@@ -150,6 +150,7 @@
     "noGoogleAvatarFound": "لا توجد صورة Google مرتبطة بهذا الحساب",
     "fileTooLarge": "حجم الملف كبير جداً (الحد الأقصى 5 ميجابايت)",
     "invalidFileType": "نوع الملف غير مدعوم (JPG, PNG, WebP فقط)",
-    "noFileUploaded": "يرجى اختيار ملف أولاً"
+    "noFileUploaded": "يرجى اختيار ملف أولاً",
+    "storageUnavailable": "تخزين الملفات غير متاح مؤقتًا. يرجى المحاولة لاحقًا."
   }
 }

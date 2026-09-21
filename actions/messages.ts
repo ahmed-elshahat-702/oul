@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getRequestFingerprint } from "@/lib/fingerprint";
 import { checkMessageRateLimit } from "@/lib/rate-limit";
 import { containsBlockedKeyword } from "@/lib/keyword-filter";
+import { uploadPublicAsset } from "@/lib/s3-client";
 
 const MAX_MESSAGE_LENGTH = 1000;
 
@@ -50,8 +51,8 @@ export async function sendMessage(
   if (isBlocked) return { error: "senderBlocked" };
 
   // Check privacy settings: does recipient accept messages?
-  const privacy = recipient.privacySettings as { acceptMessages?: boolean } | null;
-  if (privacy && privacy.acceptMessages === false) {
+  const privacy = recipient.privacySettings as { acceptMessages?: boolean; messagePrivacy?: "anyone" | "followers" } | null;
+  if (privacy && (privacy.acceptMessages === false || privacy.messagePrivacy === "followers")) {
     return { error: "notAcceptingMessages" };
   }
 
@@ -70,6 +71,23 @@ export async function sendMessage(
     status: "pending",
   });
 
+  return { success: true };
+}
+
+export async function uploadReplyMedia(messageId: string, formData: FormData): Promise<MessageState> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "unauthorized" };
+  const message = await db.orm.public.Message.where({ id: messageId }).first();
+  if (!message || message.recipientId !== session.user.id) return { error: "unauthorized" };
+  const file = formData.get("media") as File | null;
+  if (!file || file.size === 0 || file.size > 15 * 1024 * 1024) return { error: "invalidMedia" };
+  if (!["audio/mpeg", "audio/mp4", "audio/webm", "video/mp4", "video/webm"].includes(file.type)) return { error: "invalidMedia" };
+  const extension = file.type.includes("webm") ? "webm" : file.type.includes("mpeg") ? "mp3" : "mp4";
+  try {
+    const url = await uploadPublicAsset({ key: `replies/${session.user.id}/${message.id}/${crypto.randomUUID()}.${extension}`, body: new Uint8Array(await file.arrayBuffer()), contentType: file.type });
+    await db.orm.public.Message.where({ id: message.id }).update({ replyMediaUrl: url, replyMediaType: file.type });
+  } catch { return { error: "storageUnavailable" }; }
+  revalidatePath("/inbox");
   return { success: true };
 }
 
