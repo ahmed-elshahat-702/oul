@@ -36,6 +36,12 @@ export default async function DashboardLayout({
                 {dict.nav.inbox}
               </Link>
               <Link
+                href="/analytics"
+                className="text-sm font-medium text-muted-foreground hover:text-primary-600 transition-colors"
+              >
+                {dict.nav.analytics}
+              </Link>
+              <Link
                 href="/settings"
                 className="text-sm font-medium text-muted-foreground hover:text-primary-600 transition-colors"
               >
@@ -69,13 +75,19 @@ export default async function DashboardLayout({
           <div className="flex items-center justify-around py-2">
             <Link
               href="/inbox"
-              className="text-sm font-medium text-foreground hover:text-primary-600 px-4 py-1"
+              className="text-sm font-medium text-foreground hover:text-primary-600 px-3 py-1"
             >
               {dict.nav.inbox}
             </Link>
             <Link
+              href="/analytics"
+              className="text-sm font-medium text-muted-foreground hover:text-primary-600 px-3 py-1"
+            >
+              {dict.nav.analytics}
+            </Link>
+            <Link
               href="/settings"
-              className="text-sm font-medium text-muted-foreground hover:text-primary-600 px-4 py-1"
+              className="text-sm font-medium text-muted-foreground hover:text-primary-600 px-3 py-1"
             >
               {dict.nav.settings}
             </Link>

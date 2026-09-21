@@ -18,10 +18,10 @@ reality.
 
 ## Phase 2 — Core MVP
 
-- [ ] Auth: register/login (Credentials)
-- [ ] Public profile page (SSR) with shareable link
-- [ ] Send-message form (no protection layer yet)
-- [ ] Basic inbox: list + delete
+- [x] Auth: register/login (Credentials)
+- [x] Public profile page (SSR) with shareable link
+- [x] Send-message form (no protection layer yet)
+- [x] Basic inbox: list + delete
 
 ## Phase 3 — Abuse protection
 
@@ -32,17 +32,17 @@ reality.
 
 ## Phase 4 — Moderation & notifications
 
-- [ ] BullMQ moderation queue + standalone worker process
-- [ ] External toxicity-classification API integration
-- [ ] Email notification on new (approved) message
-- [ ] "Reported" view in inbox + manual review action
+- [x] BullMQ moderation queue + standalone worker process
+- [ ] External toxicity-classification API integration (deferred: to be integrated later)
+- [x] Email notification on new (approved) message
+- [x] "Reported" view in inbox + manual review action
 
 ## Phase 5 — Social layer
 
-- [ ] Reply to a message (private or public)
-- [ ] Public replies shown on the profile page
-- [ ] One-click share (Web Share API / platform links)
-- [ ] Suggested-question prompts for senders (reduces blank-box friction)
+- [x] Reply to a message (private or public)
+- [x] Public replies shown on the profile page
+- [x] One-click share (Web Share API / platform links)
+- [x] Suggested-question prompts for senders (reduces blank-box friction)
 
 ## Phase 6 — Analytics & privacy
 
@@ -53,8 +53,8 @@ reality.
 ## Phase 7 — Differentiators (ongoing, post-launch)
 
 - [x] Voice/video short-reply storage foundation (Neon Object Storage)
-- [ ] Full bilingual UI (Arabic RTL primary, English LTR secondary)
-- [ ] Google auth (see `auth.ts`)
+- [x] Full bilingual UI (Arabic RTL primary, English LTR secondary)
+- [x] Google auth (see `auth.ts`)
 - [ ] Performance: caching public profiles, horizontal scaling of the moderation
       worker under load
 

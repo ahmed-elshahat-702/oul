@@ -7,6 +7,8 @@ import { getRequestFingerprint } from "@/lib/fingerprint";
 import { checkMessageRateLimit } from "@/lib/rate-limit";
 import { containsBlockedKeyword } from "@/lib/keyword-filter";
 import { uploadPublicAsset } from "@/lib/s3-client";
+import { enqueueModerationJob } from "@/lib/queue";
+import { processModerationJob } from "@/actions/moderation";
 
 const MAX_MESSAGE_LENGTH = 1000;
 
@@ -63,14 +65,91 @@ export async function sendMessage(
 
   if (containsBlockedKeyword(content, wordFilters.map((filter) => filter.word))) return { error: "messageFiltered" };
 
-  // Phase 4 moves pending messages through the moderation queue before delivery.
-  await db.orm.public.Message.create({
+  // Create pending message record
+  const created = await db.orm.public.Message.create({
     recipientId: recipient.id,
     content: content.trim(),
     senderFingerprint: fingerprint,
     status: "pending",
   });
 
+  // Enqueue moderation job; fallback to direct process if worker/queue is offline
+  const enqueued = await enqueueModerationJob(created.id, recipient.id);
+  if (!enqueued) {
+    await processModerationJob(created.id, recipient.id);
+  }
+
+  return { success: true };
+}
+
+// ── Reply to message (auth required, ownership verified) ───────────────
+
+export async function replyToMessage(
+  messageId: string,
+  replyContent: string,
+  isReplyPublic: boolean
+): Promise<MessageState> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "unauthorized" };
+
+  const message = await db.orm.public.Message.where({ id: messageId }).first();
+  if (!message || message.recipientId !== session.user.id) return { error: "unauthorized" };
+
+  const trimmed = replyContent.trim();
+  if (trimmed.length > MAX_MESSAGE_LENGTH) return { error: "messageTooLong" };
+
+  await db.orm.public.Message.where({ id: messageId }).update({
+    replyContent: trimmed || null,
+    isReplyPublic: Boolean(isReplyPublic),
+  });
+
+  const user = await db.orm.public.User.where({ id: session.user.id }).first();
+  if (user?.username) {
+    revalidatePath(`/${user.username}`);
+  }
+  revalidatePath("/inbox");
+  return { success: true };
+}
+
+// ── Star / Favorite message (auth required, ownership verified) ─────────
+
+export async function toggleStarMessage(messageId: string): Promise<MessageState> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "unauthorized" };
+
+  const message = await db.orm.public.Message.where({ id: messageId }).first();
+  if (!message || message.recipientId !== session.user.id) return { error: "unauthorized" };
+
+  const newStatus = message.status === "starred" ? "approved" : "starred";
+  await db.orm.public.Message.where({ id: messageId }).update({
+    status: newStatus,
+  });
+
+  revalidatePath("/inbox");
+  return { success: true };
+}
+
+// ── Report message (auth required, ownership verified) ─────────────────
+
+export async function reportMessage(messageId: string, reason: string): Promise<MessageState> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "unauthorized" };
+
+  const message = await db.orm.public.Message.where({ id: messageId }).first();
+  if (!message || message.recipientId !== session.user.id) return { error: "unauthorized" };
+
+  await db.orm.public.Report.create({
+    messageId,
+    reason: reason?.trim() || "inappropriate",
+    status: "pending",
+  });
+
+  // Move message status to flagged so it's separated from the main inbox
+  await db.orm.public.Message.where({ id: messageId }).update({
+    status: "flagged",
+  });
+
+  revalidatePath("/inbox");
   return { success: true };
 }
 
