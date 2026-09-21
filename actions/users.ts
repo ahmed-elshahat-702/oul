@@ -2,7 +2,7 @@
 
 import { db } from "@/prisma/db";
 import bcrypt from "bcryptjs";
-import { signIn, signOut, auth } from "@/auth";
+import { signIn, signOut, auth, unstable_update } from "@/auth";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 
@@ -157,7 +157,17 @@ export async function completeUsername(
 
   await db.orm.public.User.where({ id: session.user.id }).update({ username });
 
-  // Redirect to inbox — the JWT will be refreshed on next request
+  try {
+    await unstable_update({
+      user: {
+        username,
+      },
+    });
+  } catch {
+    // Non-fatal if session cookie update doesn't succeed synchronously
+  }
+
+  // Redirect to inbox
   redirect("/inbox");
 }
 
