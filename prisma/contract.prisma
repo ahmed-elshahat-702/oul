@@ -1,0 +1,134 @@
+// use prisma-8
+
+
+enum MessageStatus {
+  pending
+  approved
+  flagged
+  read
+  starred
+}
+
+enum ReportStatus {
+  pending
+  reviewed
+}
+
+model User {
+  id              String   @id @default(uuid())
+  // اختياري: مستخدم جوجل الجديد ما يكون عنده username لحد ما يكمّل بروفايله
+  username        String?  @unique
+  email           String   @unique
+  // اختياري: مستخدم جوجل ما يمتلك كلمة مرور عندنا أصلًا
+  passwordHash    String?  @map("password_hash")
+  avatarUrl       String?  @map("avatar_url")
+  bio             String?
+  privacySettings Json?    @map("privacy_settings")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  messages            Message[]            @relation("RecipientMessages")
+  blockedFingerprints BlockedFingerprint[]
+  wordFilters         WordFilter[]
+  accounts            Account[]
+  sessions            Session[]
+
+  @@map("users")
+}
+
+model Message {
+  id                String        @id @default(uuid())
+  recipientId       String        @map("recipient_id")
+  recipient         User          @relation("RecipientMessages", fields: [recipientId], references: [id], onDelete: Cascade)
+  content           String
+  senderFingerprint String        @map("sender_fingerprint")
+  status            MessageStatus @default(pending)
+  toxicityScore     Float?        @map("toxicity_score")
+  replyContent      String?       @map("reply_content")
+  isReplyPublic     Boolean       @default(false) @map("is_reply_public")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         temporal.updatedAt() @map("updated_at")
+
+  reports Report[]
+
+  // أهم استعلام في المنصة: جلب رسائل مستلم معيّن مفلترة بالحالة ومرتبة بالتاريخ
+  @@index([recipientId, status, createdAt])
+  @@map("messages")
+}
+
+model BlockedFingerprint {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fingerprint String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  // يمنع تكرار نفس fingerprint لنفس المستخدم، ويسرّع الفحص عند كل رسالة واردة
+  @@unique([userId, fingerprint])
+  @@map("blocked_fingerprints")
+}
+
+model WordFilter {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("word_filters")
+}
+
+model Report {
+  id         String       @id @default(uuid())
+  messageId  String       @map("message_id")
+  message    Message      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  reason     String
+  status     ReportStatus @default(pending)
+  reviewedAt DateTime?    @map("reviewed_at")
+  createdAt  DateTime     @default(now()) @map("created_at")
+
+  @@map("reports")
+}
+
+// النماذج الثلاثة التالية قياسية ويتطلبها @auth/prisma-adapter حرفيًا بهذا الشكل
+// حتى لو كانت الجلسة نفسها JWT — Account ضروري فعليًا لربط حساب جوجل،
+// وSession وVerificationToken مطلوبان لتوافق نوع الـ adapter رغم عدم استخدامهما مباشرة هنا
+model Account {
+  id                String  @id @default(uuid())
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+

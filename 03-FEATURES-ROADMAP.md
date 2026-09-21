@@ -1,0 +1,71 @@
+# Features Roadmap
+
+This is the single source of truth for what exists, what's next, and what's a future
+differentiator. Update the status column as work lands — don't let this drift from
+reality.
+
+## Phase 0 — Planning & design
+
+- [ ] Full database schema (`prisma/contract.prisma`)
+- [ ] Wireframes: public profile, send-message form, inbox
+- [ ] Stack finalized, environments provisioned
+
+## Phase 1 — Core MVP
+
+- [ ] Auth: register/login (Credentials)
+- [ ] Public profile page (SSR) with shareable link
+- [ ] Send-message form (no protection layer yet)
+- [ ] Basic inbox: list + delete
+
+## Phase 2 — Abuse protection
+
+- [ ] Fingerprint generation (IP + UA + daily salt, hashed, no raw IP stored)
+- [ ] Redis-based rate limiting per fingerprint/recipient
+- [ ] Synchronous keyword filter
+- [ ] Block sender by fingerprint
+
+## Phase 3 — Moderation & notifications
+
+- [ ] BullMQ moderation queue + standalone worker process
+- [ ] External toxicity-classification API integration
+- [ ] Email notification on new (approved) message
+- [ ] "Reported" view in inbox + manual review action
+
+## Phase 4 — Social layer
+
+- [ ] Reply to a message (private or public)
+- [ ] Public replies shown on the profile page
+- [ ] One-click share (Web Share API / platform links)
+- [ ] Suggested-question prompts for senders (reduces blank-box friction)
+
+## Phase 5 — Analytics & privacy
+
+- [ ] Visitor/sender counters, peak-time stats for the recipient
+- [ ] Privacy levels (e.g. "only accept messages linked from followers")
+- [ ] Trust score for anonymous senders, derived from fingerprint history
+
+## Phase 6 — Differentiators (ongoing, post-launch)
+
+- [ ] Voice/video short replies
+- [ ] Full bilingual UI (Arabic RTL primary, English LTR secondary)
+- [ ] Google auth (see `auth.ts`)
+- [ ] Performance: caching public profiles, horizontal scaling of the moderation
+      worker under load
+
+## Guide for adding a new feature idea
+
+When a new feature request comes in (from the user or as an AI suggestion), evaluate
+it against these questions before scoping it:
+
+1. **Does it touch the anonymity guarantee?** Anything that could let a recipient or
+   a third party de-anonymize a sender needs explicit, careful design — don't bolt it
+   on casually.
+2. **Does it need a schema change?** If yes, it belongs in this file as its own
+   checklist item with the migration named, and `02-ARCHITECTURE.md` updated if it
+   changes the folder structure.
+3. **Does it need real-time behavior?** Most of this app is fine as request/response
+   SSR + Server Actions. Only add WebSockets/streaming if a feature genuinely
+   requires live updates (e.g. a live inbox counter) — don't introduce that
+   complexity speculatively.
+4. **Which phase does it belong to?** Add it under the right phase above rather than
+   inventing a new "misc" section — keeps the roadmap scannable.
