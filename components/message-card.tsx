@@ -8,7 +8,7 @@ type MessageCardProps = {
   message: {
     id: string;
     content: string;
-    createdAt: Date;
+    createdAt: Date | string;
     status: string;
   };
   dict: Dictionary;

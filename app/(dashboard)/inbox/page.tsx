@@ -15,12 +15,19 @@ export default async function InboxPage() {
 
   // Fetch messages for the current user, excluding flagged messages
   // Ordered by newest first
-  const messages = await db.orm.public.Message.where({
+  const rawMessages = await db.orm.public.Message.where({
     recipientId: session.user.id,
   })
     .where((m) => m.status.neq("flagged"))
     .orderBy((m) => m.createdAt.desc())
     .all();
+
+  const messages = rawMessages.map((m) => ({
+    id: m.id,
+    content: m.content,
+    createdAt: m.createdAt ? new Date(m.createdAt.toString()) : new Date(),
+    status: m.status,
+  }));
 
   // Build the profile link
   const headersList = await headers();

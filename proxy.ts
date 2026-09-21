@@ -30,16 +30,6 @@ export const proxy = auth((req) => {
     return NextResponse.redirect(new URL("/login", nextUrl));
   }
 
-  // Force username completion for authenticated users without a username
-  if (isLoggedIn && !username && isDashboard) {
-    return NextResponse.redirect(new URL("/complete-profile", nextUrl));
-  }
-
-  // If on complete-profile but already has username, redirect to inbox
-  if (isCompleteProfile && isLoggedIn && username) {
-    return NextResponse.redirect(new URL("/inbox", nextUrl));
-  }
-
   // If on complete-profile but not logged in, redirect to login
   if (isCompleteProfile && !isLoggedIn) {
     return NextResponse.redirect(new URL("/login", nextUrl));
