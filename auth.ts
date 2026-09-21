@@ -4,9 +4,8 @@ import Google from "next-auth/providers/google";
 import { db, Prisma8Adapter } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
-  // الـ adapter هنا مسؤول فقط عن ربط الحسابات والمستخدمين،
-  // مش عن تخزين الجلسات — لأن الجلسة هنا JWT مش database session
+export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
+  secret: process.env.AUTH_SECRET,
   adapter: Prisma8Adapter(),
 
   session: {
@@ -49,8 +48,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      // لا نفعّل allowDangerousEmailAccountLinking: لو فيه حساب credentials
-      // بنفس الإيميل، جوجل ينشئ حساب منفصل بدل ما يندمج تلقائيًا — أأمن
+      allowDangerousEmailAccountLinking: true,
     }),
   ],
 
@@ -59,15 +57,23 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = user.id;
-        // من Credentials: username موجود دائمًا
-        // من Google أول مرة: username = null (المستخدم لسه ما كمّل بروفايله)
         token.username = (user as { username?: string | null }).username ?? null;
       }
 
-      // يُستدعى من الكلايينت عبر update() بعد ما المستخدم يحدد username
-      // في صفحة "أكمل بروفايلك" بعد أول تسجيل دخول بجوجل
-      if (trigger === "update" && session?.username) {
-        token.username = session.username;
+      if (trigger === "update") {
+        if (session?.username) {
+          token.username = session.username;
+        } else if (session?.user?.username) {
+          token.username = session.user.username;
+        }
+      }
+
+      // If token still has no username, query DB once so the token syncs
+      if (!token.username && token.id) {
+        const dbUser = await db.orm.public.User.where({ id: token.id as string }).first();
+        if (dbUser?.username) {
+          token.username = dbUser.username;
+        }
       }
 
       return token;
