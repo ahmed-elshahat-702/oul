@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { registerUser, signInWithGoogle, type AuthState } from "@/actions/users";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { toast } from "@/components/ui/toast";
 
 export default function RegisterForm({ dict }: { dict: Dictionary }) {
   const [state, formAction, isPending] = useActionState<AuthState, FormData>(
@@ -14,6 +15,14 @@ export default function RegisterForm({ dict }: { dict: Dictionary }) {
   const errorMessage = state?.error
     ? dict.auth[state.error as keyof typeof dict.auth] || dict.auth.registerError
     : null;
+
+  const lastShownErrorRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (errorMessage && errorMessage !== lastShownErrorRef.current) {
+      lastShownErrorRef.current = errorMessage;
+      toast.error(errorMessage);
+    }
+  }, [errorMessage]);
 
   return (
     <div className="space-y-6">

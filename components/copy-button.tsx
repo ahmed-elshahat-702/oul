@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "@/components/ui/toast";
 
 export function CopyButtonClient({
   text,
@@ -17,6 +18,7 @@ export function CopyButtonClient({
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
+      toast.success(copiedLabel);
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // Fallback for older browsers
@@ -27,6 +29,7 @@ export function CopyButtonClient({
       document.execCommand("copy");
       document.body.removeChild(textarea);
       setCopied(true);
+      toast.success(copiedLabel);
       setTimeout(() => setCopied(false), 2000);
     }
   }

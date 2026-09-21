@@ -3,6 +3,8 @@
 import { deleteMessage } from "@/actions/messages";
 import { useState } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import ConfirmDialog from "@/components/ui/confirm-dialog";
+import { toast } from "@/components/ui/toast";
 
 type MessageCardProps = {
   message: {
@@ -22,16 +24,20 @@ export default function MessageCard({
 }: MessageCardProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDeleted, setIsDeleted] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
-  async function handleDelete() {
-    if (!confirm(dict.inbox.deleteConfirm)) return;
-
+  async function handleConfirmDelete() {
     setIsDeleting(true);
     const result = await deleteMessage(message.id);
+    setIsDeleting(false);
+    setShowConfirm(false);
+
     if (result?.success) {
       setIsDeleted(true);
+      toast.success(dict.inbox.messageDeleted);
+    } else {
+      toast.error(dict.common.error);
     }
-    setIsDeleting(false);
   }
 
   if (isDeleted) return null;
@@ -60,7 +66,7 @@ export default function MessageCard({
         </div>
 
         <button
-          onClick={handleDelete}
+          onClick={() => setShowConfirm(true)}
           disabled={isDeleting}
           className="text-xs text-muted-foreground hover:text-red-500 transition-colors disabled:opacity-50"
           aria-label={dict.common.delete}
@@ -68,6 +74,19 @@ export default function MessageCard({
           {isDeleting ? dict.common.loading : dict.common.delete}
         </button>
       </div>
+
+      {/* Confirmation modal */}
+      <ConfirmDialog
+        isOpen={showConfirm}
+        title={dict.common.delete}
+        description={dict.inbox.deleteConfirm}
+        confirmLabel={dict.common.delete}
+        cancelLabel={dict.common.cancel}
+        isDestructive={true}
+        isLoading={isDeleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setShowConfirm(false)}
+      />
     </div>
   );
 }

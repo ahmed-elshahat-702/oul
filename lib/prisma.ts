@@ -14,6 +14,7 @@ export function Prisma8Adapter(): Adapter {
       const user = await db.orm.public.User.create({
         email: data.email,
         avatarUrl: data.image ?? null,
+        privacySettings: data.image ? { googleAvatarUrl: data.image } : null,
       });
 
       return {

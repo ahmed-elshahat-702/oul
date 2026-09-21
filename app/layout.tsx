@@ -27,6 +27,8 @@ export const metadata: Metadata = {
     "منصة للرسائل المجهولة - أنشئ حسابك واحصل على رابط خاص لاستقبال رسائل مجهولة من أي شخص",
 };
 
+import { ToastProvider } from "@/components/ui/toast";
+
 export default async function RootLayout({
   children,
 }: {
@@ -41,7 +43,9 @@ export default async function RootLayout({
       dir={dir}
       className={`${cairo.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <ToastProvider>{children}</ToastProvider>
+      </body>
     </html>
   );
 }

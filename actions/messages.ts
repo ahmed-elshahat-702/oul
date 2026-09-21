@@ -40,6 +40,24 @@ export async function sendMessage(
     return { error: "userNotFound" };
   }
 
+  // Check privacy settings: does recipient accept messages?
+  const privacy = recipient.privacySettings as { acceptMessages?: boolean } | null;
+  if (privacy && privacy.acceptMessages === false) {
+    return { error: "notAcceptingMessages" };
+  }
+
+  // Check recipient's word filters
+  const wordFilters = await db.orm.public.WordFilter.where({
+    userId: recipient.id,
+  }).all();
+
+  const lowerContent = content.toLowerCase();
+  for (const filter of wordFilters) {
+    if (lowerContent.includes(filter.word.toLowerCase())) {
+      return { error: "messageFiltered" };
+    }
+  }
+
   // Create message with status = approved (Phase 1, no moderation queue yet)
   // Placeholder fingerprint until Phase 2
   await db.orm.public.Message.create({

@@ -4,6 +4,7 @@ import { getLocale } from "@/lib/get-locale";
 import { getDictionary } from "@/i18n/get-dictionary";
 import MessageCard from "@/components/message-card";
 import { CopyButtonClient } from "@/components/copy-button";
+import InboxRefreshButton from "@/components/inbox-refresh-button";
 import { headers } from "next/headers";
 
 export default async function InboxPage() {
@@ -60,9 +61,15 @@ export default async function InboxPage() {
       {/* Inbox header */}
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">{dict.inbox.title}</h1>
-        <span className="text-sm text-muted-foreground">
-          {messages.length} {dict.inbox.messagesCount}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted-foreground">
+            {messages.length} {dict.inbox.messagesCount}
+          </span>
+          <InboxRefreshButton
+            refreshLabel={dict.common.loading === "Loading..." ? "Refresh" : "تحديث"}
+            refreshedLabel={dict.common.loading === "Loading..." ? "Messages refreshed" : "تم تحديث الرسائل"}
+          />
+        </div>
       </div>
 
       {/* Messages list */}
