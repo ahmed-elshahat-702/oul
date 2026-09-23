@@ -70,7 +70,9 @@ export default function SettingsClient({
   >("profile");
 
   // Profile / Avatar state
-  const [currentAvatarUrl, setCurrentAvatarUrl] = useState(user.avatarUrl || "");
+  const [currentAvatarUrl, setCurrentAvatarUrl] = useState(
+    user.avatarUrl || "",
+  );
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [bio, setBio] = useState(user.bio || "");
@@ -83,8 +85,12 @@ export default function SettingsClient({
   // Username change state
   const [currentUsername, setCurrentUsername] = useState(user.username || "");
   const [newUsername, setNewUsername] = useState(user.username || "");
-  const [canChangeUsername, setCanChangeUsername] = useState(user.canChangeUsername);
-  const [daysRemaining, setDaysRemaining] = useState(user.daysUntilUsernameChange);
+  const [canChangeUsername, setCanChangeUsername] = useState(
+    user.canChangeUsername,
+  );
+  const [daysRemaining, setDaysRemaining] = useState(
+    user.daysUntilUsernameChange,
+  );
   const [showUsernameConfirm, setShowUsernameConfirm] = useState(false);
   const [isChangingUsername, startChangingUsername] = useTransition();
   const [usernameAvailability, setUsernameAvailability] = useState<
@@ -190,7 +196,8 @@ export default function SettingsClient({
     startRestoringGoogle(async () => {
       const result = await restoreGoogleAvatar();
       if (result?.success) {
-        const restoredUrl = (result.data?.avatarUrl as string) || user.googleAvatarUrl;
+        const restoredUrl =
+          (result.data?.avatarUrl as string) || user.googleAvatarUrl;
         if (restoredUrl) {
           setCurrentAvatarUrl(restoredUrl);
         }
@@ -452,7 +459,9 @@ export default function SettingsClient({
                       disabled={isUploadingAvatar}
                       className="px-4 py-2 text-sm font-medium rounded-xl bg-primary-600 text-white hover:bg-primary-700 transition-colors disabled:opacity-50"
                     >
-                      {isUploadingAvatar ? dict.common.loading : dict.settings.uploadAvatar}
+                      {isUploadingAvatar
+                        ? dict.common.loading
+                        : dict.settings.uploadAvatar}
                     </button>
                   )}
 
@@ -482,7 +491,9 @@ export default function SettingsClient({
                           fill="#EA4335"
                         />
                       </svg>
-                      {isRestoringGoogle ? "..." : dict.settings.useGoogleAvatar}
+                      {isRestoringGoogle
+                        ? "..."
+                        : dict.settings.useGoogleAvatar}
                     </button>
                   )}
 
@@ -534,7 +545,9 @@ export default function SettingsClient({
               disabled={isSavingProfile}
               className="rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50"
             >
-              {isSavingProfile ? dict.common.loading : dict.settings.saveProfile}
+              {isSavingProfile
+                ? dict.common.loading
+                : dict.settings.saveProfile}
             </button>
           </form>
 
@@ -577,7 +590,9 @@ export default function SettingsClient({
       {activeTab === "username" && (
         <div className="bg-card border border-border rounded-2xl p-6 space-y-6">
           <div>
-            <h3 className="text-lg font-bold">{dict.settings.changeUsername}</h3>
+            <h3 className="text-lg font-bold">
+              {dict.settings.changeUsername}
+            </h3>
             <p className="text-sm text-muted-foreground mt-1">
               @{currentUsername}
             </p>
@@ -596,7 +611,10 @@ export default function SettingsClient({
               <span className="text-base shrink-0">⏳</span>
               <div>
                 <p className="font-semibold">
-                  {dict.settings.usernameCooldown.replace("{days}", String(daysRemaining))}
+                  {dict.settings.usernameCooldown.replace(
+                    "{days}",
+                    String(daysRemaining),
+                  )}
                 </p>
               </div>
             </div>
@@ -609,7 +627,7 @@ export default function SettingsClient({
                 {dict.auth.chooseUsername}
               </label>
               <div className="relative">
-                <span className="absolute inset-y-0 start-3 flex items-center text-muted-foreground text-sm">
+                <span className="absolute inset-y-0 inset-s-3 flex items-center text-muted-foreground text-sm">
                   @
                 </span>
                 <input
@@ -626,7 +644,9 @@ export default function SettingsClient({
               {/* Feedback */}
               <div className="mt-1.5 text-xs">
                 {usernameAvailability === "checking" && (
-                  <span className="text-muted-foreground">{dict.common.loading}</span>
+                  <span className="text-muted-foreground">
+                    {dict.common.loading}
+                  </span>
                 )}
                 {usernameAvailability === "available" && (
                   <span className="text-green-600 dark:text-green-400">
@@ -742,7 +762,9 @@ export default function SettingsClient({
             className="bg-card border border-border rounded-2xl p-6 space-y-6"
           >
             <div>
-              <h3 className="text-lg font-bold">{dict.settings.privacyOptions}</h3>
+              <h3 className="text-lg font-bold">
+                {dict.settings.privacyOptions}
+              </h3>
             </div>
 
             <div className="space-y-4">
@@ -788,7 +810,9 @@ export default function SettingsClient({
               disabled={isSavingPrivacy}
               className="rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50"
             >
-              {isSavingPrivacy ? dict.common.loading : dict.settings.savePrivacy}
+              {isSavingPrivacy
+                ? dict.common.loading
+                : dict.settings.savePrivacy}
             </button>
           </form>
 
@@ -804,7 +828,9 @@ export default function SettingsClient({
       {activeTab === "blocked" && (
         <div className="bg-card border border-border rounded-2xl p-6 space-y-6">
           <div>
-            <h3 className="text-lg font-bold">{dict.settings.blockedSenders}</h3>
+            <h3 className="text-lg font-bold">
+              {dict.settings.blockedSenders}
+            </h3>
             <p className="text-sm text-muted-foreground mt-1">
               {dict.settings.blockedSendersDesc}
             </p>
