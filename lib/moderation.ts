@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/prisma/db";
 import { sendNewMessageNotificationEmail } from "@/lib/email";
-import { sendPushToUser } from "@/actions/push-notifications";
+import { sendPushToUser } from "@/lib/web-push";
 
 /**
  * Moderation job processing function.

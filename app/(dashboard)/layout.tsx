@@ -5,6 +5,7 @@ import { signOutAction } from "@/actions/users";
 import LocaleSwitcher from "@/components/ui/locale-switcher";
 import Link from "next/link";
 import Image from "next/image";
+import AutoPushPrompt from "@/components/auto-push-prompt";
 
 export default async function DashboardLayout({
   children,
@@ -110,6 +111,7 @@ export default async function DashboardLayout({
 
       {/* Page content */}
       <main className="flex-1 max-w-4xl mx-auto w-full px-4 py-6">
+        <AutoPushPrompt dict={dict} />
         {children}
       </main>
     </div>

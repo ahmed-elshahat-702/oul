@@ -228,7 +228,11 @@
     "installApp": "Install Oul on your device",
     "installAppDesc": "Install the app on your home screen for quick access and instant alerts",
     "installBtn": "Install Now",
-    "iosInstallInstructions": "To install on iOS: tap the Share button ⎋ then 'Add to Home Screen ⊞'"
+    "iosInstallInstructions": "To install on iOS: tap the Share button ⎋ then 'Add to Home Screen ⊞'",
+    "pushNotificationsPromptTitle": "Enable Push Notifications",
+    "pushNotificationsPromptDesc": "Get instant alerts on your device whenever someone sends you a new message!",
+    "enablePushNow": "Enable Notifications Now",
+    "later": "Later"
   },
   "analytics": {
     "title": "Analytics",

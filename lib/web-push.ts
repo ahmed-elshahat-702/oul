@@ -1,5 +1,6 @@
 import "server-only";
 import webpush from "web-push";
+import { db } from "@/prisma/db";
 
 const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY;
@@ -73,5 +74,67 @@ export async function sendWebPush(
     }
     console.error("[WebPush] Error sending push notification:", error);
     return { success: false, shouldRemove: false, error };
+  }
+}
+
+/**
+ * Send push notifications to all valid subscriptions for a specific user ID.
+ * Automatically cleans up any subscriptions that return 404 or 410 (expired/uninstalled).
+ */
+export async function sendPushToUser(
+  userId: string,
+  payload: PushNotificationPayload,
+): Promise<{ sent: number; failed: number }> {
+  try {
+    const user = await db.orm.public.User.where({ id: userId }).first();
+    if (!user) return { sent: 0, failed: 0 };
+
+    const privacy = (user.privacySettings as Record<string, unknown>) || {};
+    // If user explicitly disabled push notifications, do not send
+    if (privacy.pushNotifications === false) {
+      return { sent: 0, failed: 0 };
+    }
+
+    const subscriptions = (privacy.pushSubscriptions as StoredPushSubscription[]) || [];
+    if (!subscriptions || subscriptions.length === 0) {
+      return { sent: 0, failed: 0 };
+    }
+
+    let sent = 0;
+    let failed = 0;
+    const endpointsToRemove: string[] = [];
+
+    await Promise.all(
+      subscriptions.map(async (sub) => {
+        const res = await sendWebPush(sub, payload);
+        if (res.success) {
+          sent++;
+        } else {
+          failed++;
+          if (res.shouldRemove) {
+            endpointsToRemove.push(sub.endpoint);
+          }
+        }
+      }),
+    );
+
+    // Prune invalid / expired endpoints
+    if (endpointsToRemove.length > 0) {
+      const remainingSubs = subscriptions.filter(
+        (s) => !endpointsToRemove.includes(s.endpoint),
+      );
+      await db.orm.public.User.where({ id: userId }).update({
+        privacySettings: {
+          ...privacy,
+          pushSubscriptions: remainingSubs,
+          ...(remainingSubs.length === 0 ? { pushNotifications: false } : {}),
+        } as any,
+      });
+    }
+
+    return { sent, failed };
+  } catch (error) {
+    console.error("[Push Notifications] Error in sendPushToUser:", error);
+    return { sent: 0, failed: 0 };
   }
 }

@@ -73,11 +73,10 @@ export async function sendMessage(
     status: "pending",
   });
 
-  // Enqueue moderation job; fallback to direct process if worker/queue is offline
-  const enqueued = await enqueueModerationJob(created.id, recipient.id);
-  if (!enqueued) {
-    await processModerationJob(created.id, recipient.id);
-  }
+  // Process moderation and dispatch push/email notifications immediately
+  await processModerationJob(created.id, recipient.id);
+  // Also enqueue for async queue processing if worker is configured
+  await enqueueModerationJob(created.id, recipient.id);
 
   return { success: true };
 }
