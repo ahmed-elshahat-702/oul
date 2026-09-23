@@ -10,6 +10,7 @@ type InboxClientProps = {
   trustScoreMap: Record<string, number>;
   dict: Dictionary;
   locale: string;
+  username?: string;
 };
 
 type TabType = "all" | "starred" | "replied" | "reported";
@@ -19,6 +20,7 @@ export default function InboxClient({
   trustScoreMap,
   dict,
   locale,
+  username,
 }: InboxClientProps) {
   const [activeTab, setActiveTab] = useState<TabType>("all");
 
@@ -156,6 +158,7 @@ export default function InboxClient({
               trustScore={trustScoreMap[message.id] ?? 50}
               dict={dict}
               locale={locale}
+              username={username}
             />
           ))}
         </div>

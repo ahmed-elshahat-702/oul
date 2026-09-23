@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { toast } from "@/components/ui/toast";
+import StoryCardModal from "@/components/story-card-modal";
 
 type ShareProfileProps = {
   profileUrl: string;
@@ -16,6 +17,7 @@ export default function ShareProfile({
   dict,
 }: ShareProfileProps) {
   const [copied, setCopied] = useState(false);
+  const [showStoryModal, setShowStoryModal] = useState(false);
 
   const shareText = `${dict.social.shareDescription} @${username}`;
 
@@ -94,6 +96,15 @@ export default function ShareProfile({
 
       {/* Platform share shortcuts */}
       <div className="flex items-center flex-wrap gap-2 pt-2 border-t border-primary-200/60 dark:border-primary-800/60">
+        <button
+          onClick={() => setShowStoryModal(true)}
+          type="button"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white text-xs font-semibold shadow-sm transition-all"
+        >
+          <span>📸</span>
+          <span>{dict.social?.storyCardBtn || "بطاقة ستوري"}</span>
+        </button>
+
         {typeof navigator !== "undefined" && "share" in navigator && (
           <button
             onClick={handleNativeShare}
@@ -135,6 +146,15 @@ export default function ShareProfile({
           <span>{dict.social.shareOnTelegram}</span>
         </a>
       </div>
+
+      <StoryCardModal
+        isOpen={showStoryModal}
+        onClose={() => setShowStoryModal(false)}
+        dict={dict}
+        type="profile"
+        username={username}
+        profileUrl={profileUrl}
+      />
     </div>
   );
 }

@@ -86,6 +86,7 @@ export default async function InboxPage() {
         trustScoreMap={trustScoreMap}
         dict={dict}
         locale={locale}
+        username={username}
       />
     </div>
   );

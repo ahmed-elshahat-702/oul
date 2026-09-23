@@ -14,9 +14,28 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
+  const user = await db.orm.public.User.where({ username }).first();
+
+  const title = `@${username} | أرسل لي رسالة صريحة ومجهولة - قول`;
+  const description =
+    user?.bio && user.bio.trim().length > 0
+      ? user.bio
+      : `أرسل رسالة صريحة وسرية لـ @${username} دون معرفة هويتك على منصة قول.`;
+
   return {
-    title: `@${username} - قول`,
-    description: `أرسل رسالة مجهولة لـ @${username}`,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "profile",
+      username,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
 }
 

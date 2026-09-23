@@ -13,6 +13,7 @@ import { dismissReportAction, approveFlaggedMessageAction } from "@/actions/mode
 import type { Dictionary } from "@/i18n/get-dictionary";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { toast } from "@/components/ui/toast";
+import StoryCardModal from "@/components/story-card-modal";
 
 export type MessageData = {
   id: string;
@@ -31,6 +32,7 @@ type MessageCardProps = {
   trustScore?: number;
   dict: Dictionary;
   locale: string;
+  username?: string;
 };
 
 export default function MessageCard({
@@ -38,9 +40,11 @@ export default function MessageCard({
   trustScore = 50,
   dict,
   locale,
+  username,
 }: MessageCardProps) {
   const [status, setStatus] = useState(message.status);
   const [isStarred, setIsStarred] = useState(message.status === "starred");
+  const [showStoryModal, setShowStoryModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDeleted, setIsDeleted] = useState(false);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
@@ -280,17 +284,28 @@ export default function MessageCard({
               <span>💬</span>
               <span>{dict.inbox.yourReply}</span>
             </span>
-            <span
-              className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
-                savedIsPublic
-                  ? "bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300"
-                  : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-              }`}
-            >
-              {savedIsPublic
-                ? dict.inbox.publicReplyBadge
-                : dict.inbox.privateReplyBadge}
-            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowStoryModal(true)}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-600 dark:text-purple-400 hover:text-purple-700 bg-purple-100/70 dark:bg-purple-950/50 px-2 py-0.5 rounded-full transition-colors"
+                title="مشاركة كبطاقة ستوري"
+              >
+                <span>📸</span>
+                <span>{dict.social?.storyCardBtn || "ستوري"}</span>
+              </button>
+              <span
+                className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                  savedIsPublic
+                    ? "bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300"
+                    : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                }`}
+              >
+                {savedIsPublic
+                  ? dict.inbox.publicReplyBadge
+                  : dict.inbox.privateReplyBadge}
+              </span>
+            </div>
           </div>
           <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
             {savedReply}
@@ -396,6 +411,17 @@ export default function MessageCard({
           >
             <span>↩️</span>
             <span>{savedReply ? dict.inbox.reply : dict.inbox.reply}</span>
+          </button>
+
+          {/* Share to Story button */}
+          <button
+            type="button"
+            onClick={() => setShowStoryModal(true)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 font-medium transition-colors"
+            title="مشاركة كبطاقة ستوري"
+          >
+            <span>📸</span>
+            <span>{dict.social?.storyCardBtn || "ستوري"}</span>
           </button>
 
           {/* If flagged, show restore button */}
@@ -520,6 +546,17 @@ export default function MessageCard({
           </div>
         </div>
       )}
+
+      {/* Story Card Modal */}
+      <StoryCardModal
+        isOpen={showStoryModal}
+        onClose={() => setShowStoryModal(false)}
+        dict={dict}
+        type="message"
+        username={username || "user"}
+        messageContent={message.content}
+        replyContent={savedReply || undefined}
+      />
     </div>
   );
 }
