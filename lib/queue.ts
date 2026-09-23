@@ -10,7 +10,7 @@ declare global {
 }
 
 export function getBullMQRedisConnection(): Redis | null {
-  const url = process.env["REDIS_URL"];
+  const url = process.env.REDIS_URL;
   if (!url) return null;
   if (!globalThis.bullmqRedisConnection) {
     globalThis.bullmqRedisConnection = new Redis(url, {
@@ -43,7 +43,10 @@ export function getModerationQueue(): Queue | null {
   return globalThis.moderationQueue;
 }
 
-export async function enqueueModerationJob(messageId: string, recipientId: string) {
+export async function enqueueModerationJob(
+  messageId: string,
+  recipientId: string,
+) {
   try {
     const queue = getModerationQueue();
     if (!queue) return false;

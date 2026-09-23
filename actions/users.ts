@@ -1,11 +1,8 @@
 "use server";
 
 import { db } from "@/prisma/db";
-import bcrypt from "bcryptjs";
-import { signIn, signOut, auth, unstable_update } from "@/auth";
-import { AuthError } from "next-auth";
+import { auth, neonAuth } from "@/auth";
 import { redirect } from "next/navigation";
-
 import { RESERVED_USERNAMES, USERNAME_REGEX } from "@/lib/constants";
 
 // ── Types for useActionState ──────────────────────────────────────────
@@ -42,79 +39,110 @@ export async function registerUser(
     return { error: "passwordTooShort" };
   }
 
-  // Check email uniqueness
-  const existingEmail = await db.orm.public.User.where({ email }).first();
-  if (existingEmail) {
-    return { error: "emailExists" };
-  }
-
-  // Check username uniqueness
+  // Check username uniqueness in app DB
   const existingUsername = await db.orm.public.User.where({ username }).first();
   if (existingUsername) {
     return { error: "usernameTaken" };
   }
 
-  // Create user — password hashed with bcrypt (cost factor 10)
-  const passwordHash = await bcrypt.hash(password, 10);
-  await db.orm.public.User.create({
-    email,
-    username,
-    passwordHash,
-  });
-
-  // Auto sign-in after registration
-  try {
-    await signIn("credentials", {
-      email,
-      password,
-      redirectTo: "/inbox",
-    });
-  } catch (error) {
-    if (error instanceof AuthError) {
-      return { error: "loginError" };
-    }
-    // Re-throw non-auth errors (including NEXT_REDIRECT from successful sign-in)
-    throw error;
+  // Check email uniqueness in app DB
+  const existingEmail = await db.orm.public.User.where({ email }).first();
+  if (existingEmail) {
+    return { error: "emailExists" };
   }
 
-  return null;
+  // Sign up using Neon Auth
+  const { data, error } = await neonAuth.signUp.email({
+    email,
+    password,
+    name: username,
+  });
+
+  if (error || !data?.user) {
+    const errorMsg = error?.message?.toLowerCase() || "";
+    if (errorMsg.includes("already") || errorMsg.includes("exist")) {
+      return { error: "emailExists" };
+    }
+    return { error: error?.message || "registerError" };
+  }
+
+  // Create corresponding user profile in database
+  await db.orm.public.User.create({
+    id: data.user.id,
+    email,
+    username,
+    avatarUrl: data.user.image ?? null,
+  });
+
+  redirect("/inbox");
 }
 
-// ── Sign in with credentials ──────────────────────────────────────────
+// ── Sign in with email and password ───────────────────────────────────
 
 export async function signInWithCredentials(
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
-  try {
-    await signIn("credentials", {
-      email: (formData.get("email") as string)?.trim().toLowerCase(),
-      password: formData.get("password") as string,
-      redirectTo: "/inbox",
-    });
-  } catch (error) {
-    if (error instanceof AuthError) {
-      return { error: "loginError" };
-    }
-    throw error;
+  const email = (formData.get("email") as string)?.trim().toLowerCase();
+  const password = formData.get("password") as string;
+
+  if (!email || !password) {
+    return { error: "allFieldsRequired" };
   }
 
-  return null;
+  const { data, error } = await neonAuth.signIn.email({
+    email,
+    password,
+  });
+
+  if (error || !data?.user) {
+    return { error: "loginError" };
+  }
+
+  // Ensure DB user record exists
+  const existingUser = await db.orm.public.User.where({
+    id: data.user.id,
+  }).first();
+  if (!existingUser) {
+    const byEmail = await db.orm.public.User.where({
+      email: data.user.email,
+    }).first();
+    if (!byEmail) {
+      await db.orm.public.User.create({
+        id: data.user.id,
+        email: data.user.email,
+        username: null,
+      });
+    }
+  }
+
+  redirect("/inbox");
 }
 
 // ── Sign in with Google ───────────────────────────────────────────────
 
 export async function signInWithGoogle() {
-  await signIn("google", { redirectTo: "/inbox" });
+  const appUrl = process.env.AUTH_URL || "http://localhost:3000";
+  const callbackURL = `${appUrl}/inbox`;
+
+  const result = await neonAuth.signIn.social({
+    provider: "google",
+    callbackURL,
+  });
+
+  if (result.data?.url) {
+    redirect(result.data.url);
+  }
 }
 
 // ── Sign out ──────────────────────────────────────────────────────────
 
 export async function signOutAction() {
-  await signOut({ redirectTo: "/" });
+  await neonAuth.signOut();
+  redirect("/");
 }
 
-// ── Complete username (for Google users) ──────────────────────────────
+// ── Complete username (for new OAuth users) ───────────────────────────
 
 export async function completeUsername(
   _prevState: AuthState,
@@ -136,23 +164,12 @@ export async function completeUsername(
   }
 
   const existing = await db.orm.public.User.where({ username }).first();
-  if (existing) {
+  if (existing && existing.id !== session.user.id) {
     return { error: "usernameTaken" };
   }
 
   await db.orm.public.User.where({ id: session.user.id }).update({ username });
 
-  try {
-    await unstable_update({
-      user: {
-        username,
-      },
-    });
-  } catch {
-    // Non-fatal if session cookie update doesn't succeed synchronously
-  }
-
-  // Redirect to inbox
   redirect("/inbox");
 }
 

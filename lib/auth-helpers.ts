@@ -15,12 +15,12 @@ export async function requireAuth() {
 
 /**
  * Require an authenticated session with a completed profile (username set).
- * Checks the database as the source of truth to avoid stale JWT issues.
+ * Checks the database as the source of truth.
  * Redirects to /login if not authenticated, or /complete-profile if no username.
  */
 export async function requireCompleteProfile() {
   const session = await requireAuth();
-  let username = (session.user as { username?: string | null }).username;
+  let username = session.user.username;
 
   if (!username) {
     const dbUser = await db.orm.public.User.where({ id: session.user.id }).first();

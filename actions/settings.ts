@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/prisma/db";
-import { auth, unstable_update } from "@/auth";
+import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
 import { uploadPublicAsset } from "@/lib/s3-client";
 
@@ -110,17 +110,6 @@ export async function updateUsername(
     },
   });
 
-  // Update session JWT
-  try {
-    await unstable_update({
-      user: {
-        username: newUsername,
-      },
-    });
-  } catch (e) {
-    console.error("Session update error:", e);
-  }
-
   if (oldUsername) {
     revalidatePath(`/${oldUsername}`);
   }
@@ -165,13 +154,20 @@ export async function uploadAvatar(
   // Preserve Google avatar if current avatar is Google and not saved yet
   const privacy = (user.privacySettings as Record<string, unknown>) || {};
   let googleAvatarUrl = privacy.googleAvatarUrl as string | undefined;
-  if (
-    !googleAvatarUrl &&
-    user.avatarUrl &&
-    (user.avatarUrl.includes("googleusercontent.com") ||
-      user.avatarUrl.includes("google.com"))
-  ) {
-    googleAvatarUrl = user.avatarUrl;
+  if (!googleAvatarUrl) {
+    if (
+      session.user?.image &&
+      (session.user.image.includes("googleusercontent.com") ||
+        session.user.image.includes("google.com"))
+    ) {
+      googleAvatarUrl = session.user.image;
+    } else if (
+      user.avatarUrl &&
+      (user.avatarUrl.includes("googleusercontent.com") ||
+        user.avatarUrl.includes("google.com"))
+    ) {
+      googleAvatarUrl = user.avatarUrl;
+    }
   }
 
   const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
@@ -220,9 +216,15 @@ export async function restoreGoogleAvatar(): Promise<SettingsState> {
   const privacy = (user.privacySettings as Record<string, unknown>) || {};
   let googleAvatarUrl = privacy.googleAvatarUrl as string | undefined;
 
-  // If not yet in privacySettings, check accounts table or previous URL
+  // If not yet in privacySettings, check session image or existing URL
   if (!googleAvatarUrl) {
     if (
+      session.user?.image &&
+      (session.user.image.includes("googleusercontent.com") ||
+        session.user.image.includes("google.com"))
+    ) {
+      googleAvatarUrl = session.user.image;
+    } else if (
       user.avatarUrl &&
       (user.avatarUrl.includes("googleusercontent.com") ||
         user.avatarUrl.includes("google.com"))
@@ -248,7 +250,7 @@ export async function restoreGoogleAvatar(): Promise<SettingsState> {
   }
   revalidatePath("/settings");
 
-  return { success: true, message: "googleAvatarRestored" };
+  return { success: true, message: "googleAvatarRestored", data: { avatarUrl: googleAvatarUrl } };
 }
 
 // ── 5. Remove Avatar ─────────────────────────────────────────────────
@@ -264,13 +266,20 @@ export async function removeAvatar(): Promise<SettingsState> {
 
   const privacy = (user.privacySettings as Record<string, unknown>) || {};
   let googleAvatarUrl = privacy.googleAvatarUrl as string | undefined;
-  if (
-    !googleAvatarUrl &&
-    user.avatarUrl &&
-    (user.avatarUrl.includes("googleusercontent.com") ||
-      user.avatarUrl.includes("google.com"))
-  ) {
-    googleAvatarUrl = user.avatarUrl;
+  if (!googleAvatarUrl) {
+    if (
+      session.user?.image &&
+      (session.user.image.includes("googleusercontent.com") ||
+        session.user.image.includes("google.com"))
+    ) {
+      googleAvatarUrl = session.user.image;
+    } else if (
+      user.avatarUrl &&
+      (user.avatarUrl.includes("googleusercontent.com") ||
+        user.avatarUrl.includes("google.com"))
+    ) {
+      googleAvatarUrl = user.avatarUrl;
+    }
   }
 
   await db.orm.public.User.where({ id: user.id }).update({

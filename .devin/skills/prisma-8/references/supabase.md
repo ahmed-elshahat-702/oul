@@ -112,9 +112,9 @@ import contractJson from "./contract.json" with { type: "json" };
 
 export const db = await supabase<Contract>({
   contractJson,
-  url: process.env["DATABASE_URL"], // direct Postgres connection — see pitfalls
-  jwksUrl: process.env["SUPABASE_JWKS_URL"], // https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json
-  // Legacy HS256 projects use jwtSecret: process.env['SUPABASE_JWT_SECRET'] instead — exactly one of the two.
+  url: process.env.DATABASE_URL, // direct Postgres connection — see pitfalls
+  jwksUrl: process.env.SUPABASE_JWKS_URL, // https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json
+  // Legacy HS256 projects use jwtSecret: process.env.SUPABASE_JWT_SECRET instead — exactly one of the two.
 });
 ```
 

@@ -29,7 +29,7 @@ This skill covers the **runtime entry point** — `db.ts` — and how to compose
 - **The façade's runtime factory is the only surface user-authored `db.ts` imports from.** Each factory is a _default_ export. For Postgres: `import postgres from '@internal/postgres/runtime'`; SQLite: `import sqlite from '@internal/sqlite/runtime'`; Mongo: `import mongo from '@internal/mongo/runtime'`. The factory signature is `<Target><Contract>(options)` — a single type parameter (the `Contract` type from `contract.d.ts`), and one options object.
 - **Lazy connect.** The factory does not connect to the database synchronously. Static query surfaces (`db.sql`, `db.orm`) are available immediately; the driver / pool is instantiated on the first call that needs a runtime (or when you explicitly call `await db.connect({ url })`). This is why `db.ts` can be imported in modules that load before the env is ready.
 - **Middleware composes in order.** The first middleware in the `middleware: [...]` array runs _outermost_ — its `beforeQuery` sees the operation first, and `interceptQuery` hooks are consulted in registration order with the first non-`undefined` result winning. Register a cache first so it gets first claim on a hit. Every middleware's `afterQuery` still fires on a cache hit, with `result.source: 'middleware'`.
-- **`prisma.config.ts` vs `.env`.** The config (`definePrismaConfig({ orm: ormConfig({ contract, db, extensions, migrations }) })` — see `references/contract.md`) is for static project shape: contract path, installed extensions, migrations directory, default connection string. `.env` is for per-environment values (`DATABASE_URL`, secrets). Nothing reads `.env` on its own: the scaffolded `prisma.config.ts` starts with `import 'dotenv/config'`, and that import is what loads `.env` into `process.env` before the config (and the CLI running it) reads `process.env['DATABASE_URL']`. Keep the import; a config without it sees no `.env` values. Hardcoding `DATABASE_URL` in the config file leaks credentials and bypasses per-env overrides.
+- **`prisma.config.ts` vs `.env`.** The config (`definePrismaConfig({ orm: ormConfig({ contract, db, extensions, migrations }) })` — see `references/contract.md`) is for static project shape: contract path, installed extensions, migrations directory, default connection string. `.env` is for per-environment values (`DATABASE_URL`, secrets). Nothing reads `.env` on its own: the scaffolded `prisma.config.ts` starts with `import 'dotenv/config'`, and that import is what loads `.env` into `process.env` before the config (and the CLI running it) reads `process.env.DATABASE_URL`. Keep the import; a config without it sees no `.env` values. Hardcoding `DATABASE_URL` in the config file leaks credentials and bypasses per-env overrides.
 - **Build-system / dev-server integration is a separate skill.** `vite dev` auto-emit lives in `references/build.md`. The runtime side (this skill) reads `contract.json` / `contract.d.ts` regardless of how they got onto disk, so the two skills compose cleanly.
 
 ## Workflow — Basic `db.ts`
@@ -46,7 +46,7 @@ import contractJson from "./contract.json" with { type: "json" };
 
 export const db = postgres<Contract>({
   contractJson,
-  url: process.env["DATABASE_URL"]!,
+  url: process.env.DATABASE_URL!,
 });
 ```
 
@@ -189,7 +189,7 @@ import contractJson from "./contract.json" with { type: "json" };
 
 export const db = postgres<Contract>({
   contractJson,
-  url: process.env["DATABASE_URL"],
+  url: process.env.DATABASE_URL,
   middleware: [
     lints({
       severities: {
@@ -225,7 +225,7 @@ import {
 
 export const db = postgres<Contract>({
   contractJson,
-  url: process.env["DATABASE_URL"]!,
+  url: process.env.DATABASE_URL!,
   middleware: [
     createCacheMiddleware({ maxEntries: 1_000 }),
     lints(),
@@ -263,7 +263,7 @@ The concept: the runtime takes one of three binding shapes — `url`, `pg` (a pr
 // Default — URL string, factory constructs the pool.
 postgres<Contract>({
   contractJson,
-  url: process.env["DATABASE_URL"],
+  url: process.env.DATABASE_URL,
   poolOptions: {
     connectionTimeoutMillis: 20_000,
     idleTimeoutMillis: 30_000,
@@ -272,7 +272,7 @@ postgres<Contract>({
 
 // BYO pool — pass a pg.Pool you already created.
 import { Pool } from "pg";
-const pool = new Pool({ connectionString: process.env["DATABASE_URL"] });
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 postgres<Contract>({ contractJson, pg: pool });
 ```
 
@@ -282,14 +282,14 @@ The `url` and `pg` keys are mutually exclusive at the type level; passing both e
 
 ## Workflow — Per-environment config (dev vs prod)
 
-The concept: one `DATABASE_URL` per environment; the rest of the `db.ts` shape is the same. For middleware divergence (e.g. strict lints in dev only), branch in `db.ts` on `process.env['NODE_ENV']`.
+The concept: one `DATABASE_URL` per environment; the rest of the `db.ts` shape is the same. For middleware divergence (e.g. strict lints in dev only), branch in `db.ts` on `process.env.NODE_ENV`.
 
 ```typescript
-const isProd = process.env["NODE_ENV"] === "production";
+const isProd = process.env.NODE_ENV === "production";
 
 export const db = postgres<Contract>({
   contractJson,
-  url: process.env["DATABASE_URL"]!,
+  url: process.env.DATABASE_URL!,
   middleware: isProd
     ? [slowQueryWarning({ thresholdMs: 250 })]
     : [
@@ -331,7 +331,7 @@ import contractJson from "./contract.json" with { type: "json" };
 
 export const db = mongo<Contract>({
   contractJson,
-  url: process.env["DATABASE_URL"],
+  url: process.env.DATABASE_URL,
 });
 ```
 

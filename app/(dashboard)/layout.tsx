@@ -54,9 +54,19 @@ export default async function DashboardLayout({
             <LocaleSwitcher currentLocale={locale} />
 
             {/* User info */}
-            <span className="text-sm text-muted-foreground hidden sm:inline">
-              @{username}
-            </span>
+            <div className="flex items-center gap-2">
+              {session.user.avatarUrl ? (
+                <img
+                  src={session.user.avatarUrl}
+                  alt={username || ""}
+                  className="w-7 h-7 rounded-full object-cover border border-border shrink-0"
+                  referrerPolicy="no-referrer"
+                />
+              ) : null}
+              <span className="text-sm text-muted-foreground hidden sm:inline">
+                @{username}
+              </span>
+            </div>
 
             {/* Sign out */}
             <form action={signOutAction}>

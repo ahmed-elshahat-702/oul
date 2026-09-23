@@ -59,6 +59,7 @@ export default async function PublicProfilePage({ params }: Props) {
               src={user.avatarUrl}
               alt={user.username || ""}
               className="w-24 h-24 rounded-full object-cover"
+              referrerPolicy="no-referrer"
             />
           ) : (
             user.username?.[0]?.toUpperCase() || "?"

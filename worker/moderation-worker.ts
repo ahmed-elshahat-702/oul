@@ -4,7 +4,7 @@ import Redis from "ioredis";
 import { MODERATION_QUEUE_NAME } from "../lib/queue";
 import { processModerationJob } from "../lib/moderation";
 
-const redisUrl = process.env["REDIS_URL"];
+const redisUrl = process.env.REDIS_URL;
 if (!redisUrl) {
   console.error("REDIS_URL is not set. Worker cannot start.");
   process.exit(1);
@@ -14,7 +14,9 @@ const connection = new Redis(redisUrl, {
   maxRetriesPerRequest: null,
 });
 
-console.log(`[Moderation Worker] Connecting to Redis and listening on queue '${MODERATION_QUEUE_NAME}'...`);
+console.log(
+  `[Moderation Worker] Connecting to Redis and listening on queue '${MODERATION_QUEUE_NAME}'...`,
+);
 
 const worker = new Worker(
   MODERATION_QUEUE_NAME,
@@ -26,12 +28,14 @@ const worker = new Worker(
       return;
     }
     const success = await processModerationJob(messageId, recipientId);
-    console.log(`[Moderation Worker] Finished job ${job.id} - Success: ${success}`);
+    console.log(
+      `[Moderation Worker] Finished job ${job.id} - Success: ${success}`,
+    );
   },
   {
     connection,
     concurrency: 5,
-  }
+  },
 );
 
 worker.on("completed", (job) => {

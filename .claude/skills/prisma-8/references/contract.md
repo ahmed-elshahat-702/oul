@@ -54,7 +54,7 @@ Both files are **emitted artefacts**. Edit the source; never the JSON or `.d.ts`
   export default definePrismaConfig({
     orm: ormConfig({
       contract: "./prisma/contract.prisma",
-      db: { connection: process.env["DATABASE_URL"]! },
+      db: { connection: process.env.DATABASE_URL! },
     }),
   });
   ```
@@ -189,7 +189,7 @@ export default definePrismaConfig({
   orm: ormConfig({
     contract: "./prisma/contract.prisma",
     extensions: [pgvector],
-    db: { connection: process.env["DATABASE_URL"]! },
+    db: { connection: process.env.DATABASE_URL! },
   }),
 });
 ```

@@ -1,4 +1,4 @@
-export const RESERVED_USERNAMES = [
+export const RESERVED_USERNAMES: readonly string[] = [
   "login",
   "register",
   "inbox",
@@ -11,6 +11,6 @@ export const RESERVED_USERNAMES = [
   "help",
   "privacy",
   "terms",
-] as const;
+];
 
 export const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,20}$/;

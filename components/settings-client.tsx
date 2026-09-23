@@ -186,8 +186,9 @@ export default function SettingsClient({
     startRestoringGoogle(async () => {
       const result = await restoreGoogleAvatar();
       if (result?.success) {
-        if (user.googleAvatarUrl) {
-          setCurrentAvatarUrl(user.googleAvatarUrl);
+        const restoredUrl = (result.data?.avatarUrl as string) || user.googleAvatarUrl;
+        if (restoredUrl) {
+          setCurrentAvatarUrl(restoredUrl);
         }
         setSelectedFile(null);
         setPreviewUrl(null);
@@ -407,6 +408,7 @@ export default function SettingsClient({
                     src={displayAvatar}
                     alt={currentUsername || "avatar"}
                     className="w-full h-full object-cover"
+                    referrerPolicy="no-referrer"
                   />
                 ) : (
                   currentUsername?.[0]?.toUpperCase() || "?"

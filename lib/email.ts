@@ -10,7 +10,7 @@ export async function sendNewMessageNotificationEmail({
   recipientUsername?: string | null;
   appUrl: string;
 }) {
-  const apiKey = process.env["RESEND_API_KEY"];
+  const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     // Graceful no-op when RESEND_API_KEY is not configured
     return { success: false, reason: "no_api_key" };
@@ -21,7 +21,7 @@ export async function sendNewMessageNotificationEmail({
     const inboxUrl = `${appUrl.replace(/\/$/, "")}/inbox`;
 
     const { error } = await resend.emails.send({
-      from: process.env["EMAIL_FROM"] || "قول <notifications@resend.dev>",
+      from: process.env.EMAIL_FROM || "قول <notifications@resend.dev>",
       to: [recipientEmail],
       subject: "وصلتك رسالة مجهولة جديدة على قول! ✉️",
       html: `

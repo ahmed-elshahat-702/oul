@@ -7,9 +7,14 @@ import { sendNewMessageNotificationEmail } from "@/lib/email";
  * Called by the background worker or directly as a fallback.
  * (Toxicity classification hook left open for future external API integration).
  */
-export async function processModerationJob(messageId: string, recipientId: string): Promise<boolean> {
+export async function processModerationJob(
+  messageId: string,
+  recipientId: string,
+): Promise<boolean> {
   try {
-    const message = await db.orm.public.Message.where({ id: messageId }).first();
+    const message = await db.orm.public.Message.where({
+      id: messageId,
+    }).first();
     if (!message) return false;
 
     // Currently sets status to approved (toxicity classifier can be plugged in here)
@@ -18,11 +23,14 @@ export async function processModerationJob(messageId: string, recipientId: strin
     });
 
     // Send email notification if recipient has enabled it
-    const recipient = await db.orm.public.User.where({ id: recipientId }).first();
+    const recipient = await db.orm.public.User.where({
+      id: recipientId,
+    }).first();
     if (recipient?.email) {
-      const privacy = (recipient.privacySettings as Record<string, unknown>) || {};
+      const privacy =
+        (recipient.privacySettings as Record<string, unknown>) || {};
       if (privacy.emailNotifications === true) {
-        const appUrl = process.env["AUTH_URL"] || "http://localhost:3000";
+        const appUrl = process.env.AUTH_URL || "http://localhost:3000";
         await sendNewMessageNotificationEmail({
           recipientEmail: recipient.email,
           recipientUsername: recipient.username,
@@ -33,7 +41,11 @@ export async function processModerationJob(messageId: string, recipientId: strin
 
     return true;
   } catch (error) {
-    console.error("Error processing moderation job for message", messageId, error);
+    console.error(
+      "Error processing moderation job for message",
+      messageId,
+      error,
+    );
     return false;
   }
 }

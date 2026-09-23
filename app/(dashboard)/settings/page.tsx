@@ -73,7 +73,15 @@ export default async function SettingsPage() {
   // Detect Google avatar availability
   const googleAvatarUrl =
     (privacy.googleAvatarUrl as string | undefined) ||
-    (user.avatarUrl?.includes("googleusercontent.com") ? user.avatarUrl : null);
+    (session.user?.image &&
+    (session.user.image.includes("googleusercontent.com") ||
+      session.user.image.includes("google.com"))
+      ? session.user.image
+      : null) ||
+    (user.avatarUrl?.includes("googleusercontent.com") ||
+    user.avatarUrl?.includes("google.com")
+      ? user.avatarUrl
+      : null);
   const hasGoogleAvatar = Boolean(googleAvatarUrl || googleAccount);
 
   const userData = {

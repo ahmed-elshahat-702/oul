@@ -1,91 +1,90 @@
-import NextAuth from "next-auth";
-import Credentials from "next-auth/providers/credentials";
-import Google from "next-auth/providers/google";
-import { db, Prisma8Adapter } from "@/lib/prisma";
-import bcrypt from "bcryptjs";
+import { auth as neonAuth } from "@/lib/auth/server";
+import { db } from "@/prisma/db";
 
-export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
-  secret: process.env.AUTH_SECRET,
-  adapter: Prisma8Adapter(),
+export type SessionUser = {
+  id: string;
+  email: string;
+  username: string | null;
+  name?: string | null;
+  image?: string | null;
+  avatarUrl?: string | null;
+};
 
-  session: {
-    strategy: "jwt",
-  },
+export type AppSession = {
+  user: SessionUser;
+  session: unknown;
+};
 
-  pages: {
-    signIn: "/login",
-  },
+/**
+ * Retrieves the current session from Neon Auth, and synchronizes
+ * or merges the application profile from the database (`users` table).
+ * Also ensures Google OAuth avatars are properly captured and synced.
+ */
+export async function auth(): Promise<AppSession | null> {
+  try {
+    const { data } = await neonAuth.getSession();
+    if (!data?.user) return null;
 
-  providers: [
-    Credentials({
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
-      },
-      authorize: async (credentials) => {
-        const email = credentials?.email as string | undefined;
-        const password = credentials?.password as string | undefined;
+    const neonUser = data.user;
 
-        if (!email || !password) return null;
+    // Look up application user in database
+    let dbUser = await db.orm.public.User.where({ id: neonUser.id }).first();
 
-        const user = await db.orm.public.User.where({ email }).first();
-        if (!user || !user.passwordHash) return null;
+    if (!dbUser && neonUser.email) {
+      dbUser = await db.orm.public.User.where({ email: neonUser.email }).first();
+    }
 
-        const isValid = await bcrypt.compare(password, user.passwordHash);
-        if (!isValid) return null;
+    // Sync Google / OAuth avatar if available from Neon Auth
+    if (dbUser && neonUser.image) {
+      const privacy = (dbUser.privacySettings as Record<string, unknown>) || {};
+      const updates: Record<string, unknown> = {};
 
-        // ما نرجع أبدًا أي حقل حساس زي passwordHash
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.username,
-          username: user.username,
-          image: user.avatarUrl,
+      // Ensure googleAvatarUrl is always preserved in privacySettings
+      if (privacy.googleAvatarUrl !== neonUser.image) {
+        updates.privacySettings = {
+          ...privacy,
+          googleAvatarUrl: neonUser.image,
         };
+      }
+
+      // If user has no custom avatar set, automatically use their Google avatar
+      if (!dbUser.avatarUrl) {
+        updates.avatarUrl = neonUser.image;
+      }
+
+      if (Object.keys(updates).length > 0) {
+        await db.orm.public.User.where({ id: dbUser.id }).update(updates);
+        dbUser = await db.orm.public.User.where({ id: dbUser.id }).first();
+      }
+    }
+
+    // First-time user (e.g. from Google OAuth): initialize user record in database
+    if (!dbUser && neonUser.email) {
+      dbUser = await db.orm.public.User.create({
+        id: neonUser.id,
+        email: neonUser.email,
+        avatarUrl: neonUser.image ?? null,
+        privacySettings: neonUser.image ? { googleAvatarUrl: neonUser.image } : null,
+      });
+    }
+
+    const effectiveAvatar = dbUser?.avatarUrl || neonUser.image || null;
+
+    return {
+      session: data.session,
+      user: {
+        id: dbUser?.id ?? neonUser.id,
+        email: neonUser.email,
+        name: neonUser.name ?? dbUser?.username ?? null,
+        image: neonUser.image ?? effectiveAvatar,
+        username: dbUser?.username ?? null,
+        avatarUrl: effectiveAvatar,
       },
-    }),
+    };
+  } catch (error) {
+    console.error("Error retrieving Neon Auth session:", error);
+    return null;
+  }
+}
 
-    Google({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    }),
-  ],
-
-  callbacks: {
-    // يُستدعى عند إنشاء أو تحديث الـ JWT
-    async jwt({ token, user, trigger, session }) {
-      if (user) {
-        token.id = user.id;
-        token.username = (user as { username?: string | null }).username ?? null;
-      }
-
-      if (trigger === "update") {
-        if (session?.username) {
-          token.username = session.username;
-        } else if (session?.user?.username) {
-          token.username = session.user.username;
-        }
-      }
-
-      // If token still has no username, query DB once so the token syncs
-      if (!token.username && token.id) {
-        const dbUser = await db.orm.public.User.where({ id: token.id as string }).first();
-        if (dbUser?.username) {
-          token.username = dbUser.username;
-        }
-      }
-
-      return token;
-    },
-
-    // يُستدعى كل مرة يُقرأ فيها session() — هنا ننقل البيانات من token للـ session
-    async session({ session, token }) {
-      if (session.user) {
-        session.user.id = token.id as string;
-        (session.user as { username?: string | null }).username =
-          (token.username as string | null) ?? null;
-      }
-      return session;
-    },
-  },
-});
+export { neonAuth };

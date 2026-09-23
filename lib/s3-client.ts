@@ -2,15 +2,18 @@ import "server-only";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 function getStorageConfig() {
-  const bucket = process.env["S3_BUCKET"] || "assets";
+  const bucket = process.env.S3_BUCKET || "assets";
   const endpoint =
-    process.env["S3_ENDPOINT"] ||
-    process.env["AWS_ENDPOINT_URL_S3"] ||
-    process.env["AWS_ENDPOINT_URL"];
+    process.env.S3_ENDPOINT ||
+    process.env.AWS_ENDPOINT_URL_S3 ||
+    process.env.AWS_ENDPOINT_URL;
   const publicBaseUrl =
-    process.env["S3_PUBLIC_BASE_URL"] ||
-    (endpoint && bucket ? `${endpoint.replace(/\/$/, "")}/${bucket}` : undefined);
-  const region = process.env["AWS_REGION"] || process.env["AWS_DEFAULT_REGION"] || "us-east-1";
+    process.env.S3_PUBLIC_BASE_URL ||
+    (endpoint && bucket
+      ? `${endpoint.replace(/\/$/, "")}/${bucket}`
+      : undefined);
+  const region =
+    process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION || "us-east-1";
 
   if (!bucket || !endpoint || !publicBaseUrl) {
     throw new Error("Object storage is not configured");
@@ -22,8 +25,10 @@ function getStorageConfig() {
 let client: S3Client | undefined;
 function getClient(endpoint: string, region: string) {
   if (!client) {
-    const accessKeyId = process.env["AWS_ACCESS_KEY_ID"] || process.env["S3_ACCESS_KEY_ID"];
-    const secretAccessKey = process.env["AWS_SECRET_ACCESS_KEY"] || process.env["S3_SECRET_ACCESS_KEY"];
+    const accessKeyId =
+      process.env.AWS_ACCESS_KEY_ID || process.env.S3_ACCESS_KEY_ID;
+    const secretAccessKey =
+      process.env.AWS_SECRET_ACCESS_KEY || process.env.S3_SECRET_ACCESS_KEY;
 
     client = new S3Client({
       endpoint,
@@ -67,4 +72,3 @@ export async function uploadPublicAsset({
   );
   return publicUrl(publicBaseUrl, key);
 }
-
