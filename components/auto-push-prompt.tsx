@@ -34,7 +34,8 @@ export default function AutoPushPrompt({ dict }: { dict: Dictionary }) {
     if (!vapidKey) return;
 
     // Check if user dismissed prompt for this session
-    const isDismissed = sessionStorage.getItem("oul_push_prompt_dismissed") === "true";
+    const isDismissed =
+      sessionStorage.getItem("oul_push_prompt_dismissed") === "true";
 
     navigator.serviceWorker.ready.then(async (reg) => {
       try {
@@ -64,7 +65,8 @@ export default function AutoPushPrompt({ dict }: { dict: Dictionary }) {
           const applicationServerKey = urlBase64ToUint8Array(vapidKey);
           const newSub = await reg.pushManager.subscribe({
             userVisibleOnly: true,
-            applicationServerKey: applicationServerKey as unknown as BufferSource,
+            applicationServerKey:
+              applicationServerKey as unknown as BufferSource,
           });
 
           const subJson = newSub.toJSON();
@@ -87,36 +89,44 @@ export default function AutoPushPrompt({ dict }: { dict: Dictionary }) {
 
             // Attempt direct browser request on load (works on Desktop Chrome, Edge, etc.)
             try {
-              Notification.requestPermission().then(async (perm) => {
-                if (perm === "granted") {
-                  setShowPrompt(false);
-                  const applicationServerKey = urlBase64ToUint8Array(vapidKey);
-                  const newSub = await reg.pushManager.subscribe({
-                    userVisibleOnly: true,
-                    applicationServerKey: applicationServerKey as unknown as BufferSource,
-                  });
+              Notification.requestPermission()
+                .then(async (perm) => {
+                  if (perm === "granted") {
+                    setShowPrompt(false);
+                    const applicationServerKey =
+                      urlBase64ToUint8Array(vapidKey);
+                    const newSub = await reg.pushManager.subscribe({
+                      userVisibleOnly: true,
+                      applicationServerKey:
+                        applicationServerKey as unknown as BufferSource,
+                    });
 
-                  const subJson = newSub.toJSON();
-                  if (subJson.endpoint && subJson.keys?.p256dh && subJson.keys?.auth) {
-                    await saveSubscription(
-                      {
-                        endpoint: subJson.endpoint,
-                        keys: {
-                          p256dh: subJson.keys.p256dh,
-                          auth: subJson.keys.auth,
+                    const subJson = newSub.toJSON();
+                    if (
+                      subJson.endpoint &&
+                      subJson.keys?.p256dh &&
+                      subJson.keys?.auth
+                    ) {
+                      await saveSubscription(
+                        {
+                          endpoint: subJson.endpoint,
+                          keys: {
+                            p256dh: subJson.keys.p256dh,
+                            auth: subJson.keys.auth,
+                          },
                         },
-                      },
-                      navigator.userAgent,
-                    );
-                    toast.success(
-                      dict.settings.pushEnabledSuccess ||
-                        "تم تفعيل الإشعارات الفورية بنجاح!",
-                    );
+                        navigator.userAgent,
+                      );
+                      toast.success(
+                        dict.settings.pushEnabledSuccess ||
+                          "تم تفعيل الإشعارات الفورية بنجاح!",
+                      );
+                    }
+                  } else if (perm === "denied") {
+                    setShowPrompt(false);
                   }
-                } else if (perm === "denied") {
-                  setShowPrompt(false);
-                }
-              }).catch(() => {});
+                })
+                .catch(() => {});
             } catch {
               // Browser may require user gesture; fallback to visible banner click
             }
@@ -140,7 +150,8 @@ export default function AutoPushPrompt({ dict }: { dict: Dictionary }) {
           const applicationServerKey = urlBase64ToUint8Array(vapidKey);
           const newSub = await reg.pushManager.subscribe({
             userVisibleOnly: true,
-            applicationServerKey: applicationServerKey as unknown as BufferSource,
+            applicationServerKey:
+              applicationServerKey as unknown as BufferSource,
           });
 
           const subJson = newSub.toJSON();
@@ -156,7 +167,8 @@ export default function AutoPushPrompt({ dict }: { dict: Dictionary }) {
               navigator.userAgent,
             );
             toast.success(
-              dict.settings.pushEnabledSuccess || "تم تفعيل الإشعارات الفورية بنجاح!",
+              dict.settings.pushEnabledSuccess ||
+                "تم تفعيل الإشعارات الفورية بنجاح!",
             );
           }
           setShowPrompt(false);
@@ -184,7 +196,7 @@ export default function AutoPushPrompt({ dict }: { dict: Dictionary }) {
   }
 
   return (
-    <div className="mb-6 rounded-2xl bg-gradient-to-r from-primary-50 to-indigo-50 dark:from-primary-950/40 dark:to-indigo-950/30 border border-primary-200 dark:border-primary-800/60 p-4 shadow-sm transition-all duration-300">
+    <div className="mb-6 rounded-2xl bg-linear-to-r from-primary-50 to-indigo-50 dark:from-primary-950/40 dark:to-indigo-950/30 border border-primary-200 dark:border-primary-800/60 p-4 shadow-sm transition-all duration-300">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-white shadow-sm">
@@ -192,7 +204,8 @@ export default function AutoPushPrompt({ dict }: { dict: Dictionary }) {
           </div>
           <div className="space-y-0.5">
             <h4 className="text-sm sm:text-base font-bold text-foreground">
-              {dict.settings.pushNotificationsPromptTitle || "فعّل الإشعارات الفورية"}
+              {dict.settings.pushNotificationsPromptTitle ||
+                "فعّل الإشعارات الفورية"}
             </h4>
             <p className="text-xs text-muted-foreground leading-relaxed max-w-xl">
               {dict.settings.pushNotificationsPromptDesc ||

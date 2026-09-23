@@ -125,13 +125,21 @@ export async function signInWithGoogle() {
   const appUrl = process.env.AUTH_URL || "http://localhost:3000";
   const callbackURL = `${appUrl}/inbox`;
 
-  const result = await neonAuth.signIn.social({
-    provider: "google",
-    callbackURL,
-  });
+  try {
+    const result = await neonAuth.signIn.social({
+      provider: "google",
+      callbackURL,
+    });
 
-  if (result.data?.url) {
-    redirect(result.data.url);
+    if (result.data?.url) {
+      redirect(result.data.url);
+    }
+  } catch (err) {
+    if ((err as { message?: string })?.message?.includes("NEXT_REDIRECT")) {
+      throw err;
+    }
+    console.error("Google sign in initiation failed:", err);
+    redirect("/login?error=oauth_failed");
   }
 }
 

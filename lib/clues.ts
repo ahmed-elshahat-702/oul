@@ -61,6 +61,43 @@ function getTimeOfDayCategory(hour: number): string {
   return "أواخر الليل قبل النوم 🛌";
 }
 
+const COUNTRY_MAP: Record<string, string> = {
+  EG: "مصر 🇪🇬",
+  SA: "السعودية 🇸🇦",
+  AE: "الإمارات 🇦🇪",
+  KW: "الكويت 🇰🇼",
+  QA: "قطر 🇶🇦",
+  OM: "عمان 🇴🇲",
+  BH: "البحرين 🇧🇭",
+  JO: "الأردن 🇯🇴",
+  IQ: "العراق 🇮🇶",
+  MA: "المغرب 🇲🇦",
+  DZ: "الجزائر 🇩🇿",
+  TN: "تونس 🇹🇳",
+  LY: "ليبيا 🇱🇾",
+  SD: "السودان 🇸🇩",
+  YE: "اليمن 🇾🇪",
+  PS: "فلسطين 🇵🇸",
+  SY: "سوريا 🇸🇾",
+  LB: "لبنان 🇱🇧",
+  TR: "تركيا 🇹🇷",
+  US: "الولايات المتحدة 🇺🇸",
+  GB: "المملكة المتحدة 🇬🇧",
+  DE: "ألمانيا 🇩🇪",
+  FR: "فرنسا 🇫🇷",
+  CA: "كندا 🇨🇦",
+  IT: "إيطاليا 🇮🇹",
+  ES: "إسبانيا 🇪🇸",
+  NL: "هولندا 🇳🇱",
+  SE: "السويد 🇸🇪",
+};
+
+function formatCountrySafe(raw: string | null): string {
+  if (!raw) return "غير محدد 🌍";
+  const code = raw.trim().toUpperCase();
+  return COUNTRY_MAP[code] || `${code} 🌍`;
+}
+
 /**
  * Capture clues at message submission and save to Redis.
  */
@@ -79,7 +116,7 @@ export async function captureAndSaveClues(
   const { device, browser } = parseUserAgentSafe(ua);
   const now = new Date();
   const timeOfDay = getTimeOfDayCategory(now.getUTCHours());
-  const country = countryHeader ? countryHeader.toUpperCase() : "غير محدد 🌍";
+  const country = formatCountrySafe(countryHeader);
 
   // Check previous messages from this fingerprint to recipient
   let pastCount = 0;

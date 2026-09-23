@@ -2,6 +2,7 @@
 
 import { ALLOWED_EMOJIS } from "@/lib/constants";
 import { redis } from "@/lib/redis";
+import { getRequestFingerprint } from "@/lib/fingerprint";
 
 export type AllowedEmoji = (typeof ALLOWED_EMOJIS)[number];
 
@@ -20,6 +21,19 @@ export async function addReactionAction(
 
   try {
     if (redis) {
+      // Rate limiting: max 25 reactions per minute per fingerprint
+      const fingerprint = await getRequestFingerprint();
+      if (fingerprint) {
+        const rateLimitKey = `rate-limit:react:${fingerprint}:${messageId}`;
+        const count = await redis.incr(rateLimitKey);
+        if (count === 1) {
+          await redis.expire(rateLimitKey, 60);
+        }
+        if (count > 25) {
+          return { success: false };
+        }
+      }
+
       await redis.hincrby(`reactions:${messageId}`, emoji, 1);
       const raw = await redis.hgetall(`reactions:${messageId}`);
       const counts: ReactionCounts = {};

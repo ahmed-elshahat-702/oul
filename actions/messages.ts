@@ -215,6 +215,21 @@ export async function deleteMessage(messageId: string): Promise<MessageState> {
 
   await db.orm.public.Message.where({ id: messageId }).delete();
 
+  // If deleted message was pinned, clear pinnedMessageId from user settings
+  const user = await db.orm.public.User.where({ id: session.user.id }).first();
+  const privacy = (user?.privacySettings as Record<string, unknown>) || {};
+  if (privacy.pinnedMessageId === messageId) {
+    await db.orm.public.User.where({ id: session.user.id }).update({
+      privacySettings: {
+        ...privacy,
+        pinnedMessageId: null,
+      } as any,
+    });
+  }
+
+  if (user?.username) {
+    revalidatePath(`/${user.username}`);
+  }
   revalidatePath("/inbox");
   return { success: true };
 }
