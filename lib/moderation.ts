@@ -55,7 +55,7 @@ Respond with strictly valid JSON: {"isToxic": boolean, "score": number between 0
 Message: ${JSON.stringify(text)}`;
 
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=${geminiKey}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -68,7 +68,6 @@ Message: ${JSON.stringify(text)}`;
           }),
         },
       );
-      console.log(res);
       if (res.ok) {
         const data = await res.json();
         const rawJson = data.candidates?.[0]?.content?.parts?.[0]?.text;
