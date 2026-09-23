@@ -71,14 +71,14 @@
   "prompts": {
     "title": "Suggested prompts for your message:",
     "shuffle": "Shuffle ideas 🎲",
-    "prompt1": "What was your honest first impression of me?",
-    "prompt2": "What is my best quality in your opinion?",
-    "prompt3": "What is an honest piece of advice for me?",
-    "prompt4": "What is a question you've always wanted to ask me?",
-    "prompt5": "Is there something you always wanted to tell me?",
-    "prompt6": "What is a memorable moment we shared?",
-    "prompt7": "What makes me unique in your eyes?",
-    "prompt8": "If you could change one thing about me, what would it be?"
+    "prompt1": "An honest thought I've always wanted to share with you...",
+    "prompt2": "Something I truly admire about you is...",
+    "prompt3": "A genuine piece of advice from the heart:",
+    "prompt4": "A question I've always been curious to ask you:",
+    "prompt5": "A quiet word of appreciation for you...",
+    "prompt6": "One moment where you truly inspired me:",
+    "prompt7": "A small confession or thought just between us:",
+    "prompt8": "I just wanted to remind you that you are..."
   },
   "social": {
     "shareYourProfile": "Share your profile link to receive messages",
