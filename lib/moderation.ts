@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/prisma/db";
-import { sendNewMessageNotificationEmail } from "@/lib/email";
+// import { sendNewMessageNotificationEmail } from "@/lib/email";
 import { sendPushToUser } from "@/lib/web-push";
 
 /**
@@ -23,6 +23,7 @@ export async function processModerationJob(
       status: "approved",
     });
 
+    /* [Email notifications paused temporarily - re-enable when ready]
     // Send email notification if recipient has enabled it
     const recipient = await db.orm.public.User.where({
       id: recipientId,
@@ -39,6 +40,7 @@ export async function processModerationJob(
         });
       }
     }
+    */
 
     // Send push notification if recipient has active push subscriptions
     await sendPushToUser(recipientId, {

@@ -786,6 +786,7 @@ export default function SettingsClient({
                 </div>
               </label>
 
+              {/* [Email notifications paused temporarily - re-enable when ready]
               <label className="flex items-start gap-3 cursor-pointer">
                 <input
                   type="checkbox"
@@ -803,6 +804,7 @@ export default function SettingsClient({
                   </span>
                 </div>
               </label>
+              */}
             </div>
 
             <button
