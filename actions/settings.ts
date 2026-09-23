@@ -402,3 +402,78 @@ export async function unblockSender(id: string): Promise<SettingsState> {
   revalidatePath("/settings");
   return { success: true, message: "senderUnblocked" };
 }
+
+// ── 10. Update Profile Theme ────────────────────────────────────────
+
+export async function updateProfileTheme(theme: string): Promise<SettingsState> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "unauthorized" };
+
+  const validThemes = ["default", "midnight", "sunset", "cyberpunk", "minimal"];
+  if (!validThemes.includes(theme)) return { error: "invalidTheme" };
+
+  const user = await db.orm.public.User.where({ id: session.user.id }).first();
+  const privacy = (user?.privacySettings as Record<string, unknown>) || {};
+
+  await db.orm.public.User.where({ id: session.user.id }).update({
+    privacySettings: {
+      ...privacy,
+      theme,
+    } as any,
+  });
+
+  if (user?.username) {
+    revalidatePath(`/${user.username}`);
+  }
+  revalidatePath("/settings");
+  return { success: true, message: "themeUpdated" };
+}
+
+// ── 11. Update Active Custom Prompt ─────────────────────────────────
+
+export async function updateActivePrompt(prompt: string | null): Promise<SettingsState> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "unauthorized" };
+
+  const user = await db.orm.public.User.where({ id: session.user.id }).first();
+  const privacy = (user?.privacySettings as Record<string, unknown>) || {};
+
+  await db.orm.public.User.where({ id: session.user.id }).update({
+    privacySettings: {
+      ...privacy,
+      activePrompt: prompt ? prompt.trim().slice(0, 150) : null,
+    } as any,
+  });
+
+  if (user?.username) {
+    revalidatePath(`/${user.username}`);
+  }
+  revalidatePath("/settings");
+  return { success: true, message: "promptUpdated" };
+}
+
+// ── 12. Toggle Pin Message on Profile ────────────────────────────────
+
+export async function togglePinMessage(messageId: string): Promise<SettingsState> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "unauthorized" };
+
+  const user = await db.orm.public.User.where({ id: session.user.id }).first();
+  const privacy = (user?.privacySettings as Record<string, unknown>) || {};
+
+  const currentPinned = privacy.pinnedMessageId as string | undefined;
+  const newPinned = currentPinned === messageId ? null : messageId;
+
+  await db.orm.public.User.where({ id: session.user.id }).update({
+    privacySettings: {
+      ...privacy,
+      pinnedMessageId: newPinned,
+    } as any,
+  });
+
+  if (user?.username) {
+    revalidatePath(`/${user.username}`);
+  }
+  revalidatePath("/inbox");
+  return { success: true, data: { pinnedMessageId: newPinned } };
+}

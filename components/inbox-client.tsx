@@ -11,6 +11,7 @@ type InboxClientProps = {
   dict: Dictionary;
   locale: string;
   username?: string;
+  pinnedMessageId?: string;
 };
 
 type TabType = "all" | "starred" | "replied" | "reported";
@@ -21,6 +22,7 @@ export default function InboxClient({
   dict,
   locale,
   username,
+  pinnedMessageId,
 }: InboxClientProps) {
   const [activeTab, setActiveTab] = useState<TabType>("all");
 
@@ -159,6 +161,7 @@ export default function InboxClient({
               dict={dict}
               locale={locale}
               username={username}
+              isPinnedInitial={message.id === pinnedMessageId}
             />
           ))}
         </div>

@@ -9,6 +9,7 @@ import { containsBlockedKeyword } from "@/lib/keyword-filter";
 import { uploadPublicAsset } from "@/lib/s3-client";
 import { enqueueModerationJob } from "@/lib/queue";
 import { processModerationJob } from "@/lib/moderation";
+import { captureAndSaveClues, getMessageClues, type SenderClues } from "@/lib/clues";
 
 const MAX_MESSAGE_LENGTH = 1000;
 
@@ -65,13 +66,22 @@ export async function sendMessage(
 
   if (containsBlockedKeyword(content, wordFilters.map((filter) => filter.word))) return { error: "messageFiltered" };
 
+  // Check for custom prompt response
+  const customPrompt = (formData.get("customPrompt") as string)?.trim();
+  const finalContent = customPrompt
+    ? `[سؤال: ${customPrompt}]\n\n${content.trim()}`
+    : content.trim();
+
   // Create pending message record
   const created = await db.orm.public.Message.create({
     recipientId: recipient.id,
-    content: content.trim(),
+    content: finalContent,
     senderFingerprint: fingerprint,
     status: "pending",
   });
+
+  // Capture safe sender clues in background
+  captureAndSaveClues(created.id, recipient.id, fingerprint).catch(() => {});
 
   // Process moderation and dispatch push/email notifications immediately
   await processModerationJob(created.id, recipient.id);
@@ -207,4 +217,25 @@ export async function deleteMessage(messageId: string): Promise<MessageState> {
 
   revalidatePath("/inbox");
   return { success: true };
+}
+
+// ── Fetch Safe Sender Clues (auth required, ownership verified) ─────────
+
+export async function fetchMessageCluesAction(
+  messageId: string,
+): Promise<{ success: boolean; clues?: SenderClues | null }> {
+  const session = await auth();
+  if (!session?.user?.id) return { success: false };
+
+  const message = await db.orm.public.Message.where({ id: messageId }).first();
+  if (!message || message.recipientId !== session.user.id) {
+    return { success: false };
+  }
+
+  const clues = await getMessageClues(
+    message.id,
+    message.recipientId,
+    message.senderFingerprint,
+  );
+  return { success: true, clues };
 }

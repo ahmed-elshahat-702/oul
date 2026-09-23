@@ -10,9 +10,11 @@ const MAX_LENGTH = 1000;
 export default function SendMessageForm({
   dict,
   recipientUsername,
+  activePrompt,
 }: {
   dict: Dictionary;
   recipientUsername: string;
+  activePrompt?: string;
 }) {
   const [state, formAction, isPending] = useActionState<
     MessageState,
@@ -118,6 +120,9 @@ export default function SendMessageForm({
           name="recipientUsername"
           value={recipientUsername}
         />
+        {activePrompt && (
+          <input type="hidden" name="customPrompt" value={activePrompt} />
+        )}
 
         <textarea
           name="content"
@@ -126,7 +131,11 @@ export default function SendMessageForm({
           maxLength={MAX_LENGTH}
           rows={4}
           required
-          placeholder={dict.profile.messagePlaceholder}
+          placeholder={
+            activePrompt
+              ? "اكتب إجابتك الصريحة على هذا السؤال بسرية تامة..."
+              : dict.profile.messagePlaceholder
+          }
           className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm resize-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent leading-relaxed"
         />
 

@@ -13,11 +13,15 @@ export function getBullMQRedisConnection(): Redis | null {
   const url = process.env.REDIS_URL;
   if (!url) return null;
   if (!globalThis.bullmqRedisConnection) {
-    globalThis.bullmqRedisConnection = new Redis(url, {
+    const conn = new Redis(url, {
       lazyConnect: true,
       enableOfflineQueue: false,
       maxRetriesPerRequest: null, // Required by BullMQ
     });
+    conn.on("error", (err) => {
+      console.warn("[BullMQ Redis] Connection warning:", err.message);
+    });
+    globalThis.bullmqRedisConnection = conn;
   }
   return globalThis.bullmqRedisConnection;
 }

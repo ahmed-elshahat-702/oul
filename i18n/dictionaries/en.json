@@ -145,7 +145,12 @@
     "lowTrust": "Low Trust ⚠️",
     "noFlaggedMessages": "No reported or flagged messages 🎉",
     "noStarredMessages": "No starred messages ⭐",
-    "noRepliedMessages": "You haven't replied to any messages yet"
+    "noRepliedMessages": "You haven't replied to any messages yet",
+    "pin": "Pin to Profile",
+    "unpin": "Unpin from Profile",
+    "pinned": "Pinned",
+    "pinSuccess": "Message pinned to top of your profile 📌",
+    "unpinSuccess": "Message unpinned from your profile"
   },
   "landing": {
     "heroTitle": "Send and receive anonymous messages",
@@ -237,13 +242,43 @@
     "pushNotificationsPromptTitle": "Enable Push Notifications",
     "pushNotificationsPromptDesc": "Get instant alerts on your device whenever someone sends you a new message!",
     "enablePushNow": "Enable Notifications Now",
-    "later": "Later"
+    "later": "Later",
+    "profileTheme": "Profile Theme",
+    "profileThemeDesc": "Choose the color theme shown to visitors on your public profile link.",
+    "themeUpdated": "Profile theme updated successfully! 🎨",
+    "customPrompts": "Custom Prompts",
+    "customPromptsDesc": "Set a featured question for your profile visitors to answer.",
+    "activePromptTitle": "Currently active question:",
+    "cancelPrompt": "Cancel Question ✕",
+    "copyPromptLink": "Copy direct link for this question",
+    "noActivePrompt": "No active custom question. Visitors will see the regular message box.",
+    "presetPrompts": "Choose from suggested questions:",
+    "customPromptPlaceholder": "Or type your own custom question here...",
+    "promptUpdated": "Custom question activated successfully! 🎯",
+    "promptCancelled": "Custom question removed.",
+    "linkCopied": "Custom question link copied! 🔗"
   },
   "analytics": {
     "title": "Analytics",
     "profileVisitors30Days": "Profile visitors (30 days)",
     "uniqueSenders": "Unique message senders",
-    "peakVisitHour": "Peak visit hour (UTC)"
+    "peakVisitHour": "Peak visit hour (UTC)",
+    "shareStoryBtn": "Share Insights as Story 📸"
+  },
+  "clues": {
+    "title": "Sender Clues",
+    "subtitle": "Encrypted approximate technical signals to help you guess the sender without revealing their identity.",
+    "revealBtn": "Reveal Clues Now 🔓",
+    "cluesBtn": "Clues",
+    "device": "Device Type",
+    "browser": "Browser",
+    "timeOfDay": "Time of Day",
+    "region": "Approximate Region",
+    "senderNature": "Sender Activity",
+    "recurring": "Sent you {count} messages previously!",
+    "newSender": "First-time new sender 🎉",
+    "anonymousNote": "🔒 Sender's personal identity remains 100% anonymous.",
+    "noClues": "No extra clues recorded for this message."
   },
   "manifest": {
     "name": "oul - Anonymous Messages",

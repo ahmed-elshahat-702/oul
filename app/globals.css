@@ -26,6 +26,58 @@
   }
 }
 
+/* ---- Profile-owner themes ---- */
+/* Each theme gets its own background/card hue, not just an accent color,
+   so they stay visually distinct regardless of visitor's system mode. */
+
+[data-theme="midnight"] {
+  --background: #030712;
+  --foreground: #e4f5ee;
+  --card: #0b1a17;
+  --card-foreground: #ecfdf5;
+  --muted: #10241f;
+  --muted-foreground: #5eead4;
+  --border: #065f46;
+  --input: #10241f;
+  --ring: #34d399;
+}
+
+[data-theme="sunset"] {
+  --background: #1a0e0a;
+  --foreground: #fef3ec;
+  --card: #26140d;
+  --card-foreground: #fff1e8;
+  --muted: #331a10;
+  --muted-foreground: #fdb897;
+  --border: #9a3412;
+  --input: #331a10;
+  --ring: #fb7185;
+}
+
+[data-theme="cyberpunk"] {
+  --background: #05010f;
+  --foreground: #f2e8ff;
+  --card: #12061f;
+  --card-foreground: #fae8ff;
+  --muted: #1e0a33;
+  --muted-foreground: #67e8f9;
+  --border: #a21caf;
+  --input: #1e0a33;
+  --ring: #e879f9;
+}
+
+[data-theme="minimal"] {
+  --background: #fafafa;
+  --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --muted: #f0f0f0;
+  --muted-foreground: #525252;
+  --border: #d4d4d4;
+  --input: #e5e5e5;
+  --ring: #171717;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -59,20 +111,17 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Global form styles using logical properties for RTL/LTR */
 input,
 textarea,
 select {
   font-family: inherit;
 }
 
-/* Focus ring style */
 *:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
-/* Smooth transitions */
 * {
   border-color: var(--border);
 }

@@ -71,6 +71,12 @@ export default async function InboxPage() {
   const protocol = headersList.get("x-forwarded-proto") || "http";
   const profileUrl = `${protocol}://${host}/${username}`;
 
+  // Fetch user's pinned message id
+  const currentUser = await db.orm.public.User.where({ id: session.user.id }).first();
+  const privacySettings =
+    (currentUser?.privacySettings as Record<string, unknown> | null) || {};
+  const pinnedMessageId = privacySettings.pinnedMessageId as string | undefined;
+
   return (
     <div className="space-y-6">
       {/* Share link banner with multi-platform buttons */}
@@ -87,6 +93,7 @@ export default async function InboxPage() {
         dict={dict}
         locale={locale}
         username={username}
+        pinnedMessageId={pinnedMessageId}
       />
     </div>
   );

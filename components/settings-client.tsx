@@ -19,6 +19,8 @@ import { toast } from "@/components/ui/toast";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import PushNotificationToggle from "@/components/push-notification-toggle";
 import InstallPrompt from "@/components/install-prompt";
+import ThemePicker from "@/components/theme-picker";
+import CustomPromptManager from "@/components/custom-prompt-manager";
 
 type UserData = {
   id: string;
@@ -32,6 +34,9 @@ type UserData = {
     pushNotifications?: boolean;
     lastUsernameChange?: string;
     googleAvatarUrl?: string;
+    theme?: string;
+    activePrompt?: string;
+    pinnedMessageId?: string;
   } | null;
   createdAt: string;
   canChangeUsername: boolean;
@@ -550,6 +555,16 @@ export default function SettingsClient({
                 : dict.settings.saveProfile}
             </button>
           </form>
+
+          {/* Profile Theme Customization */}
+          <ThemePicker initialTheme={user.privacySettings?.theme} dict={dict} />
+
+          {/* Custom Prompts Manager */}
+          <CustomPromptManager
+            initialPrompt={user.privacySettings?.activePrompt}
+            username={currentUsername}
+            dict={dict}
+          />
 
           {/* Account info card */}
           <div className="bg-card border border-border rounded-2xl p-6 space-y-4">

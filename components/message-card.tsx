@@ -10,10 +10,12 @@ import {
   uploadReplyMedia,
 } from "@/actions/messages";
 import { dismissReportAction, approveFlaggedMessageAction } from "@/actions/moderation";
+import { togglePinMessage } from "@/actions/settings";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { toast } from "@/components/ui/toast";
 import StoryCardModal from "@/components/story-card-modal";
+import SenderCluesModal from "@/components/sender-clues-modal";
 
 export type MessageData = {
   id: string;
@@ -33,6 +35,7 @@ type MessageCardProps = {
   dict: Dictionary;
   locale: string;
   username?: string;
+  isPinnedInitial?: boolean;
 };
 
 export default function MessageCard({
@@ -41,10 +44,14 @@ export default function MessageCard({
   dict,
   locale,
   username,
+  isPinnedInitial = false,
 }: MessageCardProps) {
   const [status, setStatus] = useState(message.status);
   const [isStarred, setIsStarred] = useState(message.status === "starred");
+  const [isPinned, setIsPinned] = useState(isPinnedInitial);
   const [showStoryModal, setShowStoryModal] = useState(false);
+  const [showCluesModal, setShowCluesModal] = useState(false);
+  const [isTogglingPin, setIsTogglingPin] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDeleted, setIsDeleted] = useState(false);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
@@ -83,6 +90,25 @@ export default function MessageCard({
     } else {
       setIsStarred(!nextStarred);
       setStatus(message.status);
+      toast.error(dict.common.error);
+    }
+  }
+
+  // Toggle pin on profile
+  async function handleTogglePin() {
+    setIsTogglingPin(true);
+    const nextPinned = !isPinned;
+    setIsPinned(nextPinned);
+    const res = await togglePinMessage(message.id);
+    setIsTogglingPin(false);
+    if (res?.success) {
+      toast.success(
+        nextPinned
+          ? (dict.inbox?.pinSuccess || "تم تثبيت الرسالة في أعلى ملفك الشخصي 📌")
+          : (dict.inbox?.unpinSuccess || "تم إلغاء تثبيت الرسالة من ملفك الشخصي")
+      );
+    } else {
+      setIsPinned(!nextPinned);
       toast.error(dict.common.error);
     }
   }
@@ -207,6 +233,13 @@ export default function MessageCard({
       : { text: dict.inbox.normalTrust, color: "text-zinc-600 bg-zinc-100 dark:bg-zinc-800 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700" };
 
   const isFlagged = status === "flagged";
+  const parsedPrompt = (() => {
+    const match = message.content.match(/^\[سؤال:\s*(.+?)\]\n\n([\s\S]*)$/);
+    if (match) {
+      return { prompt: match[1], body: match[2] };
+    }
+    return { prompt: null, body: message.content };
+  })();
 
   return (
     <div
@@ -228,6 +261,14 @@ export default function MessageCard({
           >
             {trustBadge.text}
           </span>
+
+          {/* Pinned status badge */}
+          {isPinned && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-950/50 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+              <span>📌</span>
+              <span>{dict.inbox?.pinned || "مثبتة"}</span>
+            </span>
+          )}
 
           {/* Pending status indicator */}
           {status === "pending" && (
@@ -271,9 +312,17 @@ export default function MessageCard({
         </div>
       </div>
 
+      {/* Question prompt badge if answering a custom question */}
+      {parsedPrompt.prompt && (
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-primary-100/80 dark:bg-primary-950/60 border border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-300 text-xs font-semibold mb-2.5">
+          <span>🎯</span>
+          <span>{parsedPrompt.prompt}</span>
+        </div>
+      )}
+
       {/* Message content */}
       <p className="text-foreground whitespace-pre-wrap leading-relaxed text-sm sm:text-base mb-4 font-normal">
-        {message.content}
+        {parsedPrompt.body}
       </p>
 
       {/* Display existing reply if present */}
@@ -285,6 +334,30 @@ export default function MessageCard({
               <span>{dict.inbox.yourReply}</span>
             </span>
             <div className="flex items-center gap-1.5">
+              {savedIsPublic && (
+                <button
+                  type="button"
+                  onClick={handleTogglePin}
+                  disabled={isTogglingPin}
+                  className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full transition-colors ${
+                    isPinned
+                      ? "text-amber-700 bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300"
+                      : "text-muted-foreground hover:text-foreground bg-muted"
+                  }`}
+                  title={
+                    isPinned
+                      ? dict.inbox?.unpin || "إلغاء التثبيت"
+                      : dict.inbox?.pin || "تثبيت في البروفايل"
+                  }
+                >
+                  <span>📌</span>
+                  <span>
+                    {isPinned
+                      ? dict.inbox?.unpin || "إلغاء التثبيت"
+                      : dict.inbox?.pin || "تثبيت"}
+                  </span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setShowStoryModal(true)}
@@ -424,6 +497,17 @@ export default function MessageCard({
             <span>{dict.social?.storyCardBtn || "ستوري"}</span>
           </button>
 
+          {/* Sender Clues button */}
+          <button
+            type="button"
+            onClick={() => setShowCluesModal(true)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 font-medium transition-colors"
+            title={dict.clues?.title || "تلميحات عن المرسل"}
+          >
+            <span>🕵️‍♂️</span>
+            <span>{dict.clues?.cluesBtn || "تلميحات"}</span>
+          </button>
+
           {/* If flagged, show restore button */}
           {isFlagged && (
             <button
@@ -556,6 +640,14 @@ export default function MessageCard({
         username={username || "user"}
         messageContent={message.content}
         replyContent={savedReply || undefined}
+      />
+
+      {/* Sender Clues Modal */}
+      <SenderCluesModal
+        isOpen={showCluesModal}
+        onClose={() => setShowCluesModal(false)}
+        messageId={message.id}
+        dict={dict}
       />
     </div>
   );

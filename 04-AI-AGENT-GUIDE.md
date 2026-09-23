@@ -8,39 +8,50 @@ pattern would also work.
 
 - **Default to Server Actions** for anything triggered from a page/component you're
   already rendering: sending a message, replying, blocking, deleting, updating
-  settings, completing a profile.
+  settings, fetching clues, reacting, or completing a profile.
 - **Use a Route Handler** (`app/api/.../route.ts`) only when the caller is outside
-  Next.js itself: the Auth.js OAuth callback, a webhook from an external service
-  (e.g. an async toxicity-classification callback), or a future non-web client.
+  Next.js itself: the Neon Auth API catch-all (`app/api/auth/[...path]/route.ts`),
+  a webhook from an external service, or a future non-web client.
 - Don't create a Route Handler "just in case" — it adds an unnecessary API surface
   and loses the automatic type safety Server Actions give you.
 
-## Database & naming
+## Redis connection rules (Strict)
+
+- **NEVER use `getBullMQRedisConnection()` for application data or caching!**
+  BullMQ requires `maxRetriesPerRequest: null`, `lazyConnect: true`, and `enableOfflineQueue: false`.
+  Calling standard Redis commands (`.set()`, `.get()`, `.hincrby()`) on it causes:
+  `Error: Stream isn't writeable and enableOfflineQueue options is false`.
+- **ALWAYS use `import { redis } from "@/lib/redis"`** for all general application caching,
+  rate limiting, emoji reactions (`reactions:*`), and safe sender clues (`message:clues:*`).
+  `lib/redis.ts` has `enableOfflineQueue: true`, connection timeouts, retry strategies,
+  and error listeners pre-configured.
+
+## Database & Prisma 8 contract
 
 - All Prisma field names are `camelCase` in code, mapped to `snake_case` columns via
   `@map` — keep this consistent for any new field.
 - Every new model needs a `@@map("plural_snake_case")` table name.
 - Any new query that filters/sorts by more than one column on `Message` should get a
-  composite index — check `prisma/contract.prisma` for the existing pattern before adding a
-  redundant one.
-- Never hand-edit the database. Every schema change ships as a Prisma migration:
-  `npx prisma migrate dev --name <description>`.
+  composite index — check `prisma/contract.prisma` for the existing pattern.
+- We use **Prisma 8** (`@prisma/orm-postgres`). Emit contract artifacts using:
+  `pnpm exec prisma contract emit`.
+- Never hand-edit the database directly.
 
-## Security invariants (non-negotiable)
+## Security invariants (Non-negotiable)
 
 - **Ownership check on every message mutation**: before reading, replying to,
-  deleting, starring, or reporting a `Message`, verify
+  deleting, starring, reporting, or viewing sender clues on a `Message`, verify
   `message.recipientId === session.user.id`. Never trust a client-supplied ID alone.
+- **Safe Sender Clues privacy guarantee**: Sender clues must remain non-identifying
+  (coarse device type, browser engine, approximate time-of-day category, and country code).
+  Never record, display, or leak raw IP addresses, user-agent strings, or exact timestamps.
 - **No raw IP storage, anywhere** — not in the database, not in logs. Only store the
   hashed fingerprint (see `lib/fingerprint.ts`).
 - **Rate limit before anything else** on any new endpoint that accepts anonymous
-  input. If you add a new way for an anonymous visitor to write data, it needs a
-  rate-limit check before it needs anything else.
-- **Passwords**: hash with bcrypt (`bcrypt.hash(password, 10)`) at registration; the
-  `authorize()` callback only ever compares, never hashes.
-- **Google users without a username**: any protected route/layout must check for
-  `session.user.username === null` and redirect to `/complete-profile` — don't assume
-  every authenticated session has a complete profile.
+  input.
+- **Neon Auth Session handling**: Protected server actions and pages inspect
+  the session via `await auth()` from `@/auth`. If a user does not have a username set,
+  redirect them to `/complete-profile`.
 
 ## RTL / bilingual requirements
 
@@ -54,12 +65,11 @@ pattern would also work.
 
 When implementing a feature from `03-FEATURES-ROADMAP.md`:
 
-1. Check off the schema change first (if any) and run the migration.
+1. Check off the schema change first (if any) and run `pnpm exec prisma contract emit`.
 2. Write the Server Action / Route Handler with the ownership + rate-limit checks
    from this guide.
 3. Build the UI, SSR by default.
 4. Update `03-FEATURES-ROADMAP.md` (mark it done) and `02-ARCHITECTURE.md` if the
    folder structure changed.
-5. Note in your summary which of the security invariants above the new code enforces
-   — if it touches user input and doesn't enforce at least ownership + rate limiting,
-   that's a bug, not a style choice.
+5. Note in your summary which of the security invariants above the new code enforces.
+
