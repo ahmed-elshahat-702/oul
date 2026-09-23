@@ -142,7 +142,9 @@ export default async function PublicProfilePage({ params }: Props) {
                           controls
                           src={msg.replyMediaUrl}
                           className="max-h-80 w-full rounded-xl border border-border"
-                        />
+                        >
+                          <track kind="captions" />
+                        </video>
                       ) : (
                         <audio
                           controls

@@ -255,6 +255,7 @@ export default function MessageCard({
             aria-label={isStarred ? dict.inbox.unstar : dict.inbox.star}
           >
             <svg
+              aria-hidden="true"
               className="w-4 h-4 fill-current"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -303,7 +304,9 @@ export default function MessageCard({
                   controls
                   src={mediaUrl}
                   className="max-h-60 rounded-lg w-full border border-border"
-                />
+                >
+                  <track kind="captions" />
+                </video>
               ) : (
                 <audio controls src={mediaUrl} className="w-full h-9" />
               )}

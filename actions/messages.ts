@@ -8,7 +8,7 @@ import { checkMessageRateLimit } from "@/lib/rate-limit";
 import { containsBlockedKeyword } from "@/lib/keyword-filter";
 import { uploadPublicAsset } from "@/lib/s3-client";
 import { enqueueModerationJob } from "@/lib/queue";
-import { processModerationJob } from "@/actions/moderation";
+import { processModerationJob } from "@/lib/moderation";
 
 const MAX_MESSAGE_LENGTH = 1000;
 

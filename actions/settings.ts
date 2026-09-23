@@ -12,21 +12,7 @@ export type SettingsState = {
   data?: Record<string, unknown>;
 } | null;
 
-const RESERVED_USERNAMES = [
-  "login",
-  "register",
-  "inbox",
-  "settings",
-  "complete-profile",
-  "admin",
-  "api",
-  "about",
-  "help",
-  "privacy",
-  "terms",
-];
-
-const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,20}$/;
+import { RESERVED_USERNAMES, USERNAME_REGEX } from "@/lib/constants";
 
 // ── 1. Update Bio ───────────────────────────────────────────────────
 

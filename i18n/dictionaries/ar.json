@@ -214,5 +214,11 @@
     "invalidFileType": "نوع الملف غير مدعوم (JPG, PNG, WebP فقط)",
     "noFileUploaded": "يرجى اختيار ملف أولاً",
     "storageUnavailable": "تخزين الملفات غير متاح مؤقتًا. يرجى المحاولة لاحقًا."
+  },
+  "analytics": {
+    "title": "الإحصائيات",
+    "profileVisitors30Days": "زوار الملف الشخصي (30 يوماً)",
+    "uniqueSenders": "مرسلو الرسائل الفريدون",
+    "peakVisitHour": "ساعة ذروة الزيارات (UTC)"
   }
 }

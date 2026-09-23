@@ -76,7 +76,7 @@ export default function InboxClient({
           }`}
         >
           <span>{dict.inbox.tabAll}</span>
-          <span className="text-[10px] bg-muted px-1.5 py-0.2 rounded-full font-mono">
+          <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded-full font-mono">
             {allCount}
           </span>
         </button>
@@ -91,7 +91,7 @@ export default function InboxClient({
           }`}
         >
           <span>⭐ {dict.inbox.tabStarred}</span>
-          <span className="text-[10px] bg-muted px-1.5 py-0.2 rounded-full font-mono">
+          <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded-full font-mono">
             {starredCount}
           </span>
         </button>
@@ -106,7 +106,7 @@ export default function InboxClient({
           }`}
         >
           <span>💬 {dict.inbox.tabReplied}</span>
-          <span className="text-[10px] bg-muted px-1.5 py-0.2 rounded-full font-mono">
+          <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded-full font-mono">
             {repliedCount}
           </span>
         </button>
@@ -122,7 +122,7 @@ export default function InboxClient({
         >
           <span>⚠️ {dict.inbox.tabReported}</span>
           {reportedCount > 0 && (
-            <span className="text-[10px] bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300 px-1.5 py-0.2 rounded-full font-mono">
+            <span className="text-[10px] bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300 px-1.5 py-0.5 rounded-full font-mono">
               {reportedCount}
             </span>
           )}

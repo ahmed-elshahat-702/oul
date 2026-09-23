@@ -6,22 +6,7 @@ import { signIn, signOut, auth, unstable_update } from "@/auth";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 
-// Usernames that conflict with app routes
-const RESERVED_USERNAMES = [
-  "login",
-  "register",
-  "inbox",
-  "settings",
-  "complete-profile",
-  "admin",
-  "api",
-  "about",
-  "help",
-  "privacy",
-  "terms",
-];
-
-const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,20}$/;
+import { RESERVED_USERNAMES, USERNAME_REGEX } from "@/lib/constants";
 
 // ── Types for useActionState ──────────────────────────────────────────
 

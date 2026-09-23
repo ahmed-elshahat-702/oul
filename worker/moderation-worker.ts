@@ -2,7 +2,7 @@ import "dotenv/config";
 import { Worker, Job } from "bullmq";
 import Redis from "ioredis";
 import { MODERATION_QUEUE_NAME } from "../lib/queue";
-import { processModerationJob } from "../actions/moderation";
+import { processModerationJob } from "../lib/moderation";
 
 const redisUrl = process.env["REDIS_URL"];
 if (!redisUrl) {

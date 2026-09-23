@@ -214,5 +214,11 @@
     "invalidFileType": "Unsupported file format (JPG, PNG, WebP only)",
     "noFileUploaded": "Please select a file first",
     "storageUnavailable": "File storage is temporarily unavailable. Please try again later."
+  },
+  "analytics": {
+    "title": "Analytics",
+    "profileVisitors30Days": "Profile visitors (30 days)",
+    "uniqueSenders": "Unique message senders",
+    "peakVisitHour": "Peak visit hour (UTC)"
   }
 }

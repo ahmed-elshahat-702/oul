@@ -17,7 +17,9 @@ export const proxy = auth((req) => {
   const isAuthPage =
     pathname.startsWith("/login") || pathname.startsWith("/register");
   const isDashboard =
-    pathname.startsWith("/inbox") || pathname.startsWith("/settings");
+    pathname.startsWith("/inbox") ||
+    pathname.startsWith("/settings") ||
+    pathname.startsWith("/analytics");
   const isCompleteProfile = pathname === "/complete-profile";
 
   // Redirect logged-in users away from auth pages
@@ -30,9 +32,19 @@ export const proxy = auth((req) => {
     return NextResponse.redirect(new URL("/login", nextUrl));
   }
 
+  // If authenticated user has no username, require completing profile first
+  if (isDashboard && isLoggedIn && !username) {
+    return NextResponse.redirect(new URL("/complete-profile", nextUrl));
+  }
+
   // If on complete-profile but not logged in, redirect to login
   if (isCompleteProfile && !isLoggedIn) {
     return NextResponse.redirect(new URL("/login", nextUrl));
+  }
+
+  // If already completed profile, redirect away from complete-profile
+  if (isCompleteProfile && isLoggedIn && username) {
+    return NextResponse.redirect(new URL("/inbox", nextUrl));
   }
 
   return NextResponse.next();
