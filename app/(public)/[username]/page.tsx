@@ -4,6 +4,7 @@ import { recordProfileVisit } from "@/lib/analytics";
 import { getLocale } from "@/lib/get-locale";
 import { db } from "@/prisma/db";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
@@ -55,9 +56,11 @@ export default async function PublicProfilePage({ params }: Props) {
         {/* Avatar */}
         <div className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 text-3xl font-bold mb-4 ring-4 ring-primary-500/20 shadow-md">
           {user.avatarUrl ? (
-            <img
+            <Image
               src={user.avatarUrl}
               alt={user.username || ""}
+              width={96}
+              height={96}
               className="w-24 h-24 rounded-full object-cover"
               referrerPolicy="no-referrer"
             />

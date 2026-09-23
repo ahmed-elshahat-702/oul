@@ -28,6 +28,7 @@ export const metadata: Metadata = {
 };
 
 import { ToastProvider } from "@/components/ui/toast";
+import SWRegister from "@/components/sw-register";
 
 export default async function RootLayout({
   children,
@@ -43,7 +44,14 @@ export default async function RootLayout({
       dir={dir}
       className={`${cairo.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <meta
+          name="apple-mobile-web-app-title"
+          content={locale === "ar" ? "قول" : "oul"}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
+        <SWRegister />
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

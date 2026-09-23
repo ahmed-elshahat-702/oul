@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/prisma/db";
 import { sendNewMessageNotificationEmail } from "@/lib/email";
+import { sendPushToUser } from "@/actions/push-notifications";
 
 /**
  * Moderation job processing function.
@@ -38,6 +39,13 @@ export async function processModerationJob(
         });
       }
     }
+
+    // Send push notification if recipient has active push subscriptions
+    await sendPushToUser(recipientId, {
+      title: "وصلتك رسالة جديدة! 💬",
+      body: "شخص ما أرسل لك رسالة جديدة في صراحتك",
+      url: "/inbox",
+    });
 
     return true;
   } catch (error) {

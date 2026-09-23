@@ -66,7 +66,9 @@ export default async function SettingsPage() {
     const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
     if (diffMs < thirtyDaysMs) {
       canChangeUsername = false;
-      daysUntilUsernameChange = Math.ceil((thirtyDaysMs - diffMs) / (24 * 60 * 60 * 1000));
+      daysUntilUsernameChange = Math.ceil(
+        (thirtyDaysMs - diffMs) / (24 * 60 * 60 * 1000),
+      );
     }
   }
 
@@ -93,10 +95,13 @@ export default async function SettingsPage() {
     privacySettings: user.privacySettings as {
       acceptMessages?: boolean;
       emailNotifications?: boolean;
+      pushNotifications?: boolean;
       lastUsernameChange?: string;
       googleAvatarUrl?: string;
     } | null,
-    createdAt: user.createdAt ? user.createdAt.toString() : new Date().toISOString(),
+    createdAt: user.createdAt
+      ? user.createdAt.toString()
+      : new Date().toISOString(),
     canChangeUsername,
     daysUntilUsernameChange,
     hasGoogleAvatar,

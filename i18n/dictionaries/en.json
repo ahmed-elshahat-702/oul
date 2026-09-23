@@ -213,12 +213,34 @@
     "fileTooLarge": "File size exceeds 5MB limit",
     "invalidFileType": "Unsupported file format (JPG, PNG, WebP only)",
     "noFileUploaded": "Please select a file first",
-    "storageUnavailable": "File storage is temporarily unavailable. Please try again later."
+    "storageUnavailable": "File storage is temporarily unavailable. Please try again later.",
+    "pushNotifications": "Push Notifications",
+    "pushNotificationsDesc": "Get instant alerts on your device when a new message arrives",
+    "enablePush": "Enable Notifications",
+    "disablePush": "Disable Notifications",
+    "pushNotSupported": "Push notifications are not supported by this browser",
+    "pushPermissionDenied": "Notification permission was blocked in browser settings",
+    "pushEnabledSuccess": "Push notifications enabled successfully",
+    "pushDisabledSuccess": "Push notifications disabled",
+    "sendTestPush": "Send Test Notification",
+    "testPushSent": "Test notification sent successfully",
+    "testPushError": "Failed to send test notification",
+    "installApp": "Install Oul on your device",
+    "installAppDesc": "Install the app on your home screen for quick access and instant alerts",
+    "installBtn": "Install Now",
+    "iosInstallInstructions": "To install on iOS: tap the Share button ⎋ then 'Add to Home Screen ⊞'"
   },
   "analytics": {
     "title": "Analytics",
     "profileVisitors30Days": "Profile visitors (30 days)",
     "uniqueSenders": "Unique message senders",
     "peakVisitHour": "Peak visit hour (UTC)"
+  },
+  "manifest": {
+    "name": "oul - Anonymous Messages",
+    "shortName": "oul",
+    "description": "An anonymous messaging platform. Get a link, share it with people, and get messages.",
+    "inboxShortcut": "Inbox",
+    "settingsShortcut": "Settings"
   }
 }

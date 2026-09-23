@@ -4,6 +4,7 @@ import { requireCompleteProfile } from "@/lib/auth-helpers";
 import { signOutAction } from "@/actions/users";
 import LocaleSwitcher from "@/components/ui/locale-switcher";
 import Link from "next/link";
+import Image from "next/image";
 
 export default async function DashboardLayout({
   children,
@@ -56,9 +57,11 @@ export default async function DashboardLayout({
             {/* User info */}
             <div className="flex items-center gap-2">
               {session.user.avatarUrl ? (
-                <img
+                <Image
                   src={session.user.avatarUrl}
                   alt={username || ""}
+                  width={28}
+                  height={28}
                   className="w-7 h-7 rounded-full object-cover border border-border shrink-0"
                   referrerPolicy="no-referrer"
                 />

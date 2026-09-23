@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, useRef, useEffect } from "react";
+import Image from "next/image";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import {
   updateProfile,
@@ -16,6 +17,8 @@ import {
 import { checkUsernameAvailable } from "@/actions/users";
 import { toast } from "@/components/ui/toast";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
+import PushNotificationToggle from "@/components/push-notification-toggle";
+import InstallPrompt from "@/components/install-prompt";
 
 type UserData = {
   id: string;
@@ -26,6 +29,7 @@ type UserData = {
   privacySettings: {
     acceptMessages?: boolean;
     emailNotifications?: boolean;
+    pushNotifications?: boolean;
     lastUsernameChange?: string;
     googleAvatarUrl?: string;
   } | null;
@@ -404,11 +408,17 @@ export default function SettingsClient({
               {/* Avatar Preview */}
               <div className="relative w-24 h-24 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 flex items-center justify-center font-bold text-3xl overflow-hidden border-2 border-primary-200 dark:border-primary-800 shadow-sm shrink-0">
                 {displayAvatar ? (
-                  <img
+                  <Image
                     src={displayAvatar}
                     alt={currentUsername || "avatar"}
+                    width={96}
+                    height={96}
                     className="w-full h-full object-cover"
                     referrerPolicy="no-referrer"
+                    unoptimized={
+                      displayAvatar.startsWith("blob:") ||
+                      displayAvatar.startsWith("data:")
+                    }
                   />
                 ) : (
                   currentUsername?.[0]?.toUpperCase() || "?"
@@ -724,62 +734,70 @@ export default function SettingsClient({
         </div>
       )}
 
-      {/* ── Tab 4: Privacy ── */}
+      {/* ── Tab 4: Privacy & Notifications ── */}
       {activeTab === "privacy" && (
-        <form
-          onSubmit={handlePrivacySubmit}
-          className="bg-card border border-border rounded-2xl p-6 space-y-6"
-        >
-          <div>
-            <h3 className="text-lg font-bold">{dict.settings.privacyOptions}</h3>
-          </div>
-
-          <div className="space-y-4">
-            <label className="flex items-start gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                name="acceptMessages"
-                checked={acceptMessages}
-                onChange={(e) => setAcceptMessages(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-input text-primary-600 focus:ring-primary-500"
-              />
-              <div>
-                <span className="text-sm font-medium block">
-                  {dict.settings.acceptMessages}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {dict.settings.acceptMessagesDesc}
-                </span>
-              </div>
-            </label>
-
-            <label className="flex items-start gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                name="emailNotifications"
-                checked={emailNotifications}
-                onChange={(e) => setEmailNotifications(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-input text-primary-600 focus:ring-primary-500"
-              />
-              <div>
-                <span className="text-sm font-medium block">
-                  {dict.settings.emailNotifications}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {dict.settings.emailNotificationsDesc}
-                </span>
-              </div>
-            </label>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSavingPrivacy}
-            className="rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50"
+        <div className="space-y-6">
+          <form
+            onSubmit={handlePrivacySubmit}
+            className="bg-card border border-border rounded-2xl p-6 space-y-6"
           >
-            {isSavingPrivacy ? dict.common.loading : dict.settings.savePrivacy}
-          </button>
-        </form>
+            <div>
+              <h3 className="text-lg font-bold">{dict.settings.privacyOptions}</h3>
+            </div>
+
+            <div className="space-y-4">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="acceptMessages"
+                  checked={acceptMessages}
+                  onChange={(e) => setAcceptMessages(e.target.checked)}
+                  className="mt-1 h-4 w-4 rounded border-input text-primary-600 focus:ring-primary-500"
+                />
+                <div>
+                  <span className="text-sm font-medium block">
+                    {dict.settings.acceptMessages}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {dict.settings.acceptMessagesDesc}
+                  </span>
+                </div>
+              </label>
+
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="emailNotifications"
+                  checked={emailNotifications}
+                  onChange={(e) => setEmailNotifications(e.target.checked)}
+                  className="mt-1 h-4 w-4 rounded border-input text-primary-600 focus:ring-primary-500"
+                />
+                <div>
+                  <span className="text-sm font-medium block">
+                    {dict.settings.emailNotifications}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {dict.settings.emailNotificationsDesc}
+                  </span>
+                </div>
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSavingPrivacy}
+              className="rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50"
+            >
+              {isSavingPrivacy ? dict.common.loading : dict.settings.savePrivacy}
+            </button>
+          </form>
+
+          {/* Web Push Notifications Component */}
+          <PushNotificationToggle dict={dict} />
+
+          {/* PWA Install Banner */}
+          <InstallPrompt dict={dict} />
+        </div>
       )}
 
       {/* ── Tab 5: Blocked senders ── */}
