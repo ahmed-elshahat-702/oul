@@ -142,14 +142,7 @@ const DashboardHeader = ({
             {/* User profile button / avatar */}
             <div className="flex items-center">
               {username ? (
-                <Link
-                  href={`/${username}`}
-                  className="flex items-center gap-2 p-1 rounded-full sm:rounded-xl hover:bg-muted/70 transition-colors"
-                  title={
-                    dict.nav.profile ||
-                    (locale === "ar" ? "ملفي الشخصي" : "Profile")
-                  }
-                >
+                <div className="flex items-center gap-1">
                   {session.user.avatarUrl ? (
                     <Image
                       src={session.user.avatarUrl}
@@ -163,7 +156,7 @@ const DashboardHeader = ({
                   <span className="text-xs font-semibold text-muted-foreground hover:text-foreground hidden sm:inline">
                     @{username}
                   </span>
-                </Link>
+                </div>
               ) : session.user.avatarUrl ? (
                 <Image
                   src={session.user.avatarUrl}
