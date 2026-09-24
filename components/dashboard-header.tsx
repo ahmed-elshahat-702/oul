@@ -31,12 +31,15 @@ const DashboardHeader = ({
     <header className="border-b border-border bg-card sticky top-0 z-10">
       <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-6">
-          <Link
-            href="/"
-            className="text-xl font-bold text-primary-600 dark:text-primary-400"
-          >
-            {dict.common.appName}
-          </Link>
+          <div className="flex items-center gap-1">
+            <Image src="/logo.svg" alt="Logo" width={40} height={40} />
+            <Link
+              href="/"
+              className="text-xl font-bold text-primary-600 dark:text-primary-400 hidden sm:block"
+            >
+              {dict.common.appName}
+            </Link>
+          </div>
           <nav className="hidden sm:flex items-center gap-4">
             {links.map((link) => (
               <Link
