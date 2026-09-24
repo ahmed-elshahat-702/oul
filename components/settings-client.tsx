@@ -642,7 +642,7 @@ export default function SettingsClient({
                 {dict.auth.chooseUsername}
               </label>
               <div className="relative">
-                <span className="absolute inset-y-0 inset-s-3 flex items-center text-muted-foreground text-sm">
+                <span className="absolute inset-y-0 inset-s-3 z-10 flex items-center text-muted-foreground text-sm pointer-events-none">
                   @
                 </span>
                 <input

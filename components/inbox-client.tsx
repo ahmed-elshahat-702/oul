@@ -82,7 +82,7 @@ export default function InboxClient({
   const allCount = messages.filter((m) => m.status !== "flagged").length;
   const starredCount = messages.filter((m) => m.status === "starred").length;
   const publicCount = messages.filter(
-    (m) => Boolean(m.isReplyPublic) && m.status !== "flagged"
+    (m) => Boolean(m.isReplyPublic) && m.status !== "flagged",
   ).length;
   const repliedCount = messages.filter((m) => Boolean(m.replyContent)).length;
   const reportedCount = messages.filter(
@@ -284,7 +284,7 @@ export default function InboxClient({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
         {/* Search in messages */}
         <div className="relative flex-1" role="search">
-          <div className="absolute inset-y-0 inset-s-3 flex items-center pointer-events-none text-muted-foreground">
+          <div className="absolute inset-y-0 inset-s-3 z-10 flex items-center pointer-events-none text-muted-foreground">
             <svg
               className="w-4 h-4"
               xmlns="http://www.w3.org/2000/svg"
@@ -322,7 +322,7 @@ export default function InboxClient({
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute inset-y-0 inset-e-2.5 my-auto h-5 w-5 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+              className="absolute inset-y-0 inset-e-2.5 z-10 my-auto h-5 w-5 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
               title={dict.inbox.clearSearch || "Clear search"}
               aria-label={dict.inbox.clearSearch || "Clear search"}
             >
@@ -344,7 +344,7 @@ export default function InboxClient({
 
         {/* Sort Select */}
         <div className="relative shrink-0">
-          <div className="absolute inset-y-0 inset-s-3 flex items-center pointer-events-none text-muted-foreground">
+          <div className="absolute inset-y-0 inset-s-3 z-10 flex items-center pointer-events-none text-muted-foreground">
             <svg
               className="w-3.5 h-3.5"
               viewBox="0 0 24 24"
@@ -376,7 +376,7 @@ export default function InboxClient({
             <option value="shortest">{dict.inbox.sortShortest}</option>
           </select>
 
-          <div className="absolute inset-y-0 inset-e-2.5 flex items-center pointer-events-none text-muted-foreground">
+          <div className="absolute inset-y-0 inset-e-2.5 z-10 flex items-center pointer-events-none text-muted-foreground">
             <svg
               className="w-3.5 h-3.5"
               viewBox="0 0 24 24"
@@ -462,7 +462,8 @@ export default function InboxClient({
               {activeTab === "starred"
                 ? dict.inbox.noStarredMessages
                 : activeTab === "public"
-                  ? (dict.inbox.noPublicMessages || "لا توجد رسائل معروضة في ملفك الشخصي بعد")
+                  ? dict.inbox.noPublicMessages ||
+                    "لا توجد رسائل معروضة في ملفك الشخصي بعد"
                   : activeTab === "replied"
                     ? dict.inbox.noRepliedMessages
                     : activeTab === "reported"
