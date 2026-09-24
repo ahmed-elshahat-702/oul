@@ -15,10 +15,8 @@ function createRedisClient() {
       connectTimeout: 5000,
       enableOfflineQueue: true,
       retryStrategy(times) {
-        if (times > 3) {
-          return null; // Stop retrying after 3 attempts
-        }
-        return Math.min(times * 100, 1000);
+        // Reconnect with backoff up to 3 seconds instead of terminating after 3 attempts
+        return Math.min(times * 200, 3000);
       },
     });
 
@@ -31,6 +29,15 @@ function createRedisClient() {
     console.error("[Redis] Initialization error:", error);
     return null;
   }
+}
+
+export function getRedisClient(): Redis | null {
+  if (globalThis.redisClient && globalThis.redisClient.status !== "end") {
+    return globalThis.redisClient;
+  }
+  const client = createRedisClient();
+  if (client) globalThis.redisClient = client;
+  return client;
 }
 
 export const redis = globalThis.redisClient ?? createRedisClient();

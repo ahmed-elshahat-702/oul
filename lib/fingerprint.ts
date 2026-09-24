@@ -4,7 +4,9 @@ import { headers } from "next/headers";
 
 /** Produces a non-reversible, daily-rotating identifier for abuse controls. */
 export async function getRequestFingerprint(): Promise<string | null> {
-  const secret = process.env.FINGERPRINT_SECRET;
+  const secret =
+    process.env.FINGERPRINT_SECRET ||
+    (process.env.NODE_ENV !== "production" ? "dev-fallback-salt-oul" : null);
   if (!secret) return null;
   const requestHeaders = await headers();
   const forwardedFor = requestHeaders.get("x-forwarded-for");

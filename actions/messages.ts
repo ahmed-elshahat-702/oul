@@ -28,9 +28,17 @@ export async function sendMessage(
 
   // First protection on anonymous writes; raw request data is never persisted.
   const fingerprint = await getRequestFingerprint();
-  if (!fingerprint || !recipientUsername) return { error: "protectionUnavailable" };
+  if (!fingerprint || !recipientUsername) {
+    console.warn("[sendMessage] Aborted: protection unavailable:", {
+      hasFingerprint: Boolean(fingerprint),
+      hasRecipient: Boolean(recipientUsername),
+    });
+    return { error: "protectionUnavailable" };
+  }
   const rateLimit = await checkMessageRateLimit(fingerprint, recipientUsername);
-  if (!rateLimit.allowed) return { error: rateLimit.reason === "limited" ? "rateLimited" : "protectionUnavailable" };
+  if (!rateLimit.allowed) {
+    return { error: rateLimit.reason === "limited" ? "rateLimited" : "protectionUnavailable" };
+  }
   if (!content) return { error: "messageEmpty" };
 
   if (content.trim().length === 0) {
