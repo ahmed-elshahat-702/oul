@@ -176,7 +176,24 @@
     "publicBadge": "Public on profile",
     "publishSuccess": "Message is now visible on your profile 🌐",
     "unpublishSuccess": "Message hidden from your profile",
-    "noPublicMessages": "No messages displayed on your profile yet"
+    "noPublicMessages": "No messages displayed on your profile yet",
+    "tabSent": "Sent",
+    "noSentMessages": "No sent messages yet ✉️",
+    "noSentMessagesDesc": "Messages you send while signed in will appear here.",
+    "sent": {
+      "statusPending": "Pending review",
+      "statusApproved": "Delivered",
+      "statusFlagged": "Reported",
+      "theyReplied": "They replied:",
+      "deleteOptions": "Delete options",
+      "deleteForMe": "Delete for me only",
+      "deleteForMeDesc": "Hides from your outbox. The recipient can still see it.",
+      "deletedForMe": "Message removed from your outbox",
+      "deleteForEveryone": "Delete for everyone",
+      "deleteForEveryoneTitle": "Delete for everyone?",
+      "deleteForEveryoneConfirm": "This will permanently delete the message from your outbox and the recipient's inbox. This cannot be undone.",
+      "deletedForEveryone": "Message deleted for everyone"
+    }
   },
   "landing": {
     "heroTitle": "Send and receive anonymous messages",

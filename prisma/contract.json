@@ -331,6 +331,13 @@
                   "kind": "scalar"
                 }
               },
+              "recipientDeleted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "recipientId": {
                 "nullable": false,
                 "type": {
@@ -359,8 +366,22 @@
                   "kind": "scalar"
                 }
               },
+              "senderDeleted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "senderFingerprint": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "senderId": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -425,6 +446,22 @@
                   "model": "Report",
                   "namespace": "public"
                 }
+              },
+              "sender": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "senderId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -441,6 +478,9 @@
                 "isReplyPublic": {
                   "column": "is_reply_public"
                 },
+                "recipientDeleted": {
+                  "column": "recipient_deleted"
+                },
                 "recipientId": {
                   "column": "recipient_id"
                 },
@@ -453,8 +493,14 @@
                 "replyMediaUrl": {
                   "column": "reply_media_url"
                 },
+                "senderDeleted": {
+                  "column": "sender_deleted"
+                },
                 "senderFingerprint": {
                   "column": "sender_fingerprint"
+                },
+                "senderId": {
+                  "column": "sender_id"
                 },
                 "status": {
                   "column": "status"
@@ -837,6 +883,21 @@
                 },
                 "to": {
                   "model": "ProfileVisit",
+                  "namespace": "public"
+                }
+              },
+              "sentMessages": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "senderId"
+                  ]
+                },
+                "to": {
+                  "model": "Message",
                   "namespace": "public"
                 }
               },
@@ -1233,6 +1294,15 @@
                   "nativeType": "bool",
                   "nullable": false
                 },
+                "recipient_deleted": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
                 "recipient_id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -1253,10 +1323,24 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "sender_deleted": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
                 "sender_fingerprint": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "sender_id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "status": {
                   "codecId": "pg/text@1",
@@ -1301,6 +1385,23 @@
                     "namespaceId": "public",
                     "tableName": "users"
                   }
+                },
+                {
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "sender_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "messages"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
                 }
               ],
               "indexes": [
@@ -1320,6 +1421,35 @@
                   ],
                   "name": "messages_recipient_id_status_created_at_idx_17ff2bb0",
                   "prefix": "messages_recipient_id_status_created_at_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sender_id"
+                  ],
+                  "name": "messages_sender_id_idx_311853a4",
+                  "prefix": "messages_sender_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "recipient_id",
+                    "recipient_deleted",
+                    "status",
+                    "created_at"
+                  ],
+                  "name": "msg_rcpt_del_status_created_b144bcf3",
+                  "prefix": "msg_rcpt_del_status_created",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sender_id",
+                    "sender_deleted",
+                    "created_at"
+                  ],
+                  "name": "msg_snd_del_created_07e0c959",
+                  "prefix": "msg_snd_del_created",
                   "unique": false
                 }
               ],
@@ -1765,7 +1895,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "283555b5d379ffa40fa964511c68aca99c1156b107c51550d626517070089c9c"
+    "storageHash": "3501bb2cd61f5b59f2133a29625a462b35ab77eb4041b455d0f75d85466d4244"
   },
   "execution": {
     "executionHash": "f0c9c31d66a972c998f56b041016fcfc42dc95a9a8be86bc2c0129f6f3fe2b6e",

@@ -80,12 +80,17 @@ export async function sendMessage(
     ? `[سؤال: ${customPrompt}]\n\n${content.trim()}`
     : content.trim();
 
+  // Capture senderId if the sender is authenticated (used only for their own outbox — never shown to recipient)
+  const senderSession = await auth().catch(() => null);
+  const authenticatedSenderId = senderSession?.user?.id ?? null;
+
   // Create pending message record
   const created = await db.orm.public.Message.create({
     recipientId: recipient.id,
     content: finalContent,
     senderFingerprint: fingerprint,
     status: "pending",
+    senderId: authenticatedSenderId,
   });
 
   // Capture safe sender clues in background
@@ -245,7 +250,10 @@ export async function deleteMessage(messageId: string): Promise<MessageState> {
     return { error: "unauthorized" };
   }
 
-  await db.orm.public.Message.where({ id: messageId }).delete();
+  // Soft-delete for recipient: preserves the row so sender's outbox is unaffected
+  await db.orm.public.Message.where({ id: messageId }).update({
+    recipientDeleted: true,
+  });
 
   // If deleted message was pinned, clear pinnedMessageId from user settings
   const user = await db.orm.public.User.where({ id: session.user.id }).first();
@@ -286,3 +294,84 @@ export async function fetchMessageCluesAction(
   );
   return { success: true, clues };
 }
+
+// ── Fetch Sent Messages (auth required) ────────────────────────────────
+
+export type SentMessageData = {
+  id: string;
+  content: string;
+  createdAt: Date;
+  status: string;
+  recipientUsername: string;
+  replyContent?: string | null;
+  isReplyPublic?: boolean;
+};
+
+export async function fetchSentMessagesAction(): Promise<SentMessageData[]> {
+  const session = await auth();
+  if (!session?.user?.id) return [];
+
+  const sent = await db.orm.public.Message
+    .where({ senderId: session.user.id, senderDeleted: false })
+    .orderBy((m) => m.createdAt.desc())
+    .all();
+
+  // Batch-resolve recipient usernames
+  const recipientIds = [...new Set(sent.map((m) => m.recipientId))];
+  const recipients =
+    recipientIds.length > 0
+      ? await db.orm.public.User.where((u) => u.id.in(recipientIds)).all()
+      : [];
+
+  const recipientMap = new Map(recipients.map((u) => [u.id, u.username ?? ""]));
+
+  return sent.map((m) => ({
+    id: m.id,
+    content: m.content,
+    createdAt: m.createdAt ? new Date(m.createdAt.toString()) : new Date(),
+    status: m.status,
+    recipientUsername: recipientMap.get(m.recipientId) ?? "",
+    replyContent: m.replyContent,
+    isReplyPublic: m.isReplyPublic,
+  }));
+}
+
+// ── Delete sent message for sender only (recipient keeps it) ────────────
+
+export async function deleteSentForMe(messageId: string): Promise<MessageState> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "unauthorized" };
+
+  const message = await db.orm.public.Message.where({ id: messageId }).first();
+  if (!message) return { error: "notFound" };
+
+  // Ownership: sender must be the current user
+  if (message.senderId !== session.user.id) return { error: "unauthorized" };
+
+  await db.orm.public.Message.where({ id: messageId }).update({
+    senderDeleted: true,
+  });
+
+  revalidatePath("/inbox");
+  return { success: true };
+}
+
+// ── Delete sent message for everyone (hard delete, recipient loses it too) ──
+
+export async function deleteSentForEveryone(messageId: string): Promise<MessageState> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "unauthorized" };
+
+  const message = await db.orm.public.Message.where({ id: messageId }).first();
+  if (!message) return { error: "notFound" };
+
+  // Ownership: sender must be the current user
+  if (message.senderId !== session.user.id) return { error: "unauthorized" };
+
+  // Hard delete — cascades to reports table, removes from recipient's inbox too
+  await db.orm.public.Message.where({ id: messageId }).delete();
+
+  revalidatePath("/inbox");
+  return { success: true };
+}
+

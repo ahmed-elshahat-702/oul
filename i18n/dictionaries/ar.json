@@ -176,7 +176,24 @@
     "publicBadge": "معروضة بالملف",
     "publishSuccess": "تم عرض الرسالة في ملفك الشخصي 🌐",
     "unpublishSuccess": "تم إخفاء الرسالة من ملفك الشخصي",
-    "noPublicMessages": "لا توجد رسائل معروضة في ملفك الشخصي بعد"
+    "noPublicMessages": "لا توجد رسائل معروضة في ملفك الشخصي بعد",
+    "tabSent": "رسائلي المرسلة",
+    "noSentMessages": "لم ترسل أي رسائل مجهولة بعد ✉️",
+    "noSentMessagesDesc": "حين ترسل رسالة مجهولة لمستخدم آخر وأنت مسجّل الدخول، ستظهر هنا.",
+    "sent": {
+      "statusPending": "قيد المراجعة",
+      "statusApproved": "تم التسليم",
+      "statusFlagged": "تم الإبلاغ عنها",
+      "theyReplied": "ردوا عليك:",
+      "deleteOptions": "خيارات الحذف",
+      "deleteForMe": "حذف لدي فقط",
+      "deleteForMeDesc": "ستختفي الرسالة من قائمتك فقط، والمستلم سيبقى يراها.",
+      "deletedForMe": "تم حذف الرسالة من قائمتك",
+      "deleteForEveryone": "حذف للجميع",
+      "deleteForEveryoneTitle": "حذف للجميع؟",
+      "deleteForEveryoneConfirm": "سيتم حذف هذه الرسالة نهائياً من قائمتك ومن صندوق المستلم ولا يمكن التراجع.",
+      "deletedForEveryone": "تم حذف الرسالة للجميع بنجاح"
+    }
   },
   "landing": {
     "heroTitle": "أرسل واستقبل رسائل مجهولة",

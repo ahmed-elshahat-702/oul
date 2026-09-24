@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'283555b5d379ffa40fa964511c68aca99c1156b107c51550d626517070089c9c'>;
+  StorageHashBase<'3501bb2cd61f5b59f2133a29625a462b35ab77eb4041b455d0f75d85466d4244'>;
 export type ExecutionHash =
   ExecutionHashBase<'f0c9c31d66a972c998f56b041016fcfc42dc95a9a8be86bc2c0129f6f3fe2b6e'>;
 export type ProfileHash =
@@ -265,9 +265,12 @@ export type FieldOutputTypes = {
     readonly Message: {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly recipientId: CodecTypes['pg/text@1']['output'];
+      readonly senderId: CodecTypes['pg/text@1']['output'] | null;
       readonly content: CodecTypes['pg/text@1']['output'];
       readonly senderFingerprint: CodecTypes['pg/text@1']['output'];
       readonly status: 'pending' | 'approved' | 'flagged' | 'read' | 'starred';
+      readonly senderDeleted: CodecTypes['pg/bool@1']['output'];
+      readonly recipientDeleted: CodecTypes['pg/bool@1']['output'];
       readonly toxicityScore: CodecTypes['pg/float8@1']['output'] | null;
       readonly replyContent: CodecTypes['pg/text@1']['output'] | null;
       readonly isReplyPublic: CodecTypes['pg/bool@1']['output'];
@@ -346,9 +349,12 @@ export type FieldInputTypes = {
     readonly Message: {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly recipientId: CodecTypes['pg/text@1']['input'];
+      readonly senderId: CodecTypes['pg/text@1']['input'] | null;
       readonly content: CodecTypes['pg/text@1']['input'];
       readonly senderFingerprint: CodecTypes['pg/text@1']['input'];
       readonly status: 'pending' | 'approved' | 'flagged' | 'read' | 'starred';
+      readonly senderDeleted: CodecTypes['pg/bool@1']['input'];
+      readonly recipientDeleted: CodecTypes['pg/bool@1']['input'];
       readonly toxicityScore: CodecTypes['pg/float8@1']['input'] | null;
       readonly replyContent: CodecTypes['pg/text@1']['input'] | null;
       readonly isReplyPublic: CodecTypes['pg/bool@1']['input'];
@@ -429,11 +435,14 @@ export type StorageColumnTypes = {
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly is_reply_public: CodecTypes['pg/bool@1']['output'];
+      readonly recipient_deleted: CodecTypes['pg/bool@1']['output'];
       readonly recipient_id: CodecTypes['pg/text@1']['output'];
       readonly reply_content: CodecTypes['pg/text@1']['output'] | null;
       readonly reply_media_type: CodecTypes['pg/text@1']['output'] | null;
       readonly reply_media_url: CodecTypes['pg/text@1']['output'] | null;
+      readonly sender_deleted: CodecTypes['pg/bool@1']['output'];
       readonly sender_fingerprint: CodecTypes['pg/text@1']['output'];
+      readonly sender_id: CodecTypes['pg/text@1']['output'] | null;
       readonly status: 'pending' | 'approved' | 'flagged' | 'read' | 'starred';
       readonly toxicity_score: CodecTypes['pg/float8@1']['output'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -510,11 +519,14 @@ export type StorageColumnInputTypes = {
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly is_reply_public: CodecTypes['pg/bool@1']['input'];
+      readonly recipient_deleted: CodecTypes['pg/bool@1']['input'];
       readonly recipient_id: CodecTypes['pg/text@1']['input'];
       readonly reply_content: CodecTypes['pg/text@1']['input'] | null;
       readonly reply_media_type: CodecTypes['pg/text@1']['input'] | null;
       readonly reply_media_url: CodecTypes['pg/text@1']['input'] | null;
+      readonly sender_deleted: CodecTypes['pg/bool@1']['input'];
       readonly sender_fingerprint: CodecTypes['pg/text@1']['input'];
+      readonly sender_id: CodecTypes['pg/text@1']['input'] | null;
       readonly status: 'pending' | 'approved' | 'flagged' | 'read' | 'starred';
       readonly toxicity_score: CodecTypes['pg/float8@1']['input'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -579,6 +591,7 @@ export namespace Models {
     blockedFingerprints: public_BlockedFingerprint[];
     messages: public_Message[];
     profileVisits: public_ProfileVisit[];
+    sentMessages: public_Message[];
     sessions: public_Session[];
     wordFilters: public_WordFilter[];
     readonly [RelationKeys]?:
@@ -586,15 +599,19 @@ export namespace Models {
       | 'blockedFingerprints'
       | 'messages'
       | 'profileVisits'
+      | 'sentMessages'
       | 'sessions'
       | 'wordFilters';
   };
   export type public_Message = {
     id: CodecTypes['pg/text@1']['output'];
     recipientId: CodecTypes['pg/text@1']['output'];
+    senderId: CodecTypes['pg/text@1']['output'] | null;
     content: CodecTypes['pg/text@1']['output'];
     senderFingerprint: CodecTypes['pg/text@1']['output'];
     status: 'pending' | 'approved' | 'flagged' | 'read' | 'starred';
+    senderDeleted: CodecTypes['pg/bool@1']['output'];
+    recipientDeleted: CodecTypes['pg/bool@1']['output'];
     toxicityScore: CodecTypes['pg/float8@1']['output'] | null;
     replyContent: CodecTypes['pg/text@1']['output'] | null;
     isReplyPublic: CodecTypes['pg/bool@1']['output'];
@@ -604,7 +621,8 @@ export namespace Models {
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     recipient: public_User;
     reports: public_Report[];
-    readonly [RelationKeys]?: 'recipient' | 'reports';
+    sender: public_User | null;
+    readonly [RelationKeys]?: 'recipient' | 'reports' | 'sender';
   };
   export type public_ProfileVisit = {
     id: CodecTypes['pg/text@1']['output'];
@@ -857,6 +875,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
+                readonly sender_id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly content: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -874,6 +897,24 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', 'pending'>;
+                  };
+                };
+                readonly sender_deleted: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+                readonly recipient_deleted: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
                   };
                 };
                 readonly toxicity_score: {
@@ -927,9 +968,32 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'msg_rcpt_del_status_created_b144bcf3';
+                  readonly prefix: 'msg_rcpt_del_status_created';
+                  readonly columns: readonly [
+                    'recipient_id',
+                    'recipient_deleted',
+                    'status',
+                    'created_at',
+                  ];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'msg_snd_del_created_07e0c959';
+                  readonly prefix: 'msg_snd_del_created';
+                  readonly columns: readonly ['sender_id', 'sender_deleted', 'created_at'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'messages_recipient_id_idx_1e4ca6fd';
                   readonly prefix: 'messages_recipient_id_idx';
                   readonly columns: readonly ['recipient_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'messages_sender_id_idx_311853a4';
+                  readonly prefix: 'messages_sender_id_idx';
+                  readonly columns: readonly ['sender_id'];
                   readonly unique: false;
                 },
               ];
@@ -939,6 +1003,18 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'messages';
                     readonly columns: readonly ['recipient_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'messages';
+                    readonly columns: readonly ['sender_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -1436,6 +1512,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly senderId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly content: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1447,6 +1527,14 @@ type ContractBase = Omit<
               readonly status: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly senderDeleted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly recipientDeleted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly toxicityScore: {
                 readonly nullable: true;
@@ -1504,6 +1592,15 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['messageId'];
                 };
               };
+              readonly sender: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['senderId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'messages';
@@ -1511,9 +1608,12 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly id: { readonly column: 'id' };
                 readonly recipientId: { readonly column: 'recipient_id' };
+                readonly senderId: { readonly column: 'sender_id' };
                 readonly content: { readonly column: 'content' };
                 readonly senderFingerprint: { readonly column: 'sender_fingerprint' };
                 readonly status: { readonly column: 'status' };
+                readonly senderDeleted: { readonly column: 'sender_deleted' };
+                readonly recipientDeleted: { readonly column: 'recipient_deleted' };
                 readonly toxicityScore: { readonly column: 'toxicity_score' };
                 readonly replyContent: { readonly column: 'reply_content' };
                 readonly isReplyPublic: { readonly column: 'is_reply_public' };
@@ -1763,6 +1863,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['recipientId'];
+                };
+              };
+              readonly sentMessages: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Message';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['senderId'];
                 };
               };
               readonly sessions: {

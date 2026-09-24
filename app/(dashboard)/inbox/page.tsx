@@ -7,6 +7,7 @@ import ShareProfile from "@/components/share-profile";
 import InboxClient, { type SortOption, type TabType } from "@/components/inbox-client";
 import { headers } from "next/headers";
 import type { MessageData } from "@/components/message-card";
+import { fetchSentMessagesAction } from "@/actions/messages";
 
 type InboxPageProps = {
   searchParams?: Promise<{
@@ -28,9 +29,10 @@ export default async function InboxPage({ searchParams }: InboxPageProps) {
 
   const username = (session.user as { username?: string | null }).username!;
 
-  // Fetch all messages for the current user, ordered newest first
+  // Fetch all messages for the current user, ordered newest first (excluding soft-deleted)
   const rawMessages = await db.orm.public.Message.where({
     recipientId: session.user.id,
+    recipientDeleted: false,
   })
     .orderBy((m) => m.createdAt.desc())
     .all();
@@ -90,6 +92,9 @@ export default async function InboxPage({ searchParams }: InboxPageProps) {
     (currentUser?.privacySettings as Record<string, unknown> | null) || {};
   const pinnedMessageId = privacySettings.pinnedMessageId as string | undefined;
 
+  // Fetch sent messages for outbox
+  const sentMessages = await fetchSentMessagesAction();
+
   return (
     <div className="space-y-6">
       {/* Share link banner with multi-platform buttons */}
@@ -103,6 +108,7 @@ export default async function InboxPage({ searchParams }: InboxPageProps) {
       <InboxClient
         messages={messages}
         trustScoreMap={trustScoreMap}
+        sentMessages={sentMessages}
         dict={dict}
         locale={locale}
         username={username}

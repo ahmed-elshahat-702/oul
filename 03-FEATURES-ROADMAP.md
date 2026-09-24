@@ -47,6 +47,7 @@ reality.
 - [x] **Interactive Emoji Reactions**: Visitors and recipients react with ❤️, 😂, 😮, 😢, 🔥, 👍 (Redis-backed atomic counters with optimistic UI)
 - [x] **Custom Profile Prompts**: Pinned topic banners ("اسألني عن...") managed by user
 - [x] **Dynamic Social Cards**: Automated OpenGraph preview card generation for viral social sharing
+- [x] **Sent Messages Outbox**: Authenticated users can view messages they sent to other profiles, delete for themselves only or for everyone, while recipient deletes are soft-deletes preserving the sender's outbox view.
 
 ## Phase 6 — Analytics, privacy & safe sender clues
 

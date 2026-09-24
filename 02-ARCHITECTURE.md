@@ -34,13 +34,14 @@ app/
     auth/[...path]/route.ts        → Neon Auth server catch-all handler
 
 actions/
-  messages.ts                      → sendMessage, deleteMessage, reportMessage, blockSender, fetchMessageCluesAction
+  messages.ts                      → sendMessage, deleteMessage, reportMessage, blockSender, fetchMessageCluesAction, fetchSentMessagesAction, deleteSentForMe, deleteSentForEveryone
   reactions.ts                     → addReactionAction, getReactionsAction, getMultipleReactionsAction
   settings.ts                      → updatePrivacySettings, addWordFilter, removeWordFilter, updateTheme, uploadAvatar
   users.ts                         → registerUser, loginUser, completeUsername, signOutUser
 
 components/
   message-card.tsx                 → Message card with status badge, actions, clues drawer, reactions
+  sent-message-card.tsx            → Sent message outbox card with dual deletion options (for me / for everyone)
   emoji-reactions.tsx              → Animated emoji reaction selector with optimistic counts
   sender-clues-modal.tsx           → Safe sender clues sheet (device, browser, time, region, frequency)
   custom-prompt-banner.tsx         → Pinned question banner displayed on public profile

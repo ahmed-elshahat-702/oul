@@ -60,8 +60,8 @@ model Message {
 
   // أهم استعلام في المنصة: جلب رسائل مستلم معيّن مفلترة بالحالة ومرتبة بالتاريخ
   @@index([recipientId, status, createdAt])
-  @@index([recipientId, recipientDeleted, status, createdAt])
-  @@index([senderId, senderDeleted, createdAt])
+  @@index([recipientId, recipientDeleted, status, createdAt], name: "msg_rcpt_del_status_created")
+  @@index([senderId, senderDeleted, createdAt], name: "msg_snd_del_created")
   @@map("messages")
 }
 
