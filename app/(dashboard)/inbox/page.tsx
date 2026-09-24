@@ -4,14 +4,27 @@ import { getLocale } from "@/lib/get-locale";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getSenderTrustScore } from "@/lib/trust-score";
 import ShareProfile from "@/components/share-profile";
-import InboxClient from "@/components/inbox-client";
+import InboxClient, { type SortOption, type TabType } from "@/components/inbox-client";
 import { headers } from "next/headers";
 import type { MessageData } from "@/components/message-card";
 
-export default async function InboxPage() {
+type InboxPageProps = {
+  searchParams?: Promise<{
+    q?: string;
+    sort?: string;
+    tab?: string;
+  }>;
+};
+
+export default async function InboxPage({ searchParams }: InboxPageProps) {
   const session = await requireCompleteProfile();
   const locale = await getLocale();
   const dict = await getDictionary(locale);
+
+  const resolvedParams = searchParams ? await searchParams : undefined;
+  const initialSearch = (resolvedParams?.q || "").trim();
+  const initialSort = (resolvedParams?.sort || "newest") as SortOption;
+  const initialTab = (resolvedParams?.tab || "all") as TabType;
 
   const username = (session.user as { username?: string | null }).username!;
 
@@ -86,7 +99,7 @@ export default async function InboxPage() {
         dict={dict}
       />
 
-      {/* Inbox with status filtering tabs */}
+      {/* Inbox with status filtering tabs, search, and sorting */}
       <InboxClient
         messages={messages}
         trustScoreMap={trustScoreMap}
@@ -94,6 +107,9 @@ export default async function InboxPage() {
         locale={locale}
         username={username}
         pinnedMessageId={pinnedMessageId}
+        initialSearch={initialSearch}
+        initialSort={initialSort}
+        initialTab={initialTab}
       />
     </div>
   );

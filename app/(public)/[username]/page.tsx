@@ -127,14 +127,13 @@ export default async function PublicProfilePage({
   const protocol = headersList.get("x-forwarded-proto") || "http";
   const profileUrl = `${protocol}://${host}/${user.username}`;
 
-  // Get public replies
+  // Get public messages and replies
   const publicReplies = await db.orm.public.Message.where({
     recipientId: user.id,
     isReplyPublic: true,
   })
-    .where((m) => m.replyContent.isNotNull())
     .orderBy((m) => m.createdAt.desc())
-    .limit(20)
+    .limit(30)
     .all();
 
   // Pin message ordering: bring pinned reply to the top
@@ -270,50 +269,60 @@ export default async function PublicProfilePage({
                       </p>
                     </div>
 
-                    {/* Recipient's public reply */}
-                    <div className="ps-2 space-y-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-primary-600 dark:text-primary-400">
-                          @{user.username}
-                        </span>
-                        <span className="text-xs text-muted-foreground">•</span>
-                        <span className="text-xs text-muted-foreground">
-                          {dict.inbox.replied}
-                        </span>
-                      </div>
-                      <p className="text-foreground text-sm whitespace-pre-wrap leading-relaxed font-medium">
-                        {msg.replyContent}
-                      </p>
-
-                      {/* Audio / Video attachment if present */}
-                      {msg.replyMediaUrl && (
-                        <div className="pt-2">
-                          {msg.replyMediaType?.startsWith("video/") ? (
-                            <video
-                              controls
-                              src={msg.replyMediaUrl}
-                              className="max-h-80 w-full rounded-xl border border-border"
-                            >
-                              <track kind="captions" />
-                            </video>
-                          ) : (
-                            <audio
-                              controls
-                              src={msg.replyMediaUrl}
-                              className="w-full h-10"
-                            />
-                          )}
+                    {/* Recipient's public reply (if replied) or direct reactions */}
+                    {msg.replyContent ? (
+                      <div className="ps-2 space-y-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-semibold text-primary-600 dark:text-primary-400">
+                            @{user.username}
+                          </span>
+                          <span className="text-xs text-muted-foreground">•</span>
+                          <span className="text-xs text-muted-foreground">
+                            {dict.inbox.replied}
+                          </span>
                         </div>
-                      )}
+                        <p className="text-foreground text-sm whitespace-pre-wrap leading-relaxed font-medium">
+                          {msg.replyContent}
+                        </p>
 
-                      {/* Interactive Emoji Reactions */}
-                      <div className="pt-1">
+                        {/* Audio / Video attachment if present */}
+                        {msg.replyMediaUrl && (
+                          <div className="pt-2">
+                            {msg.replyMediaType?.startsWith("video/") ? (
+                              <video
+                                controls
+                                src={msg.replyMediaUrl}
+                                className="max-h-80 w-full rounded-xl border border-border"
+                              >
+                                <track kind="captions" />
+                              </video>
+                            ) : (
+                              <audio
+                                controls
+                                src={msg.replyMediaUrl}
+                                className="w-full h-10"
+                              />
+                            )}
+                          </div>
+                        )}
+
+                        {/* Interactive Emoji Reactions */}
+                        <div className="pt-1">
+                          <EmojiReactions
+                            messageId={msg.id}
+                            initialCounts={reactionMap[msg.id]}
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="ps-2 pt-1">
+                        {/* Interactive Emoji Reactions for public message */}
                         <EmojiReactions
                           messageId={msg.id}
                           initialCounts={reactionMap[msg.id]}
                         />
                       </div>
-                    </div>
+                    )}
                   </div>
                 );
               })}

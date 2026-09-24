@@ -169,7 +169,14 @@
     "sortHighestTrust": "الأعلى ثقة",
     "sortLowestTrust": "الأقل ثقة",
     "sortLongest": "الأطول نصاً",
-    "sortShortest": "الأقصر نصاً"
+    "sortShortest": "الأقصر نصاً",
+    "tabPublic": "معروضة في الملف",
+    "makePublic": "عرض في الملف",
+    "makePrivate": "إخفاء من الملف",
+    "publicBadge": "معروضة بالملف",
+    "publishSuccess": "تم عرض الرسالة في ملفك الشخصي 🌐",
+    "unpublishSuccess": "تم إخفاء الرسالة من ملفك الشخصي",
+    "noPublicMessages": "لا توجد رسائل معروضة في ملفك الشخصي بعد"
   },
   "landing": {
     "heroTitle": "أرسل واستقبل رسائل مجهولة",

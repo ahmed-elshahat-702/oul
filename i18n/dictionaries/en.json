@@ -169,7 +169,14 @@
     "sortHighestTrust": "Highest trust",
     "sortLowestTrust": "Lowest trust",
     "sortLongest": "Longest message",
-    "sortShortest": "Shortest message"
+    "sortShortest": "Shortest message",
+    "tabPublic": "Public on Profile",
+    "makePublic": "Show on profile",
+    "makePrivate": "Hide from profile",
+    "publicBadge": "Public on profile",
+    "publishSuccess": "Message is now visible on your profile 🌐",
+    "unpublishSuccess": "Message hidden from your profile",
+    "noPublicMessages": "No messages displayed on your profile yet"
   },
   "landing": {
     "heroTitle": "Send and receive anonymous messages",

@@ -8,6 +8,7 @@ import {
   toggleStarMessage,
   reportMessage,
   uploadReplyMedia,
+  toggleMessagePublic,
 } from "@/actions/messages";
 import {
   dismissReportAction,
@@ -32,6 +33,51 @@ export type MessageData = {
   reports?: Array<{ id: string; reason: string; status: string }>;
 };
 
+function HighlightedText({ text, query }: { text: string; query?: string }) {
+  if (!query || !query.trim()) {
+    return <>{text}</>;
+  }
+
+  const q = query.trim();
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = escaped
+    .replace(/[اأإآٱ]/gi, "[اأإآٱ]")
+    .replace(/[هة]/gi, "[هة]")
+    .replace(/[يى]/gi, "[يى]");
+
+  let parts: string[];
+  try {
+    parts = text.split(new RegExp(`(${pattern})`, "gi"));
+  } catch {
+    parts = text.split(new RegExp(`(${escaped})`, "gi"));
+  }
+
+  return (
+    <>
+      {parts.map((part, index) => {
+        let isMatch = false;
+        try {
+          isMatch = new RegExp(`^(${pattern})$`, "i").test(part);
+        } catch {
+          isMatch = part.toLowerCase() === q.toLowerCase();
+        }
+
+        if (isMatch) {
+          return (
+            <mark
+              key={index}
+              className="bg-amber-200/90 text-amber-950 dark:bg-amber-500/30 dark:text-amber-200 rounded-xs px-0.5 font-medium transition-colors"
+            >
+              {part}
+            </mark>
+          );
+        }
+        return part;
+      })}
+    </>
+  );
+}
+
 type MessageCardProps = {
   message: MessageData;
   trustScore?: number;
@@ -39,6 +85,7 @@ type MessageCardProps = {
   locale: string;
   username?: string;
   isPinnedInitial?: boolean;
+  searchQuery?: string;
 };
 
 export default function MessageCard({
@@ -48,6 +95,7 @@ export default function MessageCard({
   locale,
   username,
   isPinnedInitial = false,
+  searchQuery,
 }: MessageCardProps) {
   const [status, setStatus] = useState(message.status);
   const [isStarred, setIsStarred] = useState(message.status === "starred");
@@ -60,6 +108,8 @@ export default function MessageCard({
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
   const [isBlocking, setIsBlocking] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
+  const [isPublic, setIsPublic] = useState(message.isReplyPublic || false);
+  const [isTogglingPublic, setIsTogglingPublic] = useState(false);
 
   // Reply state
   const [isReplyOpen, setIsReplyOpen] = useState(false);
@@ -138,6 +188,31 @@ export default function MessageCard({
     }
   }
 
+  // Toggle message public on profile (with or without reply)
+  async function handleTogglePublic() {
+    setIsTogglingPublic(true);
+    const nextPublic = !isPublic;
+    setIsPublic(nextPublic);
+    setSavedIsPublic(nextPublic);
+    setIsPublicReply(nextPublic);
+
+    const res = await toggleMessagePublic(message.id);
+    setIsTogglingPublic(false);
+
+    if (res?.success) {
+      toast.success(
+        nextPublic
+          ? dict.inbox?.publishSuccess || "تم عرض الرسالة في ملفك الشخصي 🌐"
+          : dict.inbox?.unpublishSuccess || "تم إخفاء الرسالة من ملفك الشخصي",
+      );
+    } else {
+      setIsPublic(!nextPublic);
+      setSavedIsPublic(!nextPublic);
+      setIsPublicReply(!nextPublic);
+      toast.error(dict.common.error);
+    }
+  }
+
   // Block sender
   async function handleBlockSender() {
     setIsBlocking(true);
@@ -192,6 +267,7 @@ export default function MessageCard({
     if (result?.success) {
       setSavedReply(replyText.trim());
       setSavedIsPublic(isPublicReply);
+      setIsPublic(isPublicReply);
       setIsReplyOpen(false);
       toast.success(dict.inbox.replySent);
     } else {
@@ -409,6 +485,27 @@ export default function MessageCard({
               </span>
             )}
 
+            {/* Public on Profile status badge */}
+            {isPublic && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                <svg
+                  className="w-3 h-3"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+                <span>
+                  {dict.inbox?.publicBadge || (locale === "ar" ? "معروضة بالملف" : "Public")}
+                </span>
+              </span>
+            )}
+
             {/* Flagged / Reported badge */}
             {isFlagged && (
               <span className="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:text-red-300 border border-red-500/30">
@@ -538,7 +635,7 @@ export default function MessageCard({
             <span>{locale === "ar" ? "سؤال موجه:" : "Prompt Question:"}</span>
           </div>
           <p className="text-foreground/90 font-medium ps-5 leading-relaxed">
-            {parsedPrompt.prompt}
+            <HighlightedText text={parsedPrompt.prompt} query={searchQuery} />
           </p>
         </div>
       )}
@@ -546,7 +643,7 @@ export default function MessageCard({
       {/* Main Message Content */}
       <div className="mb-3.5">
         <p className="text-foreground whitespace-pre-wrap wrap-break-word leading-relaxed text-sm sm:text-base font-normal tracking-normal select-text">
-          {parsedPrompt.body}
+          <HighlightedText text={parsedPrompt.body} query={searchQuery} />
         </p>
       </div>
 
@@ -680,7 +777,7 @@ export default function MessageCard({
           </div>
 
           <p className="text-sm text-foreground whitespace-pre-wrap wrap-break-word leading-relaxed font-normal">
-            {savedReply}
+            <HighlightedText text={savedReply} query={searchQuery} />
           </p>
 
           {/* Media preview */}
@@ -991,6 +1088,62 @@ export default function MessageCard({
                 : dict.inbox.reply}
             </span>
           </button>
+
+          {/* Toggle Public on Profile Button */}
+          <button
+            type="button"
+            onClick={handleTogglePublic}
+            disabled={isTogglingPublic}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              isPublic
+                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 shadow-2xs"
+                : "bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/70"
+            }`}
+            title={
+              isPublic
+                ? dict.inbox?.makePrivate || "إخفاء من الملف"
+                : dict.inbox?.makePublic || "عرض في الملف"
+            }
+          >
+            <svg
+              className={`w-3.5 h-3.5 ${isTogglingPublic ? "animate-spin" : ""}`}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            <span>
+              {isTogglingPublic
+                ? dict.common.loading
+                : isPublic
+                  ? dict.inbox?.publicBadge || (locale === "ar" ? "معروضة بالملف" : "Public")
+                  : dict.inbox?.makePublic || (locale === "ar" ? "عرض بالملف" : "Show on Profile")}
+            </span>
+          </button>
+
+          {/* Pin directly to profile if public and no reply bubble yet */}
+          {isPublic && !savedReply && (
+            <button
+              type="button"
+              onClick={handleTogglePin}
+              disabled={isTogglingPin}
+              className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1.5 rounded-xl border transition-all cursor-pointer ${
+                isPinned
+                  ? "text-amber-700 bg-amber-500/15 dark:text-amber-300 border-amber-500/30"
+                  : "text-muted-foreground hover:text-foreground bg-card border-border/80 hover:bg-muted"
+              }`}
+              title={isPinned ? dict.inbox?.unpin : dict.inbox?.pin}
+            >
+              <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" />
+              </svg>
+              <span>{isPinned ? dict.inbox?.unpin : dict.inbox?.pin}</span>
+            </button>
+          )}
 
           {/* Share to Story Button */}
           <button

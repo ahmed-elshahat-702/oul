@@ -120,6 +120,30 @@ export async function replyToMessage(
   return { success: true };
 }
 
+// ── Toggle public visibility on profile (with or without reply) ───────────
+
+export async function toggleMessagePublic(
+  messageId: string
+): Promise<MessageState & { isPublic?: boolean }> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "unauthorized" };
+
+  const message = await db.orm.public.Message.where({ id: messageId }).first();
+  if (!message || message.recipientId !== session.user.id) return { error: "unauthorized" };
+
+  const nextPublic = !message.isReplyPublic;
+  await db.orm.public.Message.where({ id: messageId }).update({
+    isReplyPublic: nextPublic,
+  });
+
+  const user = await db.orm.public.User.where({ id: session.user.id }).first();
+  if (user?.username) {
+    revalidatePath(`/${user.username}`);
+  }
+  revalidatePath("/inbox");
+  return { success: true, isPublic: nextPublic };
+}
+
 // ── Star / Favorite message (auth required, ownership verified) ─────────
 
 export async function toggleStarMessage(messageId: string): Promise<MessageState> {
