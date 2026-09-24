@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import {
   blockSender,
   deleteMessage,
+  deleteReply,
   replyToMessage,
   toggleStarMessage,
   reportMessage,
@@ -86,6 +87,15 @@ type MessageCardProps = {
   username?: string;
   isPinnedInitial?: boolean;
   searchQuery?: string;
+  onReplyDeleted?: (messageId: string) => void;
+  onReplySaved?: (
+    messageId: string,
+    replyContent: string,
+    isReplyPublic: boolean,
+    replyMediaUrl?: string | null,
+    replyMediaType?: string | null,
+  ) => void;
+  onMessageDeleted?: (messageId: string) => void;
 };
 
 export default function MessageCard({
@@ -96,6 +106,9 @@ export default function MessageCard({
   username,
   isPinnedInitial = false,
   searchQuery,
+  onReplyDeleted,
+  onReplySaved,
+  onMessageDeleted,
 }: MessageCardProps) {
   const [status, setStatus] = useState(message.status);
   const [isStarred, setIsStarred] = useState(message.status === "starred");
@@ -131,6 +144,8 @@ export default function MessageCard({
     message.replyMediaType || null,
   );
   const [isUploadingMedia, setIsUploadingMedia] = useState(false);
+  const [isDeletingReply, setIsDeletingReply] = useState(false);
+  const [showConfirmDeleteReply, setShowConfirmDeleteReply] = useState(false);
 
   // Report state
   const [showReportModal, setShowReportModal] = useState(false);
@@ -235,6 +250,32 @@ export default function MessageCard({
     if (result?.success) {
       setIsDeleted(true);
       toast.success(dict.inbox.messageDeleted);
+      onMessageDeleted?.(message.id);
+    } else {
+      toast.error(dict.common.error);
+    }
+  }
+
+  // Delete reply
+  async function handleConfirmDeleteReply() {
+    setIsDeletingReply(true);
+    const result = await deleteReply(message.id);
+    setIsDeletingReply(false);
+    setShowConfirmDeleteReply(false);
+
+    if (result?.success) {
+      setSavedReply(null);
+      setReplyText("");
+      setMediaUrl(null);
+      setMediaType(null);
+      setSavedIsPublic(false);
+      setIsPublic(false);
+      setIsReplyOpen(false);
+      toast.success(
+        dict.inbox?.replyDeleted ||
+          (locale === "ar" ? "تم حذف الرد بنجاح" : "Reply deleted successfully"),
+      );
+      onReplyDeleted?.(message.id);
     } else {
       toast.error(dict.common.error);
     }
@@ -265,11 +306,13 @@ export default function MessageCard({
     setIsSavingReply(false);
 
     if (result?.success) {
-      setSavedReply(replyText.trim());
+      const trimmed = replyText.trim();
+      setSavedReply(trimmed);
       setSavedIsPublic(isPublicReply);
       setIsPublic(isPublicReply);
       setIsReplyOpen(false);
       toast.success(dict.inbox.replySent);
+      onReplySaved?.(message.id, trimmed, isPublicReply, mediaUrl, mediaType);
     } else {
       toast.error(dict.common.error);
     }
@@ -773,6 +816,34 @@ export default function MessageCard({
                     (locale === "ar" ? "تعديل" : "Edit")}
                 </span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => setShowConfirmDeleteReply(true)}
+                disabled={isDeletingReply}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-red-600 dark:text-red-400 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 px-2.5 py-1 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                title={
+                  dict.inbox?.deleteReply ||
+                  (locale === "ar" ? "حذف الرد" : "Delete reply")
+                }
+              >
+                <svg
+                  className="w-3 h-3"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  <line x1="10" y1="11" x2="10" y2="17" />
+                  <line x1="14" y1="11" x2="14" y2="17" />
+                </svg>
+                <span>
+                  {dict.inbox?.deleteReply ||
+                    (locale === "ar" ? "حذف الرد" : "Delete")}
+                </span>
+              </button>
             </div>
           </div>
 
@@ -995,6 +1066,33 @@ export default function MessageCard({
             </label>
 
             <div className="flex items-center gap-2">
+              {savedReply && (
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmDeleteReply(true)}
+                  disabled={isDeletingReply || isSavingReply}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 border border-red-500/20 transition-colors cursor-pointer disabled:opacity-50"
+                  title={
+                    dict.inbox?.deleteReply ||
+                    (locale === "ar" ? "حذف الرد" : "Delete reply")
+                  }
+                >
+                  <svg
+                    className="w-3.5 h-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  </svg>
+                  <span>
+                    {dict.inbox?.deleteReply ||
+                      (locale === "ar" ? "حذف الرد" : "Delete")}
+                  </span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setIsReplyOpen(false)}
@@ -1299,6 +1397,27 @@ export default function MessageCard({
         isLoading={isDeleting}
         onConfirm={handleConfirmDelete}
         onCancel={() => setShowConfirmDelete(false)}
+      />
+
+      {/* Delete Reply Confirmation Modal */}
+      <ConfirmDialog
+        isOpen={showConfirmDeleteReply}
+        title={
+          dict.inbox?.deleteReplyTitle ||
+          (locale === "ar" ? "حذف الرد" : "Delete Reply")
+        }
+        description={
+          dict.inbox?.deleteReplyConfirm ||
+          (locale === "ar"
+            ? "هل أنت متأكد من حذف ردك؟ سيتم إخفاء الرد من ملفك الشخصي ومن الرسالة."
+            : "Are you sure you want to delete your reply? It will be removed from your profile and this message.")
+        }
+        confirmLabel={dict.common.delete}
+        cancelLabel={dict.common.cancel}
+        isDestructive={true}
+        isLoading={isDeletingReply}
+        onConfirm={handleConfirmDeleteReply}
+        onCancel={() => setShowConfirmDeleteReply(false)}
       />
 
       {/* Report Modal */}

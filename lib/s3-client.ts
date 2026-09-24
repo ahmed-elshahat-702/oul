@@ -1,5 +1,5 @@
 import "server-only";
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 function getStorageConfig() {
   const bucket = process.env.S3_BUCKET || "assets";
@@ -72,3 +72,26 @@ export async function uploadPublicAsset({
   );
   return publicUrl(publicBaseUrl, key);
 }
+
+/** Delete an asset from Neon Object Storage by URL or storage key. */
+export async function deletePublicAsset(urlOrKey: string): Promise<boolean> {
+  try {
+    const { bucket, endpoint, publicBaseUrl, region } = getStorageConfig();
+    let key = urlOrKey;
+    const cleanBase = publicBaseUrl.replace(/\/$/, "");
+    if (key.startsWith(cleanBase)) {
+      key = key.slice(cleanBase.length).replace(/^\//, "");
+      key = decodeURIComponent(key);
+    }
+    await getClient(endpoint, region).send(
+      new DeleteObjectCommand({
+        Bucket: bucket,
+        Key: key,
+      }),
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+

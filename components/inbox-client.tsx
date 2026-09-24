@@ -62,10 +62,15 @@ export default function InboxClient({
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [sortBy, setSortBy] = useState<SortOption>(initialSort);
   const [sentList, setSentList] = useState<SentMessageData[]>(sentMessages);
+  const [messageList, setMessageList] = useState<MessageData[]>(messages);
 
   useEffect(() => {
     setSentList(sentMessages);
   }, [sentMessages]);
+
+  useEffect(() => {
+    setMessageList(messages);
+  }, [messages]);
 
   // Sync URL search parameters smoothly on client
   useEffect(() => {
@@ -93,14 +98,57 @@ export default function InboxClient({
     window.history.replaceState(null, "", url.toString());
   }, [searchQuery, sortBy, activeTab]);
 
+  // Handlers for immediate optimistic updates
+  function handleReplyDeleted(messageId: string) {
+    setMessageList((prev) =>
+      prev.map((m) =>
+        m.id === messageId
+          ? {
+              ...m,
+              replyContent: null,
+              isReplyPublic: false,
+              replyMediaUrl: null,
+              replyMediaType: null,
+            }
+          : m,
+      ),
+    );
+  }
+
+  function handleReplySaved(
+    messageId: string,
+    replyContent: string,
+    isReplyPublic: boolean,
+    replyMediaUrl?: string | null,
+    replyMediaType?: string | null,
+  ) {
+    setMessageList((prev) =>
+      prev.map((m) =>
+        m.id === messageId
+          ? {
+              ...m,
+              replyContent,
+              isReplyPublic,
+              replyMediaUrl,
+              replyMediaType,
+            }
+          : m,
+      ),
+    );
+  }
+
+  function handleMessageDeleted(messageId: string) {
+    setMessageList((prev) => prev.filter((m) => m.id !== messageId));
+  }
+
   // Calculate counts for tabs
-  const allCount = messages.filter((m) => m.status !== "flagged").length;
-  const starredCount = messages.filter((m) => m.status === "starred").length;
-  const publicCount = messages.filter(
+  const allCount = messageList.filter((m) => m.status !== "flagged").length;
+  const starredCount = messageList.filter((m) => m.status === "starred").length;
+  const publicCount = messageList.filter(
     (m) => Boolean(m.isReplyPublic) && m.status !== "flagged",
   ).length;
-  const repliedCount = messages.filter((m) => Boolean(m.replyContent)).length;
-  const reportedCount = messages.filter(
+  const repliedCount = messageList.filter((m) => Boolean(m.replyContent)).length;
+  const reportedCount = messageList.filter(
     (m) => m.status === "flagged" || (m.reports && m.reports.length > 0),
   ).length;
   const sentCount = sentList.length;
@@ -162,7 +210,7 @@ export default function InboxClient({
   // Filter and sort messages
   const sortedAndFilteredMessages = useMemo(() => {
     // 1. Filter by tab
-    const byTab = messages.filter((m) => {
+    const byTab = messageList.filter((m) => {
       if (activeTab === "all") return m.status !== "flagged";
       if (activeTab === "starred") return m.status === "starred";
       if (activeTab === "public")
@@ -241,7 +289,7 @@ export default function InboxClient({
       return 0;
     });
   }, [
-    messages,
+    messageList,
     activeTab,
     searchQuery,
     sortBy,
@@ -670,6 +718,9 @@ export default function InboxClient({
               username={username}
               isPinnedInitial={message.id === pinnedMessageId}
               searchQuery={searchQuery.trim()}
+              onReplyDeleted={handleReplyDeleted}
+              onReplySaved={handleReplySaved}
+              onMessageDeleted={handleMessageDeleted}
             />
           ))}
         </div>

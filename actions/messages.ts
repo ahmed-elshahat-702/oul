@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getRequestFingerprint } from "@/lib/fingerprint";
 import { checkMessageRateLimit } from "@/lib/rate-limit";
 import { containsBlockedKeyword } from "@/lib/keyword-filter";
-import { uploadPublicAsset } from "@/lib/s3-client";
+import { uploadPublicAsset, deletePublicAsset } from "@/lib/s3-client";
 import { enqueueModerationJob } from "@/lib/queue";
 import { processModerationJob } from "@/lib/moderation";
 import { captureAndSaveClues, getMessageClues, type SenderClues } from "@/lib/clues";
@@ -126,6 +126,50 @@ export async function replyToMessage(
   });
 
   const user = await db.orm.public.User.where({ id: session.user.id }).first();
+  if (user?.username) {
+    revalidatePath(`/${user.username}`);
+  }
+  revalidatePath("/inbox");
+  return { success: true };
+}
+
+// ── Delete reply (auth required, ownership verified) ───────────────────
+
+export async function deleteReply(messageId: string): Promise<MessageState> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "unauthorized" };
+
+  const message = await db.orm.public.Message.where({ id: messageId }).first();
+  if (!message || message.recipientId !== session.user.id) return { error: "unauthorized" };
+
+  // Best-effort cleanup of any media file stored
+  if (message.replyMediaUrl) {
+    try {
+      await deletePublicAsset(message.replyMediaUrl);
+    } catch {
+      // Storage cleanup failure shouldn't block reply deletion
+    }
+  }
+
+  await db.orm.public.Message.where({ id: messageId }).update({
+    replyContent: null,
+    isReplyPublic: false,
+    replyMediaUrl: null,
+    replyMediaType: null,
+  });
+
+  // If this message was pinned, clear pin
+  const user = await db.orm.public.User.where({ id: session.user.id }).first();
+  const privacy = (user?.privacySettings as Record<string, unknown>) || {};
+  if (privacy.pinnedMessageId === messageId) {
+    await db.orm.public.User.where({ id: session.user.id }).update({
+      privacySettings: {
+        ...privacy,
+        pinnedMessageId: null,
+      } as any,
+    });
+  }
+
   if (user?.username) {
     revalidatePath(`/${user.username}`);
   }
