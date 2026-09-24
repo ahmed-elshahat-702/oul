@@ -27,6 +27,7 @@ model User {
   createdAt       DateTime @default(now()) @map("created_at")
 
   messages            Message[]            @relation("RecipientMessages")
+  sentMessages        Message[]            @relation("SentMessages")
   blockedFingerprints BlockedFingerprint[]
   wordFilters         WordFilter[]
   accounts            Account[]
@@ -40,9 +41,13 @@ model Message {
   id                String        @id @default(uuid())
   recipientId       String        @map("recipient_id")
   recipient         User          @relation("RecipientMessages", fields: [recipientId], references: [id], onDelete: Cascade)
+  senderId          String?       @map("sender_id")
+  sender            User?         @relation("SentMessages", fields: [senderId], references: [id], onDelete: SetNull)
   content           String
   senderFingerprint String        @map("sender_fingerprint")
   status            MessageStatus @default(pending)
+  senderDeleted     Boolean       @default(false) @map("sender_deleted")
+  recipientDeleted  Boolean       @default(false) @map("recipient_deleted")
   toxicityScore     Float?        @map("toxicity_score")
   replyContent      String?       @map("reply_content")
   isReplyPublic     Boolean       @default(false) @map("is_reply_public")
@@ -55,6 +60,8 @@ model Message {
 
   // أهم استعلام في المنصة: جلب رسائل مستلم معيّن مفلترة بالحالة ومرتبة بالتاريخ
   @@index([recipientId, status, createdAt])
+  @@index([recipientId, recipientDeleted, status, createdAt])
+  @@index([senderId, senderDeleted, createdAt])
   @@map("messages")
 }
 

@@ -307,8 +307,8 @@
     "noClues": "No extra clues recorded for this message."
   },
   "manifest": {
-    "name": "oul - Anonymous Messages",
-    "shortName": "oul",
+    "name": "Oul - Anonymous Messages",
+    "shortName": "Oul",
     "description": "An anonymous messaging platform. Get a link, share it with people, and get messages.",
     "inboxShortcut": "Inbox",
     "settingsShortcut": "Settings"

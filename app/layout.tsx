@@ -47,7 +47,7 @@ export default async function RootLayout({
       <head>
         <meta
           name="apple-mobile-web-app-title"
-          content={locale === "ar" ? "قول" : "oul"}
+          content={locale === "ar" ? "قول" : "Oul"}
         />
       </head>
       <body className="min-h-full flex flex-col">
