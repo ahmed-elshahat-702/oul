@@ -416,11 +416,6 @@ export default function InsightsStoryModal({
               onClick={(e) => e.stopPropagation()}
             />
           </div>
-
-          {/* Bottom Bar Info */}
-          <div className="text-center text-[11px] sm:text-xs text-white/60 py-1">
-            اضغط في أي مكان خارج الصورة أو زر ✕ للإغلاق
-          </div>
         </div>
       )}
     </div>,
