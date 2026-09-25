@@ -494,8 +494,10 @@ export default async function AnalyticsPage() {
                   >
                     {day.dayName}
                   </span>
-                  <span className="text-[9px] text-muted-foreground/60 hidden sm:inline font-mono">
-                    {day.shortDate.split("/")[1] || day.shortDate}
+                  <span className="mt-1 text-[9px] text-muted-foreground/60 hidden sm:inline font-mono">
+                    {locale === "ar"
+                      ? day.shortDate.split("/")[0]
+                      : day.shortDate.split("/")[1]}
                   </span>
                 </div>
               ))}
