@@ -499,7 +499,6 @@ export default async function HomePage() {
             />
 
             <div className="relative z-10 max-w-2xl mx-auto">
-              <span className="inline-block text-3xl sm:text-4xl mb-4">🚀</span>
               <h2 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
                 {dict.landing.ctaTitle}
               </h2>

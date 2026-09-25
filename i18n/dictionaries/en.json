@@ -66,7 +66,19 @@
     "rateLimited": "Too many messages. Please try again later.",
     "protectionUnavailable": "Messages are temporarily unavailable. Please try again later.",
     "senderBlocked": "You cannot send a message to this user.",
-    "sendButton": "Send message"
+    "sendButton": "Send message",
+    "acceptingMessages": "Accepting messages",
+    "anonymousEncrypted": "100% Anonymous & Encrypted",
+    "sendAnother": "Send another message",
+    "quickEmojis": "Quick emojis",
+    "customQuestionFrom": "Custom question from",
+    "customQuestionDesc": "Answer this question honestly and 100% anonymously! 💬",
+    "getYourLinkBannerTitle": "Ready to experience authentic confessions?",
+    "getYourLinkBannerDesc": "Create your own link in seconds and start receiving secret messages & stunning story cards!",
+    "getYourLinkBtn": "Create Your Link Free",
+    "shareProfileBtn": "Share",
+    "copyProfileLink": "Copy link",
+    "publicRepliesSubtitle": "Messages and replies chosen to be displayed publicly"
   },
   "prompts": {
     "title": "Suggested prompts for your message:",
@@ -253,7 +265,7 @@
     "promptItem4": "A memorable moment where you really inspired me:",
     "ctaTitle": "Ready to hear what people genuinely think?",
     "ctaSubtitle": "Create your free link now and start receiving authentic messages and stunning story cards in seconds!",
-    "ctaButton": "Create Your Link Free 🚀"
+    "ctaButton": "Create Your Link Free"
   },
   "settings": {
     "title": "Settings",
