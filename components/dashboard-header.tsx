@@ -186,7 +186,7 @@ const DashboardHeader = ({
       {/* Mobile Fixed Bottom Navigation Bar (Button Tabs) */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="sm:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[90%] rounded-full bg-card/90 dark:bg-card/85 backdrop-blur-xl border-t border-border/80 shadow-[0_-4px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.35)]"
+        className="sm:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[90%] rounded-full bg-card backdrop-blur-2xl border border-border shadow-2xl"
       >
         <div className="max-w-md mx-auto px-2 py-1.5">
           <div className="grid grid-flow-col auto-cols-fr items-center gap-1">
