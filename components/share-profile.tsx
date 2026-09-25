@@ -64,7 +64,8 @@ export default function ShareProfile({
   )}&text=${encodeURIComponent(shareText)}`;
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-primary-500/20 dark:border-primary-500/15 bg-linear-to-b from-card via-card to-primary-500/4 dark:to-primary-950/20 shadow-xs dark:shadow-md p-4 sm:p-5 backdrop-blur-xl transition-all">
+    <>
+      <div className="relative overflow-hidden rounded-3xl border border-primary-500/20 dark:border-primary-500/15 bg-linear-to-b from-card via-card to-primary-500/4 dark:to-primary-950/20 shadow-xs dark:shadow-md p-4 sm:p-5 backdrop-blur-xl transition-all">
       {/* Ambient background glow */}
       <div
         className="pointer-events-none absolute -top-12 -inset-e-12 w-48 h-48 bg-primary-500/10 dark:bg-primary-500/15 rounded-full blur-2xl"
@@ -335,6 +336,7 @@ export default function ShareProfile({
             <span>{dict.social.shareNative}</span>
           </button>
         )}
+        </div>
       </div>
 
       <StoryCardModal
@@ -345,6 +347,6 @@ export default function ShareProfile({
         username={username}
         profileUrl={profileUrl}
       />
-    </div>
+    </>
   );
 }
