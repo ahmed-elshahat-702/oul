@@ -78,7 +78,7 @@ export default async function HomePage() {
 
             <Link
               href="/login"
-              className="text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              className="hidden sm:block text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
             >
               {dict.nav.login}
             </Link>
