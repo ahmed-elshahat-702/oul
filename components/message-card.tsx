@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   blockSender,
   deleteMessage,
@@ -147,6 +147,10 @@ export default function MessageCard({
   const [isDeletingReply, setIsDeletingReply] = useState(false);
   const [showConfirmDeleteReply, setShowConfirmDeleteReply] = useState(false);
 
+  // Overflow menu state
+  const [showMenu, setShowMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
   // Report state
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState("inappropriate");
@@ -154,6 +158,30 @@ export default function MessageCard({
 
   // Dismiss report / restore
   const [isRestoring, setIsRestoring] = useState(false);
+
+  // Close overflow menu on outside click or Escape key
+  useEffect(() => {
+    if (!showMenu) return;
+
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setShowMenu(false);
+      }
+    }
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setShowMenu(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showMenu]);
 
   // Close report modal on Escape key
   useEffect(() => {
@@ -203,7 +231,7 @@ export default function MessageCard({
     }
   }
 
-  // Toggle message public on profile (with or without reply)
+  // Toggle message public on profile
   async function handleTogglePublic() {
     setIsTogglingPublic(true);
     const nextPublic = !isPublic;
@@ -273,7 +301,9 @@ export default function MessageCard({
       setIsReplyOpen(false);
       toast.success(
         dict.inbox?.replyDeleted ||
-          (locale === "ar" ? "تم حذف الرد بنجاح" : "Reply deleted successfully"),
+          (locale === "ar"
+            ? "تم حذف الرد بنجاح"
+            : "Reply deleted successfully"),
       );
       onReplyDeleted?.(message.id);
     } else {
@@ -394,67 +424,6 @@ export default function MessageCard({
     },
   ).format(dateObj);
 
-  // Trust badge styling
-  const trustBadge =
-    trustScore >= 70
-      ? {
-          label: dict.inbox.highTrust.replace(/🛡️/g, "").trim(),
-          badgeClass:
-            "text-emerald-600 dark:text-emerald-400",
-          icon: (
-            <svg
-              className="w-3 h-3 shrink-0"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-          ),
-        }
-      : trustScore <= 35
-        ? {
-            label: dict.inbox.lowTrust.replace(/⚠️/g, "").trim(),
-            badgeClass:
-              "text-amber-600 dark:text-amber-400",
-            icon: (
-              <svg
-                className="w-3 h-3 shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-                <line x1="12" y1="9" x2="12" y2="13" />
-                <line x1="12" y1="17" x2="12.01" y2="17" />
-              </svg>
-            ),
-          }
-        : {
-            label: dict.inbox.normalTrust,
-            badgeClass: "text-muted-foreground",
-            icon: (
-              <svg
-                className="w-3 h-3 shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              </svg>
-            ),
-          };
-
   const isFlagged = status === "flagged";
   const parsedPrompt = (() => {
     const match = message.content.match(/^\[سؤال:\s*(.+?)\]\n\n([\s\S]*)$/);
@@ -466,135 +435,138 @@ export default function MessageCard({
 
   return (
     <article
-      className={`group relative border-b border-border transition-colors py-4 sm:py-5 ${
+      className={`group relative p-4 rounded-lg transition-colors ${
         isFlagged
-          ? "border-red-200 dark:border-red-800 bg-red-50/50 dark:bg-red-950/20"
-          : isStarred
-            ? "border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20"
-            : isPinned
-              ? "border-primary-200 dark:border-primary-800"
-              : "border-border"
+          ? "bg-red-50/30 dark:bg-red-950/10"
+          : "bg-zinc-200 dark:bg-muted"
       }`}
     >
-      {/* Top Header: Identity, Badges, Date, and Quick Actions */}
-      <div className="flex items-center justify-between gap-3 mb-3.5 flex-wrap">
-        <div className="flex items-center gap-2.5 flex-wrap min-w-0">
-          {/* Stylized Anonymous Avatar */}
-          <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-muted-foreground shrink-0">
-            <svg
-              className="w-4 h-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-          </div>
+      {/* Top Header: Identity, Badges, Date, and Quick Star/Copy */}
+      <div className="flex items-center justify-between gap-3 mb-2.5 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap min-w-0">
+          <span className="text-xs font-semibold text-foreground/90">
+            {dict.inbox.anonymous || (locale === "ar" ? "مجهول" : "Anonymous")}
+          </span>
 
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-semibold text-foreground/90">
-              {dict.inbox.anonymous ||
-                (locale === "ar" ? "مجهول" : "Anonymous")}
-            </span>
-
-            {/* Trust badge */}
+          {/* Trust badge (Shown only for unusual trust levels: >= 70 or <= 35) */}
+          {trustScore >= 70 && (
             <span
-              className={`inline-flex items-center gap-1 text-[11px] font-medium ${trustBadge.badgeClass}`}
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400"
               title={`${dict.inbox.trustScore}: ${trustScore}%`}
             >
-              {trustBadge.icon}
-              <span>{trustBadge.label}</span>
+              <svg
+                className="w-3 h-3 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span>{dict.inbox.highTrust.replace(/🛡️/g, "").trim()}</span>
             </span>
+          )}
 
-            {/* Pinned status badge */}
-            {isPinned && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
-                <svg
-                  className="w-3 h-3"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" />
-                </svg>
-                <span>
-                  {dict.inbox?.pinned || (locale === "ar" ? "مثبتة" : "Pinned")}
-                </span>
-              </span>
-            )}
+          {trustScore <= 35 && (
+            <span
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400"
+              title={`${dict.inbox.trustScore}: ${trustScore}%`}
+            >
+              <svg
+                className="w-3 h-3 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+              <span>{dict.inbox.lowTrust.replace(/⚠️/g, "").trim()}</span>
+            </span>
+          )}
 
-            {/* Public on Profile status badge */}
-            {isPublic && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                <svg
-                  className="w-3 h-3"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="2" y1="12" x2="22" y2="12" />
-                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                </svg>
-                <span>
-                  {dict.inbox?.publicBadge || (locale === "ar" ? "معروضة بالملف" : "Public")}
-                </span>
+          {/* Pinned status badge (subtle text with icon) */}
+          {isPinned && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+              <svg
+                className="w-3 h-3"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" />
+              </svg>
+              <span>
+                {dict.inbox?.pinned || (locale === "ar" ? "مثبتة" : "Pinned")}
               </span>
-            )}
+            </span>
+          )}
 
-            {/* Flagged / Reported badge */}
-            {isFlagged && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-red-600 dark:text-red-400">
-                <svg
-                  className="w-3 h-3"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  aria-hidden="true"
-                >
-                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-                  <line x1="12" y1="9" x2="12" y2="13" />
-                  <line x1="12" y1="17" x2="12.01" y2="17" />
-                </svg>
-                <span>{dict.inbox.tabReported}</span>
+          {/* Public on Profile status badge */}
+          {isPublic && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+              <svg
+                className="w-3 h-3 text-emerald-600 dark:text-emerald-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+              <span>
+                {dict.inbox?.publicBadge ||
+                  (locale === "ar" ? "معروضة بالملف" : "Public")}
               </span>
-            )}
-          </div>
+            </span>
+          )}
+
+          {/* Flagged / Reported badge */}
+          {isFlagged && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-red-600 dark:text-red-400">
+              <svg
+                className="w-3 h-3"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                <line x1="4" y1="22" x2="4" y2="15" />
+              </svg>
+              <span>{dict.inbox.tabReported}</span>
+            </span>
+          )}
         </div>
 
         {/* Date & Quick Action Icons */}
-        <div className="flex items-center gap-1.5 ms-auto shrink-0">
+        <div className="flex items-center gap-1 ms-auto shrink-0">
           <time
             dateTime={dateObj.toISOString()}
             title={fullDateString}
-            className="text-[11px] text-muted-foreground flex items-center gap-1 me-1 font-mono tracking-tight"
+            className="text-xs text-muted-foreground me-1 font-mono tracking-tight"
           >
-            <svg
-              className="w-3 h-3 text-muted-foreground/70"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
-            <span>{formattedDate}</span>
+            {formattedDate}
           </time>
 
           {/* Copy Message Text Button */}
           <button
             type="button"
             onClick={() => handleCopyText(parsedPrompt.body)}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-all duration-150 active:scale-95"
+            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
             title={
               dict.inbox?.copyMessage ||
               (locale === "ar" ? "نسخ نص الرسالة" : "Copy message text")
@@ -611,6 +583,8 @@ export default function MessageCard({
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
                 <polyline points="20 6 9 17 4 12" />
               </svg>
@@ -634,18 +608,18 @@ export default function MessageCard({
           <button
             type="button"
             onClick={handleToggleStar}
-            className={`p-1.5 rounded-lg transition-all duration-150 active:scale-90 ${
+            className={`p-1.5 rounded-md transition-colors cursor-pointer ${
               isStarred
-                ? "text-amber-500 bg-amber-500/10 hover:bg-amber-500/20"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted/80"
+                ? "text-amber-500 hover:bg-amber-500/10"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted"
             }`}
             title={isStarred ? dict.inbox.unstar : dict.inbox.star}
             aria-label={isStarred ? dict.inbox.unstar : dict.inbox.star}
           >
             <svg
-              className={`w-4 h-4 transition-transform duration-200 ${
+              className={`w-4 h-4 ${
                 isStarred
-                  ? "scale-105 fill-amber-400 stroke-amber-500"
+                  ? "fill-amber-400 stroke-amber-500"
                   : "fill-none stroke-current"
               }`}
               viewBox="0 0 24 24"
@@ -677,121 +651,45 @@ export default function MessageCard({
             </svg>
             <span>{locale === "ar" ? "سؤال موجه:" : "Prompt Question:"}</span>
           </div>
-          <p className="text-foreground/90 font-medium ps-5 leading-relaxed">
+          <p className="text-foreground/90 font-medium leading-relaxed">
             <HighlightedText text={parsedPrompt.prompt} query={searchQuery} />
           </p>
         </div>
       )}
 
-      {/* Main Message Content */}
+      {/* Main Message Content — Highest visual priority */}
       <div className="mb-3.5">
-        <p className="text-foreground whitespace-pre-wrap wrap-break-word leading-relaxed text-sm sm:text-base font-normal tracking-normal select-text">
+        <p className="oul-message-text select-text">
           <HighlightedText text={parsedPrompt.body} query={searchQuery} />
         </p>
       </div>
 
-      {/* Display Existing Saved Reply */}
+      {/* Display Existing Saved Reply — Clean indented text block */}
       {savedReply && (
-        <div className="mt-3 mb-4 ps-3 border-s-2 border-primary-500 space-y-2 py-2">
+        <div className="mt-3 mb-3.5 ps-3 border-s-2 border-primary-500 space-y-2 py-1">
           <div className="flex items-center justify-between flex-wrap gap-2 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded-md bg-primary-500/15 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
-                <svg
-                  className="w-3 h-3"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                >
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
-              </span>
+            <div className="flex items-center gap-1.5">
+              <svg
+                className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 rtl:rotate-180"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <polyline points="9 17 4 12 9 7" />
+                <path d="M20 18v-2a4 4 0 0 0-4-4H4" />
+              </svg>
               <span className="font-semibold text-primary-700 dark:text-primary-300">
                 {dict.inbox.yourReply}
               </span>
-              <span
-                className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                  savedIsPublic
-                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20"
-                    : "bg-muted text-muted-foreground border-border/70"
-                }`}
-              >
-                {savedIsPublic ? (
-                  <>
-                    <svg
-                      className="w-2.5 h-2.5"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <line x1="2" y1="12" x2="22" y2="12" />
-                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                    </svg>
-                    <span>{dict.inbox.publicReplyBadge}</span>
-                  </>
-                ) : (
-                  <>
-                    <svg
-                      className="w-2.5 h-2.5"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                    >
-                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                    </svg>
-                    <span>{dict.inbox.privateReplyBadge}</span>
-                  </>
-                )}
+              <span className="text-[11px] text-muted-foreground font-normal">
+                {savedIsPublic
+                  ? `(${dict.inbox.publicReplyBadge})`
+                  : `(${dict.inbox.privateReplyBadge})`}
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {savedIsPublic && (
-                <button
-                  type="button"
-                  onClick={handleTogglePin}
-                  disabled={isTogglingPin}
-                  className={`inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg border transition-all ${
-                    isPinned
-                      ? "text-amber-700 bg-amber-500/15 dark:text-amber-300 border-amber-500/30"
-                      : "text-muted-foreground hover:text-foreground bg-card border-border/80 hover:bg-muted"
-                  }`}
-                  title={isPinned ? dict.inbox?.unpin : dict.inbox?.pin}
-                >
-                  <svg
-                    className="w-3 h-3"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" />
-                  </svg>
-                  <span>{isPinned ? dict.inbox?.unpin : dict.inbox?.pin}</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setShowStoryModal(true)}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-purple-700 dark:text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/20 px-2.5 py-1 rounded-lg transition-colors"
-                title="مشاركة كبطاقة ستوري"
-              >
-                <svg
-                  className="w-3 h-3"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                  <circle cx="12" cy="13" r="4" />
-                </svg>
-                <span>{dict.social?.storyCardBtn || "ستوري"}</span>
-              </button>
-
+            <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => {
@@ -799,8 +697,11 @@ export default function MessageCard({
                   setIsPublicReply(savedIsPublic);
                   setIsReplyOpen(true);
                 }}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-primary-700 dark:text-primary-300 bg-primary-500/10 hover:bg-primary-500/20 border border-primary-500/20 px-2.5 py-1 rounded-lg transition-colors"
-                title={dict.inbox?.editReply || "تعديل الرد"}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                title={
+                  dict.inbox?.editReply ||
+                  (locale === "ar" ? "تعديل الرد" : "Edit reply")
+                }
               >
                 <svg
                   className="w-3 h-3"
@@ -821,7 +722,7 @@ export default function MessageCard({
                 type="button"
                 onClick={() => setShowConfirmDeleteReply(true)}
                 disabled={isDeletingReply}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-red-600 dark:text-red-400 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 px-2.5 py-1 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-red-600 hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-50"
                 title={
                   dict.inbox?.deleteReply ||
                   (locale === "ar" ? "حذف الرد" : "Delete reply")
@@ -836,12 +737,10 @@ export default function MessageCard({
                 >
                   <polyline points="3 6 5 6 21 6" />
                   <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                  <line x1="10" y1="11" x2="10" y2="17" />
-                  <line x1="14" y1="11" x2="14" y2="17" />
                 </svg>
                 <span>
                   {dict.inbox?.deleteReply ||
-                    (locale === "ar" ? "حذف الرد" : "Delete")}
+                    (locale === "ar" ? "حذف" : "Delete")}
                 </span>
               </button>
             </div>
@@ -853,30 +752,28 @@ export default function MessageCard({
 
           {/* Media preview */}
           {mediaUrl && (
-            <div className="pt-1.5">
+            <div className="pt-1">
               {mediaType?.startsWith("video/") ? (
                 <video
                   controls
                   src={mediaUrl}
-                  className="max-h-60 rounded-xl w-full border border-border bg-black/5"
+                  className="max-h-60 rounded-md w-full border border-border bg-black/5"
                 >
                   <track kind="captions" />
                 </video>
               ) : (
-                <div className="flex items-center gap-2.5 p-2 rounded-xl bg-card border border-border/80">
-                  <div className="w-7 h-7 rounded-lg bg-primary-500/15 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
-                    <svg
-                      className="w-3.5 h-3.5"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path d="M9 18V5l12-2v13" />
-                      <circle cx="6" cy="18" r="3" />
-                      <circle cx="18" cy="16" r="3" />
-                    </svg>
-                  </div>
+                <div className="flex items-center gap-2.5 p-2 rounded-md bg-muted/40 border border-border">
+                  <svg
+                    className="w-4 h-4 text-primary-600 dark:text-primary-400 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M9 18V5l12-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="16" r="3" />
+                  </svg>
                   <audio controls src={mediaUrl} className="w-full h-8" />
                 </div>
               )}
@@ -889,18 +786,19 @@ export default function MessageCard({
       {isReplyOpen && (
         <form
           onSubmit={handleSaveReply}
-          className="mt-3 mb-4 p-4 rounded-lg border border-border bg-card space-y-3"
+          className="mt-3 mb-3.5 p-3.5 sm:p-4 rounded-lg border border-border bg-card space-y-3"
         >
           <div className="flex items-center justify-between">
             <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
               <svg
-                className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400"
+                className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 rtl:rotate-180"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2.5"
               >
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                <polyline points="9 17 4 12 9 7" />
+                <path d="M20 18v-2a4 4 0 0 0-4-4H4" />
               </svg>
               <span>
                 {savedReply
@@ -920,98 +818,70 @@ export default function MessageCard({
             rows={3}
             required={!mediaUrl}
             placeholder={dict.inbox.replyPlaceholder}
-            className="w-full rounded-xl border border-input bg-card p-3 text-sm placeholder:text-muted-foreground focus:ring-2 focus:ring-primary-500 focus:border-primary-500 focus:outline-none resize-none leading-relaxed transition-all"
+            className="w-full rounded-md border border-input bg-background p-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent resize-none leading-relaxed transition-colors"
           />
 
           {/* Privacy Switch: Public vs Private segmented control */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2 text-xs">
             <button
               type="button"
               onClick={() => setIsPublicReply(true)}
-              className={`flex items-start gap-2.5 p-2.5 rounded-xl border text-start transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-2 p-2 rounded-md border text-center font-medium transition-colors cursor-pointer ${
                 isPublicReply
-                  ? "border-primary-500 bg-primary-500/10 text-foreground ring-1 ring-primary-500/30 shadow-xs"
-                  : "border-border/80 bg-card text-muted-foreground hover:bg-muted/60"
+                  ? "border-primary-600 bg-primary-500/10 text-primary-700 dark:text-primary-300"
+                  : "border-border bg-background text-muted-foreground hover:bg-muted"
               }`}
             >
-              <div
-                className={`p-1.5 rounded-lg shrink-0 ${isPublicReply ? "bg-primary-600 text-white" : "bg-muted text-muted-foreground"}`}
+              <svg
+                className="w-3.5 h-3.5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
               >
-                <svg
-                  className="w-3.5 h-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="2" y1="12" x2="22" y2="12" />
-                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                </svg>
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs font-semibold">
-                  {dict.inbox.replyPublic}
-                </div>
-                <div className="text-[10px] text-muted-foreground truncate">
-                  {locale === "ar"
-                    ? "يظهر في ملفك الشخصي للجميع"
-                    : "Visible on your public profile"}
-                </div>
-              </div>
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+              <span>{dict.inbox.replyPublic}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsPublicReply(false)}
-              className={`flex items-start gap-2.5 p-2.5 rounded-xl border text-start transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-2 p-2 rounded-md border text-center font-medium transition-colors cursor-pointer ${
                 !isPublicReply
-                  ? "border-primary-500 bg-primary-500/10 text-foreground ring-1 ring-primary-500/30 shadow-xs"
-                  : "border-border/80 bg-card text-muted-foreground hover:bg-muted/60"
+                  ? "border-primary-600 bg-primary-500/10 text-primary-700 dark:text-primary-300"
+                  : "border-border bg-background text-muted-foreground hover:bg-muted"
               }`}
             >
-              <div
-                className={`p-1.5 rounded-lg shrink-0 ${!isPublicReply ? "bg-primary-600 text-white" : "bg-muted text-muted-foreground"}`}
+              <svg
+                className="w-3.5 h-3.5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
               >
-                <svg
-                  className="w-3.5 h-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                >
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                </svg>
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs font-semibold">
-                  {dict.inbox.replyPrivate}
-                </div>
-                <div className="text-[10px] text-muted-foreground truncate">
-                  {locale === "ar"
-                    ? "خاص بك ولا يظهر للزوار"
-                    : "Saved in inbox only; visitors cannot see it"}
-                </div>
-              </div>
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span>{dict.inbox.replyPrivate}</span>
             </button>
           </div>
 
           {/* Media preview chip if attached */}
           {mediaUrl && (
-            <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-muted/60 border border-border">
-              <div className="flex items-center gap-2 text-xs truncate">
-                <span className="p-1 rounded-md bg-primary-500/15 text-primary-600 dark:text-primary-400">
-                  <svg
-                    className="w-3.5 h-3.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-                  </svg>
-                </span>
+            <div className="flex items-center justify-between gap-2 p-2 rounded-md bg-muted/50 border border-border text-xs">
+              <div className="flex items-center gap-2 truncate">
+                <svg
+                  className="w-3.5 h-3.5 text-primary-600 dark:text-primary-400 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
                 <span className="truncate font-medium">
                   {mediaType?.startsWith("video/")
                     ? locale === "ar"
@@ -1028,18 +898,18 @@ export default function MessageCard({
                   setMediaUrl(null);
                   setMediaType(null);
                 }}
-                className="text-xs text-red-500 hover:text-red-600 font-medium px-2 py-0.5 rounded-md hover:bg-red-500/10 transition-colors"
+                className="text-xs text-red-600 dark:text-red-400 hover:underline font-medium px-1 cursor-pointer"
               >
                 {dict.inbox?.removeAttachment ||
-                  (locale === "ar" ? "إزالة المرفق" : "Remove")}
+                  (locale === "ar" ? "إزالة" : "Remove")}
               </button>
             </div>
           )}
 
           {/* Action Bar */}
-          <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/70 flex-wrap">
+          <div className="flex items-center justify-between gap-2 pt-2 border-t border-border flex-wrap">
             <label
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border text-xs font-medium cursor-pointer hover:bg-muted transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border text-xs font-medium cursor-pointer hover:bg-muted transition-colors ${
                 isUploadingMedia ? "opacity-50 pointer-events-none" : ""
               }`}
             >
@@ -1066,44 +936,17 @@ export default function MessageCard({
             </label>
 
             <div className="flex items-center gap-2">
-              {savedReply && (
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmDeleteReply(true)}
-                  disabled={isDeletingReply || isSavingReply}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 border border-red-500/20 transition-colors cursor-pointer disabled:opacity-50"
-                  title={
-                    dict.inbox?.deleteReply ||
-                    (locale === "ar" ? "حذف الرد" : "Delete reply")
-                  }
-                >
-                  <svg
-                    className="w-3.5 h-3.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <polyline points="3 6 5 6 21 6" />
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                  </svg>
-                  <span>
-                    {dict.inbox?.deleteReply ||
-                      (locale === "ar" ? "حذف الرد" : "Delete")}
-                  </span>
-                </button>
-              )}
               <button
                 type="button"
                 onClick={() => setIsReplyOpen(false)}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-muted-foreground hover:bg-muted transition-colors"
+                className="px-3 py-1.5 rounded-md text-xs font-medium text-muted-foreground hover:bg-muted transition-colors cursor-pointer"
               >
                 {dict.common.cancel}
               </button>
               <button
                 type="submit"
                 disabled={isSavingReply}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-primary-600 hover:bg-primary-700 text-white text-xs font-medium transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {isSavingReply ? (
                   <>
@@ -1127,7 +970,7 @@ export default function MessageCard({
                 ) : (
                   <>
                     <svg
-                      className="w-3.5 h-3.5"
+                      className="w-3.5 h-3.5 rtl:rotate-180"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -1146,10 +989,10 @@ export default function MessageCard({
       )}
 
       {/* Footer Action Bar */}
-      <div className="flex items-center justify-between pt-3 border-t border-border/80 flex-wrap gap-2 text-xs">
-        {/* Primary User Actions */}
+      <div className="flex items-center justify-between pt-2.5 border-t border-border flex-wrap gap-2 text-xs">
+        {/* Primary User Actions (max 3 buttons) */}
         <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-          {/* Reply Button */}
+          {/* 1. Reply Button */}
           <button
             type="button"
             onClick={() => {
@@ -1159,20 +1002,20 @@ export default function MessageCard({
               }
               setIsReplyOpen(!isReplyOpen);
             }}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
               isReplyOpen
-                ? "bg-primary-600 text-white shadow-xs"
+                ? "bg-primary-600 text-white"
                 : savedReply
                   ? "bg-primary-500/10 text-primary-700 dark:text-primary-300 hover:bg-primary-500/20"
-                  : "bg-muted/70 text-foreground hover:bg-muted"
+                  : "bg-muted text-foreground hover:bg-muted/80"
             }`}
           >
             <svg
-              className="w-3.5 h-3.5"
+              className="w-3.5 h-3.5 rtl:rotate-180"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.2"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -1187,68 +1030,15 @@ export default function MessageCard({
             </span>
           </button>
 
-          {/* Toggle Public on Profile Button */}
-          <button
-            type="button"
-            onClick={handleTogglePublic}
-            disabled={isTogglingPublic}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-              isPublic
-                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 shadow-2xs"
-                : "bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/70"
-            }`}
-            title={
-              isPublic
-                ? dict.inbox?.makePrivate || "إخفاء من الملف"
-                : dict.inbox?.makePublic || "عرض في الملف"
-            }
-          >
-            <svg
-              className={`w-3.5 h-3.5 ${isTogglingPublic ? "animate-spin" : ""}`}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <line x1="2" y1="12" x2="22" y2="12" />
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-            </svg>
-            <span>
-              {isTogglingPublic
-                ? dict.common.loading
-                : isPublic
-                  ? dict.inbox?.publicBadge || (locale === "ar" ? "معروضة بالملف" : "Public")
-                  : dict.inbox?.makePublic || (locale === "ar" ? "عرض بالملف" : "Show on Profile")}
-            </span>
-          </button>
-
-          {/* Pin directly to profile if public and no reply bubble yet */}
-          {isPublic && !savedReply && (
-            <button
-              type="button"
-              onClick={handleTogglePin}
-              disabled={isTogglingPin}
-              className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1.5 rounded-xl border transition-all cursor-pointer ${
-                isPinned
-                  ? "text-amber-700 bg-amber-500/15 dark:text-amber-300 border-amber-500/30"
-                  : "text-muted-foreground hover:text-foreground bg-card border-border/80 hover:bg-muted"
-              }`}
-              title={isPinned ? dict.inbox?.unpin : dict.inbox?.pin}
-            >
-              <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" />
-              </svg>
-              <span>{isPinned ? dict.inbox?.unpin : dict.inbox?.pin}</span>
-            </button>
-          )}
-
-          {/* Share to Story Button */}
+          {/* 2. Share to Story Button */}
           <button
             type="button"
             onClick={() => setShowStoryModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            title="مشاركة كبطاقة ستوري"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+            title={
+              dict.social?.storyCardBtn ||
+              (locale === "ar" ? "بطاقة ستوري" : "Story card")
+            }
           >
             <svg
               className="w-3.5 h-3.5"
@@ -1260,15 +1050,21 @@ export default function MessageCard({
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
               <circle cx="12" cy="13" r="4" />
             </svg>
-            <span>{dict.social?.storyCardBtn || "ستوري"}</span>
+            <span>
+              {dict.social?.storyCardBtn ||
+                (locale === "ar" ? "ستوري" : "Story")}
+            </span>
           </button>
 
-          {/* Sender Clues Button */}
+          {/* 3. Sender Clues Button */}
           <button
             type="button"
             onClick={() => setShowCluesModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            title={dict.clues?.title || "تلميحات عن المرسل"}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+            title={
+              dict.clues?.title ||
+              (locale === "ar" ? "تلميحات عن المرسل" : "Sender clues")
+            }
           >
             <svg
               className="w-3.5 h-3.5"
@@ -1294,7 +1090,7 @@ export default function MessageCard({
               type="button"
               onClick={handleRestoreMessage}
               disabled={isRestoring}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 transition-colors disabled:opacity-50 cursor-pointer"
             >
               <svg
                 className="w-3.5 h-3.5"
@@ -1313,76 +1109,208 @@ export default function MessageCard({
           )}
         </div>
 
-        {/* Secondary / Moderation Actions */}
-        <div className="flex items-center gap-1 ms-auto">
-          {/* Report Button (when not flagged) */}
-          {!isFlagged && (
-            <button
-              type="button"
-              onClick={() => setShowReportModal(true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-500/10 transition-colors"
-              title={dict.inbox.report}
-              aria-label={dict.inbox.report}
+        {/* Overflow Menu Button & Dropdown for Secondary Actions */}
+        <div className="relative ms-auto" ref={menuRef}>
+          <button
+            type="button"
+            onClick={() => setShowMenu((prev) => !prev)}
+            aria-haspopup="true"
+            aria-expanded={showMenu}
+            aria-label={
+              dict.inbox?.moreOptions ||
+              (locale === "ar" ? "خيارات إضافية" : "More options")
+            }
+            title={locale === "ar" ? "خيارات إضافية" : "More options"}
+            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+          >
+            <svg
+              className="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <svg
-                className="w-3.5 h-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
+              <circle cx="12" cy="12" r="1" />
+              <circle cx="19" cy="12" r="1" />
+              <circle cx="5" cy="12" r="1" />
+            </svg>
+          </button>
+
+          {showMenu && (
+            <div
+              role="menu"
+              className="absolute inset-e-0 top-full mt-1.5 z-30 w-52 rounded-md border border-border bg-card shadow-md p-1 space-y-0.5"
+            >
+              {/* Toggle Public on Profile */}
+              <button
+                type="button"
+                role="menuitem"
+                disabled={isTogglingPublic}
+                onClick={() => {
+                  setShowMenu(false);
+                  handleTogglePublic();
+                }}
+                className="w-full text-start flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs hover:bg-muted transition-colors cursor-pointer disabled:opacity-50"
               >
-                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
-                <line x1="4" y1="22" x2="4" y2="15" />
-              </svg>
-              <span className="hidden sm:inline">{dict.inbox.report}</span>
-            </button>
+                <svg
+                  className="w-3.5 h-3.5 text-muted-foreground shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+                <span className="truncate">
+                  {isPublic
+                    ? dict.inbox?.makePrivate ||
+                      (locale === "ar" ? "إخفاء من الملف" : "Hide from profile")
+                    : dict.inbox?.makePublic ||
+                      (locale === "ar" ? "عرض في الملف" : "Show on profile")}
+                </span>
+              </button>
+
+              {/* Toggle Pin on Profile (available when public) */}
+              {isPublic && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={isTogglingPin}
+                  onClick={() => {
+                    setShowMenu(false);
+                    handleTogglePin();
+                  }}
+                  className="w-full text-start flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs hover:bg-muted transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <svg
+                    className="w-3.5 h-3.5 text-muted-foreground shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" />
+                  </svg>
+                  <span className="truncate">
+                    {isPinned
+                      ? dict.inbox?.unpin ||
+                        (locale === "ar"
+                          ? "إلغاء التثبيت"
+                          : "Unpin from profile")
+                      : dict.inbox?.pin ||
+                        (locale === "ar"
+                          ? "تثبيت في البروفايل"
+                          : "Pin to profile")}
+                  </span>
+                </button>
+              )}
+
+              {/* Copy Text */}
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setShowMenu(false);
+                  handleCopyText(parsedPrompt.body);
+                }}
+                className="w-full text-start flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs hover:bg-muted transition-colors cursor-pointer"
+              >
+                <svg
+                  className="w-3.5 h-3.5 text-muted-foreground shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span className="truncate">
+                  {dict.inbox?.copyMessage ||
+                    (locale === "ar" ? "نسخ نص الرسالة" : "Copy message text")}
+                </span>
+              </button>
+
+              <div className="border-t border-border my-1" />
+
+              {/* Report Button (when not flagged) */}
+              {!isFlagged && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setShowMenu(false);
+                    setShowReportModal(true);
+                  }}
+                  className="w-full text-start flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 transition-colors cursor-pointer"
+                >
+                  <svg
+                    className="w-3.5 h-3.5 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                    <line x1="4" y1="22" x2="4" y2="15" />
+                  </svg>
+                  <span className="truncate">{dict.inbox.report}</span>
+                </button>
+              )}
+
+              {/* Block Sender Button */}
+              <button
+                type="button"
+                role="menuitem"
+                disabled={isBlocking}
+                onClick={() => {
+                  setShowMenu(false);
+                  handleBlockSender();
+                }}
+                className="w-full text-start flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <svg
+                  className="w-3.5 h-3.5 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                </svg>
+                <span className="truncate">{dict.inbox.blockSender}</span>
+              </button>
+
+              <div className="border-t border-border my-1" />
+
+              {/* Delete Message Button */}
+              <button
+                type="button"
+                role="menuitem"
+                disabled={isDeleting}
+                onClick={() => {
+                  setShowMenu(false);
+                  setShowConfirmDelete(true);
+                }}
+                className="w-full text-start flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <svg
+                  className="w-3.5 h-3.5 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                </svg>
+                <span className="truncate">{dict.common.delete}</span>
+              </button>
+            </div>
           )}
-
-          {/* Block Sender Button */}
-          <button
-            type="button"
-            onClick={handleBlockSender}
-            disabled={isBlocking}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
-            title={dict.inbox.blockSender}
-            aria-label={dict.inbox.blockSender}
-          >
-            <svg
-              className="w-3.5 h-3.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-            </svg>
-            <span className="hidden sm:inline">{dict.inbox.blockSender}</span>
-          </button>
-
-          {/* Delete Message Button */}
-          <button
-            type="button"
-            onClick={() => setShowConfirmDelete(true)}
-            disabled={isDeleting}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
-            title={dict.common.delete}
-            aria-label={dict.common.delete}
-          >
-            <svg
-              className="w-3.5 h-3.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <polyline points="3 6 5 6 21 6" />
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-              <line x1="10" y1="11" x2="10" y2="17" />
-              <line x1="14" y1="11" x2="14" y2="17" />
-            </svg>
-            <span className="hidden sm:inline">{dict.common.delete}</span>
-          </button>
         </div>
       </div>
 
@@ -1423,7 +1351,7 @@ export default function MessageCard({
       {/* Report Modal */}
       {showReportModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150"
           role="dialog"
           aria-modal="true"
           onClick={(e) => {
@@ -1434,9 +1362,9 @@ export default function MessageCard({
           <div className="bg-card text-card-foreground border border-border rounded-lg p-5 sm:p-6 max-w-md w-full shadow-lg space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                   <svg
-                    className="w-5 h-5"
+                    className="w-4 h-4"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -1461,7 +1389,7 @@ export default function MessageCard({
                 type="button"
                 onClick={() => setShowReportModal(false)}
                 disabled={isReporting}
-                className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                 aria-label={dict.common.cancel}
               >
                 <svg
@@ -1477,7 +1405,7 @@ export default function MessageCard({
               </button>
             </div>
 
-            <div className="space-y-2 pt-1">
+            <div className="space-y-1.5 pt-1">
               {[
                 { id: "spam", label: dict.inbox.reasonSpam },
                 { id: "harassment", label: dict.inbox.reasonHarassment },
@@ -1486,9 +1414,9 @@ export default function MessageCard({
               ].map((reason) => (
                 <label
                   key={reason.id}
-                  className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                  className={`flex items-center gap-3 p-2.5 rounded-md border cursor-pointer transition-colors ${
                     reportReason === reason.id
-                      ? "border-primary-500 bg-primary-500/10 text-foreground font-medium ring-1 ring-primary-500/20"
+                      ? "border-primary-600 bg-primary-500/10 text-foreground font-medium"
                       : "border-border hover:bg-muted text-muted-foreground"
                   }`}
                 >
@@ -1505,12 +1433,12 @@ export default function MessageCard({
               ))}
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowReportModal(false)}
                 disabled={isReporting}
-                className="px-4 py-2 rounded-xl border border-border text-xs font-semibold hover:bg-muted transition-colors disabled:opacity-50"
+                className="px-3.5 py-1.5 rounded-md border border-border text-xs font-medium hover:bg-muted transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {dict.common.cancel}
               </button>
@@ -1518,7 +1446,7 @@ export default function MessageCard({
                 type="button"
                 onClick={handleConfirmReport}
                 disabled={isReporting}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 text-white hover:bg-red-700 text-xs font-semibold disabled:opacity-50 shadow-xs transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-red-600 text-white hover:bg-red-700 text-xs font-semibold disabled:opacity-50 transition-colors cursor-pointer"
               >
                 {isReporting ? (
                   <>
