@@ -416,11 +416,10 @@ export async function updateProfileTheme(theme: string): Promise<SettingsState> 
   const privacy = (user?.privacySettings as Record<string, unknown>) || {};
 
   await db.orm.public.User.where({ id: session.user.id }).update({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     privacySettings: {
       ...privacy,
       theme,
-    } as any,
+    } as unknown as Parameters<typeof db.orm.public.User.update>[0]["privacySettings"],
   });
 
   if (user?.username) {
@@ -440,11 +439,10 @@ export async function updateActivePrompt(prompt: string | null): Promise<Setting
   const privacy = (user?.privacySettings as Record<string, unknown>) || {};
 
   await db.orm.public.User.where({ id: session.user.id }).update({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     privacySettings: {
       ...privacy,
       activePrompt: prompt ? prompt.trim().slice(0, 150) : null,
-    } as any,
+    } as unknown as Parameters<typeof db.orm.public.User.update>[0]["privacySettings"],
   });
 
   if (user?.username) {
@@ -467,11 +465,10 @@ export async function togglePinMessage(messageId: string): Promise<SettingsState
   const newPinned = currentPinned === messageId ? null : messageId;
 
   await db.orm.public.User.where({ id: session.user.id }).update({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     privacySettings: {
       ...privacy,
       pinnedMessageId: newPinned,
-    } as any,
+    } as unknown as Parameters<typeof db.orm.public.User.update>[0]["privacySettings"],
   });
 
   if (user?.username) {

@@ -163,11 +163,10 @@ export async function deleteReply(messageId: string): Promise<MessageState> {
   const privacy = (user?.privacySettings as Record<string, unknown>) || {};
   if (privacy.pinnedMessageId === messageId) {
     await db.orm.public.User.where({ id: session.user.id }).update({
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       privacySettings: {
         ...privacy,
         pinnedMessageId: null,
-      } as any,
+      } as unknown as Parameters<typeof db.orm.public.User.update>[0]["privacySettings"],
     });
   }
 
@@ -305,11 +304,10 @@ export async function deleteMessage(messageId: string): Promise<MessageState> {
   const privacy = (user?.privacySettings as Record<string, unknown>) || {};
   if (privacy.pinnedMessageId === messageId) {
     await db.orm.public.User.where({ id: session.user.id }).update({
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       privacySettings: {
         ...privacy,
         pinnedMessageId: null,
-      } as any,
+      } as unknown as Parameters<typeof db.orm.public.User.update>[0]["privacySettings"],
     });
   }
 

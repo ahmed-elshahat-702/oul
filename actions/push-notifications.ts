@@ -58,12 +58,11 @@ export async function saveSubscription(
     const updatedSubs = [...filteredSubs, newSub];
 
     await db.orm.public.User.where({ id: session.user.id }).update({
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       privacySettings: {
         ...privacy,
         pushSubscriptions: updatedSubs,
         pushNotifications: true,
-      } as any,
+      } as unknown as Parameters<typeof db.orm.public.User.update>[0]["privacySettings"],
     });
 
     return { success: true };
@@ -100,13 +99,12 @@ export async function removeSubscription(
     const updatedSubs = existingSubs.filter((s) => s.endpoint !== endpoint);
 
     await db.orm.public.User.where({ id: session.user.id }).update({
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       privacySettings: {
         ...privacy,
         pushSubscriptions: updatedSubs,
         // If no more subscriptions remain, keep flag or set false
         ...(updatedSubs.length === 0 ? { pushNotifications: false } : {}),
-      } as any,
+      } as unknown as Parameters<typeof db.orm.public.User.update>[0]["privacySettings"],
     });
 
     return { success: true };

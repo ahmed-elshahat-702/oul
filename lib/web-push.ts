@@ -124,12 +124,11 @@ export async function sendPushToUser(
         (s) => !endpointsToRemove.includes(s.endpoint),
       );
       await db.orm.public.User.where({ id: userId }).update({
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         privacySettings: {
           ...privacy,
           pushSubscriptions: remainingSubs,
           ...(remainingSubs.length === 0 ? { pushNotifications: false } : {}),
-        } as any,
+        } as unknown as Parameters<typeof db.orm.public.User.update>[0]["privacySettings"],
       });
     }
 
