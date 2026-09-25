@@ -44,7 +44,7 @@ export default function ConfirmDialog({
       role="dialog"
       aria-modal="true"
     >
-      <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4 animate-in zoom-in-95 duration-200">
+      <div className="bg-card text-card-foreground border border-border rounded-lg shadow-lg max-w-sm w-full p-6 space-y-4 animate-in zoom-in-95 duration-200">
         <div>
           <h3 className="text-lg font-bold text-foreground">{title}</h3>
           <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
@@ -57,7 +57,7 @@ export default function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={isLoading}
-            className="px-4 py-2 text-sm font-medium rounded-xl border border-border hover:bg-muted transition-colors disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium rounded-md border border-border hover:bg-muted transition-colors disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -65,7 +65,7 @@ export default function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={isLoading}
-            className={`px-4 py-2 text-sm font-medium rounded-xl text-white transition-colors disabled:opacity-50 ${
+            className={`px-4 py-2 text-sm font-medium rounded-md text-white transition-colors disabled:opacity-50 ${
               isDestructive
                 ? "bg-red-600 hover:bg-red-700"
                 : "bg-primary-600 hover:bg-primary-700"

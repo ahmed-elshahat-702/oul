@@ -664,7 +664,7 @@ export default function InboxClient({
             type="button"
             onClick={() => scrollTabs("start")}
             aria-label={locale === "ar" ? "التمرير للبداية" : "Scroll to start"}
-            className="absolute inset-y-1.5 inset-s-1.5 z-20 hidden sm:flex items-center justify-center w-8 h-[calc(100%-12px)] my-auto rounded-xl bg-card/95 hover:bg-card text-foreground shadow-sm hover:shadow-md border border-border/80 backdrop-blur-md transition-all active:scale-95 cursor-pointer"
+            className="absolute inset-y-1.5 inset-s-1.5 z-20 hidden sm:flex items-center justify-center w-8 h-[calc(100%-12px)] my-auto rounded-md bg-card hover:bg-muted text-foreground border border-border transition-colors cursor-pointer"
           >
             <svg
               className="w-4 h-4"
@@ -690,7 +690,7 @@ export default function InboxClient({
           role="tablist"
           aria-label={dict.inbox.title || "Filter messages"}
           onMouseDown={handleMouseDown}
-          className={`flex items-center gap-1.5 p-1.5 bg-muted/60 dark:bg-muted/40 backdrop-blur-md rounded-2xl border border-border/80 shadow-2xs overflow-x-auto scrollbar-none select-none ${
+          className={`flex items-center gap-1.5 p-1 bg-muted/50 rounded-lg border border-border overflow-x-auto scrollbar-none select-none ${
             isDragging
               ? "cursor-grabbing scroll-auto"
               : "cursor-grab sm:cursor-default scroll-smooth"
@@ -758,9 +758,9 @@ export default function InboxClient({
                     });
                   }
                 }}
-                className={`group relative flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all duration-200 select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-1 focus-visible:ring-offset-background active:scale-[0.98] ${
+                className={`group relative flex items-center gap-2 px-3 py-1.5 rounded-md text-xs sm:text-[13px] font-medium whitespace-nowrap transition-colors select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isActive
-                    ? `bg-card ${tab.activeColor} shadow-xs border border-border/80 dark:border-border/60 font-bold`
+                    ? `bg-card ${tab.activeColor} border border-border font-semibold shadow-xs`
                     : "text-muted-foreground hover:text-foreground hover:bg-card/40 border border-transparent"
                 }`}
               >
@@ -788,7 +788,7 @@ export default function InboxClient({
             type="button"
             onClick={() => scrollTabs("end")}
             aria-label={locale === "ar" ? "التمرير للنهاية" : "Scroll to end"}
-            className="absolute inset-y-1.5 inset-e-1.5 z-20 hidden sm:flex items-center justify-center w-8 h-[calc(100%-12px)] my-auto rounded-xl bg-card/95 hover:bg-card text-foreground shadow-sm hover:shadow-md border border-border/80 backdrop-blur-md transition-all active:scale-95 cursor-pointer"
+            className="absolute inset-y-1.5 inset-e-1.5 z-20 hidden sm:flex items-center justify-center w-8 h-[calc(100%-12px)] my-auto rounded-md bg-card hover:bg-muted text-foreground border border-border transition-colors cursor-pointer"
           >
             <svg
               className="w-4 h-4"
@@ -845,7 +845,7 @@ export default function InboxClient({
               dict.inbox.searchPlaceholder || "Search in messages..."
             }
             aria-label={dict.inbox.searchAriaLabel || "Search messages"}
-            className="w-full rounded-xl border border-input bg-card/60 backdrop-blur-xs ps-9 pe-9 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors shadow-2xs [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
+            className="w-full rounded-md border border-input bg-background ps-9 pe-9 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-colors [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
           />
 
           {searchQuery && (
@@ -896,7 +896,7 @@ export default function InboxClient({
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             aria-label={dict.inbox.sortBy || "Sort by"}
-            className="w-full sm:w-auto appearance-none rounded-xl border border-input bg-card/60 backdrop-blur-xs ps-8.5 pe-8 py-2 text-xs sm:text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/25 focus:border-primary-500 transition-colors cursor-pointer shadow-2xs"
+            className="w-full sm:w-auto appearance-none rounded-md border border-input bg-background ps-8.5 pe-8 py-2 text-xs sm:text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-colors cursor-pointer"
           >
             <option value="newest">{dict.inbox.sortNewest}</option>
             <option value="oldest">{dict.inbox.sortOldest}</option>
@@ -960,10 +960,10 @@ export default function InboxClient({
           sortedAndFilteredSentMessages.length === 0 ? (
             searchQuery.trim() ? (
               /* Empty Search Results */
-              <div className="text-center py-14 px-4 rounded-2xl border border-dashed border-border bg-card/40 space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-muted/80 flex items-center justify-center mx-auto text-muted-foreground">
+              <div className="text-center py-14 px-4 rounded-lg border border-border bg-card/20 space-y-3">
+                <div className="w-10 h-10 rounded-md bg-muted flex items-center justify-center mx-auto text-muted-foreground">
                   <svg
-                    className="w-6 h-6"
+                    className="w-5 h-5"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
@@ -992,17 +992,17 @@ export default function InboxClient({
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-primary-600 text-white hover:bg-primary-700 transition-colors shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium bg-primary-600 text-white hover:bg-primary-700 transition-colors cursor-pointer"
                 >
                   {dict.inbox.clearSearch || "Clear search"}
                 </button>
               </div>
             ) : (
               /* Empty Sent Tab */
-              <div className="text-center py-16 rounded-2xl border border-dashed border-border bg-card/40 space-y-2">
-                <div className="w-12 h-12 rounded-2xl bg-muted/80 flex items-center justify-center mx-auto text-muted-foreground">
+              <div className="text-center py-16 rounded-lg border border-border bg-card/20 space-y-2">
+                <div className="w-10 h-10 rounded-md bg-muted flex items-center justify-center mx-auto text-muted-foreground">
                   <svg
-                    className="w-6 h-6"
+                    className="w-5 h-5"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
@@ -1019,8 +1019,8 @@ export default function InboxClient({
                 <p className="text-base text-muted-foreground font-medium">
                   {dict.inbox.noSentMessages ||
                     (locale === "ar"
-                      ? "لم ترسل أي رسائل مجهولة بعد ✉️"
-                      : "No sent messages yet ✉️")}
+                      ? "لم ترسل أي رسائل مجهولة بعد"
+                      : "No sent messages yet")}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground max-w-sm mx-auto">
                   {dict.inbox.noSentMessagesDesc ||
@@ -1049,10 +1049,10 @@ export default function InboxClient({
         ) : sortedAndFilteredMessages.length === 0 ? (
           searchQuery.trim() ? (
             /* Empty Search Results */
-            <div className="text-center py-14 px-4 rounded-2xl border border-dashed border-border bg-card/40 space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-muted/80 flex items-center justify-center mx-auto text-muted-foreground">
+            <div className="text-center py-14 px-4 rounded-lg border border-border bg-card/20 space-y-3">
+              <div className="w-10 h-10 rounded-md bg-muted flex items-center justify-center mx-auto text-muted-foreground">
                 <svg
-                  className="w-6 h-6"
+                  className="w-5 h-5"
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
@@ -1081,14 +1081,14 @@ export default function InboxClient({
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-primary-600 text-white hover:bg-primary-700 transition-colors shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium bg-primary-600 text-white hover:bg-primary-700 transition-colors cursor-pointer"
               >
                 {dict.inbox.clearSearch || "Clear search"}
               </button>
             </div>
           ) : (
             /* Empty Tab */
-            <div className="text-center py-16 rounded-2xl border border-dashed border-border bg-card/40">
+            <div className="text-center py-16 rounded-lg border border-border bg-card/20">
               <p className="text-base text-muted-foreground font-medium">
                 {activeTab === "starred"
                   ? dict.inbox.noStarredMessages

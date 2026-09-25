@@ -12,7 +12,7 @@ export default async function AuthLayout({
   const dict = await getDictionary(locale);
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center bg-gradient-to-br from-primary-50 via-white to-primary-100 dark:from-primary-950/30 dark:via-zinc-950 dark:to-zinc-900 px-4 py-8">
+    <div className="flex flex-1 flex-col items-center justify-center bg-background px-4 py-8">
       {/* Top bar with logo and locale switcher */}
       <div className="absolute top-4 inset-x-4 flex items-center justify-between">
         <Link
@@ -26,7 +26,7 @@ export default async function AuthLayout({
 
       {/* Auth card */}
       <div className="w-full max-w-md">
-        <div className="bg-card text-card-foreground rounded-2xl border border-border shadow-lg p-8">
+        <div className="bg-card text-card-foreground rounded-lg border border-border shadow-sm p-8">
           {children}
         </div>
       </div>

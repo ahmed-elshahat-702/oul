@@ -217,7 +217,7 @@ export default function SentMessageCard({
   if (isDeleted) return null;
 
   return (
-    <article className="group relative rounded-2xl border border-border/90 bg-card hover:border-border transition-all duration-200 p-4 sm:p-5 shadow-xs hover:shadow-md">
+    <article className="group relative border-b border-border transition-colors py-4 sm:py-5">
       {/* Top Header: Recipient info, Status badge, Date, Actions */}
       <div className="flex items-center justify-between gap-3 mb-3.5 flex-wrap">
         <div className="flex items-center gap-2.5 flex-wrap min-w-0">
@@ -227,7 +227,7 @@ export default function SentMessageCard({
               href={`/${message.recipientUsername}`}
               className="flex items-center gap-2 group/recipient hover:opacity-90 transition-opacity"
             >
-              <div className="w-8 h-8 rounded-full bg-linear-to-tr from-blue-500/15 via-blue-500/10 to-indigo-500/15 border border-blue-500/25 flex items-center justify-center text-blue-600 dark:text-blue-400 shadow-xs shrink-0">
+              <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-muted-foreground shrink-0">
                 <svg
                   className="w-4 h-4"
                   viewBox="0 0 24 24"
@@ -254,7 +254,7 @@ export default function SentMessageCard({
             </Link>
           ) : (
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-muted border border-border flex items-center justify-center text-muted-foreground shrink-0">
+              <div className="w-7 h-7 rounded-full bg-muted border border-border flex items-center justify-center text-muted-foreground shrink-0">
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                   <circle cx="12" cy="7" r="4" />
@@ -268,7 +268,7 @@ export default function SentMessageCard({
 
           {/* Status badge */}
           <span
-            className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border transition-colors ${statusBadge.badgeClass}`}
+            className={`inline-flex items-center gap-1 text-[11px] font-medium ${statusBadge.badgeClass}`}
           >
             {statusBadge.icon}
             <span>{statusBadge.label}</span>
@@ -276,7 +276,7 @@ export default function SentMessageCard({
 
           {/* Public Reply indicator badge */}
           {message.replyContent && message.isReplyPublic && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/15 px-2 py-0.5 text-[11px] font-semibold text-purple-700 dark:text-purple-300 border border-purple-500/30">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-primary-600 dark:text-primary-400">
               <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </svg>
@@ -309,7 +309,7 @@ export default function SentMessageCard({
           <button
             type="button"
             onClick={handleCopyText}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-all duration-150 active:scale-95"
+            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
             title={dict.inbox?.copyMessage || (locale === "ar" ? "نسخ نص الرسالة" : "Copy message text")}
             aria-label={dict.inbox?.copyMessage || (locale === "ar" ? "نسخ نص الرسالة" : "Copy message text")}
           >
@@ -345,7 +345,7 @@ export default function SentMessageCard({
               type="button"
               onClick={() => setShowDeleteMenu((prev) => !prev)}
               disabled={isDeleting}
-              className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 transition-all duration-150 active:scale-95 disabled:opacity-50"
+              className="p-1.5 rounded-md text-muted-foreground hover:text-red-600 hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-50"
               title={dict.inbox.sent?.deleteOptions || (locale === "ar" ? "خيارات الحذف" : "Delete options")}
               aria-label={dict.inbox.sent?.deleteOptions || (locale === "ar" ? "خيارات الحذف" : "Delete options")}
             >
@@ -368,18 +368,17 @@ export default function SentMessageCard({
 
             {/* Dropdown Menu */}
             {showDeleteMenu && (
-              <div className="absolute end-0 top-full mt-1.5 z-30 w-60 rounded-xl border border-border bg-card shadow-xl p-1.5 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute end-0 top-full mt-1.5 z-30 w-60 rounded-md border border-border bg-card shadow-md p-1 space-y-1">
                 <button
                   type="button"
                   onClick={handleDeleteForMe}
                   disabled={isDeleting}
-                  className="w-full text-start flex flex-col gap-0.5 px-3 py-2 rounded-lg text-xs hover:bg-muted transition-colors cursor-pointer"
+                  className="w-full text-start flex flex-col gap-0.5 px-3 py-2 rounded-md text-xs hover:bg-muted transition-colors cursor-pointer"
                 >
-                  <span className="font-semibold text-foreground flex items-center gap-1.5">
-                    <span>🙈</span>
-                    <span>{dict.inbox.sent?.deleteForMe || (locale === "ar" ? "حذف لدي فقط" : "Delete for me only")}</span>
+                  <span className="font-semibold text-foreground">
+                    {dict.inbox.sent?.deleteForMe || (locale === "ar" ? "حذف لدي فقط" : "Delete for me only")}
                   </span>
-                  <span className="text-[11px] text-muted-foreground ps-5 leading-tight">
+                  <span className="text-[11px] text-muted-foreground leading-tight">
                     {dict.inbox.sent?.deleteForMeDesc ||
                       (locale === "ar"
                         ? "ستختفي من قائمتك فقط، والمستلم سيبقى يراها"
@@ -396,13 +395,12 @@ export default function SentMessageCard({
                     setShowConfirmForEveryone(true);
                   }}
                   disabled={isDeleting}
-                  className="w-full text-start flex flex-col gap-0.5 px-3 py-2 rounded-lg text-xs hover:bg-red-500/10 text-red-600 dark:text-red-400 transition-colors cursor-pointer"
+                  className="w-full text-start flex flex-col gap-0.5 px-3 py-2 rounded-md text-xs hover:bg-red-500/10 text-red-600 dark:text-red-400 transition-colors cursor-pointer"
                 >
-                  <span className="font-semibold flex items-center gap-1.5">
-                    <span>🗑️</span>
-                    <span>{dict.inbox.sent?.deleteForEveryone || (locale === "ar" ? "حذف للجميع" : "Delete for everyone")}</span>
+                  <span className="font-semibold">
+                    {dict.inbox.sent?.deleteForEveryone || (locale === "ar" ? "حذف للجميع" : "Delete for everyone")}
                   </span>
-                  <span className="text-[11px] opacity-80 ps-5 leading-tight">
+                  <span className="text-[11px] opacity-80 leading-tight">
                     {locale === "ar"
                       ? "حذف نهائي من صندوقك وصندوق المستلم"
                       : "Permanent delete for you and the recipient"}
@@ -416,7 +414,7 @@ export default function SentMessageCard({
 
       {/* Question Prompt Badge (if responding to a custom question prompt) */}
       {parsedPrompt.prompt && (
-        <div className="mb-3 p-2.5 rounded-xl bg-primary-500/[0.07] dark:bg-primary-500/12 border border-primary-500/20 text-xs">
+        <div className="mb-3 ps-3 border-s-2 border-primary-500 text-xs">
           <div className="flex items-center gap-1.5 font-semibold text-primary-700 dark:text-primary-300 mb-1">
             <svg
               className="w-3.5 h-3.5"
@@ -439,14 +437,14 @@ export default function SentMessageCard({
 
       {/* Main Message Content */}
       <div className="mb-3.5">
-        <p className="text-foreground whitespace-pre-wrap wrap-break-word leading-relaxed text-sm sm:text-base font-normal tracking-normal select-text">
+        <p className="oul-message-text select-text">
           <HighlightedText text={parsedPrompt.body} query={searchQuery} />
         </p>
       </div>
 
       {/* Public Reply Preview (if recipient answered publicly) */}
       {message.replyContent && message.isReplyPublic && (
-        <div className="mt-3.5 rounded-xl border border-primary-500/25 bg-linear-to-br from-primary-500/4 to-purple-500/2 dark:from-primary-950/40 dark:to-purple-950/20 p-3.5 sm:p-4 space-y-2 shadow-xs">
+        <div className="mt-3 ps-3 border-s-2 border-primary-500 space-y-2 py-2">
           <div className="flex items-center gap-2 text-xs">
             <span className="w-5 h-5 rounded-md bg-primary-500/15 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
               <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">

@@ -163,10 +163,6 @@ export default async function PublicProfilePage({
       className="w-full min-h-screen transition-colors bg-background text-foreground relative"
     >
       {/* Dynamic ambient header glow */}
-      <div
-        className={`pointer-events-none absolute top-0 inset-s-1/2 -translate-x-1/2 w-125 h-72 bg-linear-to-b ${themeStyle.glowColor} rounded-full blur-3xl -z-10`}
-        aria-hidden="true"
-      />
 
       <div className="max-w-2xl mx-auto px-4 py-8 sm:py-12 space-y-8">
         {/* ── 1. Profile Header ── */}
@@ -174,11 +170,7 @@ export default async function PublicProfilePage({
           {/* Avatar with animated aura ring */}
           <div className="relative inline-block mb-4">
             <div
-              className="absolute -inset-1.5 rounded-full bg-linear-to-tr from-primary-500/30 to-purple-500/30 blur-md -z-10"
-              aria-hidden="true"
-            />
-            <div
-              className={`relative inline-flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 rounded-full text-3xl sm:text-4xl font-black ring-4 shadow-xl transition-transform hover:scale-105 ${themeStyle.avatarRing}`}
+              className={`relative inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-full text-2xl sm:text-3xl font-bold ring-2 ring-border ${themeStyle.avatarRing}`}
             >
               {user.avatarUrl ? (
                 <Image
@@ -208,16 +200,11 @@ export default async function PublicProfilePage({
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center justify-center gap-1.5">
               <span>@{user.username}</span>
             </h1>
-
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>{dict.profile.acceptingMessages}</span>
-            </div>
           </div>
 
           {/* User Bio */}
           {user.bio && user.bio.trim().length > 0 && (
-            <p className="mt-3 max-w-md mx-auto leading-relaxed text-sm sm:text-base text-muted-foreground bg-card/60 backdrop-blur-xs p-3 rounded-2xl border border-border/60">
+            <p className="mt-3 max-w-md mx-auto leading-relaxed text-sm text-muted-foreground">
               {user.bio}
             </p>
           )}
@@ -244,12 +231,9 @@ export default async function PublicProfilePage({
         )}
 
         {/* ── 3. Send Anonymous Message Form Card ── */}
-        <div className="relative rounded-3xl p-6 sm:p-7 shadow-xl bg-card/90 backdrop-blur-xl border border-border/80 overflow-hidden">
+        <div className="relative rounded-lg p-5 sm:p-6 bg-card border border-border overflow-hidden">
           {/* Subtle top edge gradient bar */}
-          <div
-            className="absolute top-0 inset-x-0 h-1 bg-linear-to-r from-primary-600 via-purple-600 to-pink-600 opacity-90"
-            aria-hidden="true"
-          />
+          <div className="absolute top-0 inset-x-0 h-0.5 bg-primary-600" aria-hidden="true" />
 
           <div className="flex items-center justify-between gap-3 mb-5">
             <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
@@ -268,7 +252,6 @@ export default async function PublicProfilePage({
         <div className="space-y-4 pt-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-1">
             <h2 className="text-lg font-bold flex items-center gap-2">
-              <span>💬</span>
               <span>{dict.social.publicReplies}</span>
               <span
                 className={`text-xs font-bold px-2 py-0.5 rounded-full ${themeStyle.accentBadge}`}
@@ -282,8 +265,7 @@ export default async function PublicProfilePage({
           </div>
 
           {sortedReplies.length === 0 ? (
-            <div className="text-center py-12 px-4 rounded-3xl border border-dashed border-border/80 bg-card/50 backdrop-blur-xs space-y-2">
-              <div className="text-3xl">📭</div>
+            <div className="text-center py-12 px-4 space-y-2">
               <p className="text-foreground font-semibold text-sm">
                 {dict.social.noPublicReplies}
               </p>
@@ -308,7 +290,7 @@ export default async function PublicProfilePage({
                 return (
                   <div
                     key={msg.id}
-                    className={`rounded-3xl p-5 sm:p-6 shadow-sm space-y-3.5 relative transition-all duration-300 bg-card border border-border/80 hover:shadow-md ${
+                    className={`rounded-lg p-4 sm:p-5 space-y-3 relative bg-card border border-border ${
                       isPinned
                         ? "ring-2 ring-amber-400/60 bg-linear-to-b from-amber-500/5 via-card to-card shadow-md"
                         : ""
@@ -319,7 +301,6 @@ export default async function PublicProfilePage({
                       <div className="flex items-center gap-2">
                         {isPinned && (
                           <div className="flex items-center gap-1.5 text-xs font-bold text-amber-500 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
-                            <span>📌</span>
                             <span>{dict.inbox?.pinned || "مثبتة"}</span>
                           </div>
                         )}
@@ -342,7 +323,6 @@ export default async function PublicProfilePage({
                         </div>
                       )}
                       <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground mb-1.5">
-                        <span>🕵️‍♂️</span>
                         <span>{dict.inbox.anonymous}</span>
                       </div>
                       <p className="text-sm sm:text-base text-foreground whitespace-pre-wrap leading-relaxed font-medium">
@@ -409,7 +389,7 @@ export default async function PublicProfilePage({
         </div>
 
         {/* ── 5. Viral Bottom Invitation Card ── */}
-        <div className="relative rounded-3xl bg-linear-to-r from-primary-600/10 via-purple-600/10 to-pink-600/10 border border-primary-500/20 p-6 sm:p-8 text-center space-y-3.5 backdrop-blur-xs shadow-sm">
+        <div className="border-t border-border pt-8 pb-4 text-center space-y-3">
           <h3 className="text-lg sm:text-xl font-extrabold text-foreground">
             {dict.profile.getYourLinkBannerTitle}
           </h3>
@@ -419,7 +399,7 @@ export default async function PublicProfilePage({
           <div className="pt-2">
             <Link
               href="/register"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-primary-600 via-purple-600 to-pink-600 hover:from-primary-700 hover:via-purple-700 hover:to-pink-700 text-white font-bold px-7 py-3 text-sm shadow-md hover:shadow-lg shadow-primary-600/25 active:scale-95 transition-all duration-200"
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-2.5 text-sm transition-colors"
             >
               <span>{dict.profile.getYourLinkBtn}</span>
             </Link>

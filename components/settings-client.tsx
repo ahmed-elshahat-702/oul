@@ -354,7 +354,7 @@ export default function SettingsClient({
       <div className="flex items-center gap-2 border-b border-border pb-1 overflow-x-auto">
         <button
           onClick={() => setActiveTab("profile")}
-          className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors shrink-0 ${
+          className={`px-4 py-2 text-sm font-medium rounded-md transition-colors shrink-0 ${
             activeTab === "profile"
               ? "bg-primary-600 text-white"
               : "text-muted-foreground hover:bg-muted"
@@ -364,7 +364,7 @@ export default function SettingsClient({
         </button>
         <button
           onClick={() => setActiveTab("username")}
-          className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors shrink-0 ${
+          className={`px-4 py-2 text-sm font-medium rounded-md transition-colors shrink-0 ${
             activeTab === "username"
               ? "bg-primary-600 text-white"
               : "text-muted-foreground hover:bg-muted"
@@ -374,7 +374,7 @@ export default function SettingsClient({
         </button>
         <button
           onClick={() => setActiveTab("filters")}
-          className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors shrink-0 ${
+          className={`px-4 py-2 text-sm font-medium rounded-md transition-colors shrink-0 ${
             activeTab === "filters"
               ? "bg-primary-600 text-white"
               : "text-muted-foreground hover:bg-muted"
@@ -384,7 +384,7 @@ export default function SettingsClient({
         </button>
         <button
           onClick={() => setActiveTab("privacy")}
-          className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors shrink-0 ${
+          className={`px-4 py-2 text-sm font-medium rounded-md transition-colors shrink-0 ${
             activeTab === "privacy"
               ? "bg-primary-600 text-white"
               : "text-muted-foreground hover:bg-muted"
@@ -394,7 +394,7 @@ export default function SettingsClient({
         </button>
         <button
           onClick={() => setActiveTab("blocked")}
-          className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors shrink-0 ${
+          className={`px-4 py-2 text-sm font-medium rounded-md transition-colors shrink-0 ${
             activeTab === "blocked"
               ? "bg-primary-600 text-white"
               : "text-muted-foreground hover:bg-muted"
@@ -408,7 +408,7 @@ export default function SettingsClient({
       {activeTab === "profile" && (
         <div className="space-y-6">
           {/* Avatar Upload Card */}
-          <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
+          <div className="bg-card border border-border rounded-lg p-5 space-y-4">
             <h3 className="text-base font-bold text-foreground">
               {dict.settings.avatarUpload}
             </h3>
@@ -448,9 +448,9 @@ export default function SettingsClient({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="px-4 py-2 text-sm font-medium rounded-xl border border-border bg-background hover:bg-muted transition-colors"
+                    className="px-4 py-2 text-sm font-medium rounded-md border border-border bg-background hover:bg-muted transition-colors cursor-pointer"
                   >
-                    📁 {dict.settings.uploadFromDevice}
+                    {dict.settings.uploadFromDevice}
                   </button>
 
                   {/* Save button if file chosen */}
@@ -459,7 +459,7 @@ export default function SettingsClient({
                       type="button"
                       onClick={handleUploadAvatar}
                       disabled={isUploadingAvatar}
-                      className="px-4 py-2 text-sm font-medium rounded-xl bg-primary-600 text-white hover:bg-primary-700 transition-colors disabled:opacity-50"
+                      className="px-4 py-2 text-sm font-medium rounded-md bg-primary-600 text-white hover:bg-primary-700 transition-colors disabled:opacity-50 cursor-pointer"
                     >
                       {isUploadingAvatar
                         ? dict.common.loading
@@ -473,7 +473,7 @@ export default function SettingsClient({
                       type="button"
                       onClick={handleRestoreGoogleAvatar}
                       disabled={isRestoringGoogle}
-                      className="px-4 py-2 text-sm font-medium rounded-xl border border-border bg-background hover:bg-muted transition-colors flex items-center gap-2 disabled:opacity-50"
+                      className="px-4 py-2 text-sm font-medium rounded-md border border-border bg-background hover:bg-muted transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                     >
                       <svg className="w-4 h-4" viewBox="0 0 24 24">
                         <path
@@ -505,7 +505,7 @@ export default function SettingsClient({
                       type="button"
                       onClick={handleRemoveAvatar}
                       disabled={isRemovingAvatar}
-                      className="px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-xl transition-colors disabled:opacity-50"
+                      className="px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-md transition-colors disabled:opacity-50 cursor-pointer"
                     >
                       {isRemovingAvatar ? "..." : dict.settings.removeAvatar}
                     </button>
@@ -522,7 +522,7 @@ export default function SettingsClient({
           {/* Bio Card */}
           <form
             onSubmit={handleProfileSubmit}
-            className="bg-card border border-border rounded-2xl p-6 space-y-5"
+            className="bg-card border border-border rounded-lg p-5 space-y-4"
           >
             <div>
               <label className="block text-sm font-medium mb-1">
@@ -535,7 +535,7 @@ export default function SettingsClient({
                 maxLength={300}
                 rows={3}
                 placeholder={dict.settings.bioPlaceholder}
-                className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm resize-none focus:ring-2 focus:ring-ring"
+                className="w-full rounded-md border border-input bg-background px-4 py-2.5 text-sm resize-none focus:ring-2 focus:ring-ring"
               />
               <span className="text-xs text-muted-foreground block text-end">
                 {bio.length}/300
@@ -545,7 +545,7 @@ export default function SettingsClient({
             <button
               type="submit"
               disabled={isSavingProfile}
-              className="rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50"
+              className="rounded-md bg-primary-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50 cursor-pointer"
             >
               {isSavingProfile
                 ? dict.common.loading
@@ -564,7 +564,7 @@ export default function SettingsClient({
           />
 
           {/* Account info card */}
-          <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
+          <div className="bg-card border border-border rounded-lg p-5 space-y-4">
             <h3 className="text-base font-bold text-foreground">
               {dict.settings.accountInfo}
             </h3>
@@ -600,7 +600,7 @@ export default function SettingsClient({
 
       {/* ── Tab 2: Change Username (30 days restriction) ── */}
       {activeTab === "username" && (
-        <div className="bg-card border border-border rounded-2xl p-6 space-y-6">
+        <div className="bg-card border border-border rounded-lg p-5 space-y-5">
           <div>
             <h3 className="text-lg font-bold">
               {dict.settings.changeUsername}
@@ -612,15 +612,40 @@ export default function SettingsClient({
 
           {/* Alert: Can change or Cooldown active */}
           {canChangeUsername ? (
-            <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-4 text-sm text-amber-900 dark:text-amber-200 flex items-start gap-3">
-              <span className="text-base shrink-0">⚠️</span>
+            <div className="rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-4 text-sm text-amber-900 dark:text-amber-200 flex items-start gap-3">
+              <svg
+                className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
               <div>
                 <p className="font-semibold">{dict.settings.usernameNotice}</p>
               </div>
             </div>
           ) : (
-            <div className="rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 p-4 text-sm text-red-900 dark:text-red-200 flex items-start gap-3">
-              <span className="text-base shrink-0">⏳</span>
+            <div className="rounded-md bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 p-4 text-sm text-red-900 dark:text-red-200 flex items-start gap-3">
+              <svg
+                className="w-5 h-5 shrink-0 text-red-600 dark:text-red-400 mt-0.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
               <div>
                 <p className="font-semibold">
                   {dict.settings.usernameCooldown.replace(
@@ -649,7 +674,7 @@ export default function SettingsClient({
                   disabled={!canChangeUsername || isChangingUsername}
                   placeholder="username_123"
                   dir="ltr"
-                  className="w-full rounded-xl border border-input bg-background ps-8 pe-4 py-2.5 text-sm focus:ring-2 focus:ring-ring disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full rounded-md border border-input bg-background ps-8 pe-4 py-2.5 text-sm focus:ring-2 focus:ring-ring disabled:opacity-60 disabled:cursor-not-allowed"
                 />
               </div>
 
@@ -686,7 +711,7 @@ export default function SettingsClient({
                 isChangingUsername ||
                 usernameAvailability !== "available"
               }
-              className="rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="rounded-md bg-primary-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {dict.settings.changeUsername}
             </button>
@@ -712,7 +737,7 @@ export default function SettingsClient({
 
       {/* ── Tab 3: Word Filters ── */}
       {activeTab === "filters" && (
-        <div className="bg-card border border-border rounded-2xl p-6 space-y-6">
+        <div className="bg-card border border-border rounded-lg p-5 space-y-5">
           <div>
             <h3 className="text-lg font-bold">{dict.settings.wordFilters}</h3>
             <p className="text-sm text-muted-foreground mt-1">
@@ -727,12 +752,12 @@ export default function SettingsClient({
               value={newWord}
               onChange={(e) => setNewWord(e.target.value)}
               placeholder={dict.settings.addWordPlaceholder}
-              className="flex-1 rounded-xl border border-input bg-background px-4 py-2.5 text-sm focus:ring-2 focus:ring-ring"
+              className="flex-1 rounded-md border border-input bg-background px-4 py-2 text-sm focus:ring-2 focus:ring-ring"
             />
             <button
               type="submit"
               disabled={isAddingWord || !newWord.trim()}
-              className="rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50"
+              className="rounded-md bg-primary-600 px-5 py-2 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50 cursor-pointer"
             >
               {isAddingWord ? "..." : dict.settings.addWord}
             </button>
@@ -748,13 +773,13 @@ export default function SettingsClient({
               {wordFilters.map((f) => (
                 <span
                   key={f.id}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted border border-border text-sm font-medium"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-muted border border-border text-xs sm:text-sm font-medium"
                 >
                   <span>{f.word}</span>
                   <button
                     type="button"
                     onClick={() => setFilterToDelete(f)}
-                    className="text-muted-foreground hover:text-red-500 transition-colors text-xs p-0.5"
+                    className="text-muted-foreground hover:text-red-500 transition-colors text-xs p-0.5 cursor-pointer"
                     aria-label={`Delete ${f.word}`}
                   >
                     ✕
@@ -771,7 +796,7 @@ export default function SettingsClient({
         <div className="space-y-6">
           <form
             onSubmit={handlePrivacySubmit}
-            className="bg-card border border-border rounded-2xl p-6 space-y-6"
+            className="bg-card border border-border rounded-lg p-5 space-y-5"
           >
             <div>
               <h3 className="text-lg font-bold">
@@ -822,7 +847,7 @@ export default function SettingsClient({
             <button
               type="submit"
               disabled={isSavingPrivacy}
-              className="rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50"
+              className="rounded-md bg-primary-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50 cursor-pointer"
             >
               {isSavingPrivacy
                 ? dict.common.loading
@@ -840,7 +865,7 @@ export default function SettingsClient({
 
       {/* ── Tab 5: Blocked senders ── */}
       {activeTab === "blocked" && (
-        <div className="bg-card border border-border rounded-2xl p-6 space-y-6">
+        <div className="bg-card border border-border rounded-lg p-5 space-y-5">
           <div>
             <h3 className="text-lg font-bold">
               {dict.settings.blockedSenders}
@@ -869,7 +894,7 @@ export default function SettingsClient({
                   <button
                     type="button"
                     onClick={() => setSenderToUnblock(b)}
-                    className="text-xs font-medium text-red-600 hover:text-red-700 dark:text-red-400"
+                    className="text-xs font-medium text-red-600 hover:text-red-700 dark:text-red-400 cursor-pointer"
                   >
                     {dict.settings.unblock}
                   </button>

@@ -196,11 +196,20 @@ export default function AutoPushPrompt({ dict }: { dict: Dictionary }) {
   }
 
   return (
-    <div className="mb-6 rounded-2xl bg-linear-to-r from-primary-50 to-indigo-50 dark:from-primary-950/40 dark:to-indigo-950/30 border border-primary-200 dark:border-primary-800/60 p-4 shadow-sm transition-all duration-300">
+    <div className="mb-6 rounded-lg bg-card border border-border p-4 shadow-sm">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-white shadow-sm">
-            <span className="text-xl">🔔</span>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary-500/10 text-primary-600 dark:text-primary-400">
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
           </div>
           <div className="space-y-0.5">
             <h4 className="text-sm sm:text-base font-bold text-foreground">
@@ -218,7 +227,7 @@ export default function AutoPushPrompt({ dict }: { dict: Dictionary }) {
           <button
             type="button"
             onClick={handleDismiss}
-            className="rounded-xl px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted/70 transition-colors"
+            className="rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted transition-colors"
           >
             {dict.settings.later || "لاحقاً"}
           </button>
@@ -226,7 +235,7 @@ export default function AutoPushPrompt({ dict }: { dict: Dictionary }) {
             type="button"
             onClick={handleEnablePush}
             disabled={isSubscribing}
-            className="rounded-xl bg-primary-600 px-4 py-1.5 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-primary-700 transition-colors disabled:opacity-50"
+            className="rounded-md bg-primary-600 px-4 py-1.5 text-xs sm:text-sm font-semibold text-white hover:bg-primary-700 transition-colors disabled:opacity-50"
           >
             {isSubscribing
               ? dict.common.loading

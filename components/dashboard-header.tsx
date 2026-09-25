@@ -84,7 +84,7 @@ const DashboardHeader = ({
   return (
     <>
       {/* Top Navbar */}
-      <header className="border-b border-border/80 bg-card/85 backdrop-blur-xl sticky top-0 z-30 shadow-2xs transition-all">
+      <header className="border-b border-border bg-background sticky top-0 z-30 transition-all">
         <div className="max-w-4xl mx-auto px-4 py-2.5 md:py-3 flex items-center justify-between">
           {/* left nav */}
           <div className="flex items-center gap-4 md:gap-6">
@@ -111,7 +111,7 @@ const DashboardHeader = ({
                   priority
                 />
               </div>
-              <span className="text-xl font-bold bg-linear-to-r from-primary-600 to-purple-600 dark:from-primary-400 dark:to-purple-400 bg-clip-text text-transparent hidden md:block tracking-tight">
+              <span className="text-xl font-bold text-primary-600 dark:text-primary-400 hidden md:block tracking-tight">
                 {dict.common.appName}
               </span>
             </Link>
@@ -130,13 +130,13 @@ const DashboardHeader = ({
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-sm font-medium transition-all duration-200 active:scale-95 ${
+                    className={`group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md text-sm font-medium transition-all duration-200 ${
                       isActive
-                        ? "bg-primary-500/10 text-primary-600 dark:text-primary-400 font-semibold shadow-2xs border border-primary-500/20"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60 border border-transparent"
+                        ? "text-foreground font-semibold border-b-2 border-primary-600"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    <span className="shrink-0 transition-transform duration-200 group-hover:scale-105 [&>svg]:w-4 [&>svg]:h-4">
+                    <span className="shrink-0 transition-transform duration-200 [&>svg]:w-4 [&>svg]:h-4">
                       {item.icon(isActive)}
                     </span>
                     <span>{item.label}</span>
@@ -163,7 +163,7 @@ const DashboardHeader = ({
                       alt={username || ""}
                       width={28}
                       height={28}
-                      className="w-7 h-7 rounded-full object-cover border border-border shrink-0 ring-2 ring-primary-500/20 group-hover:ring-primary-500/40 transition-all"
+                      className="w-7 h-7 rounded-full object-cover border border-border shrink-0 transition-all"
                       referrerPolicy="no-referrer"
                     />
                   ) : (
@@ -219,9 +219,9 @@ const DashboardHeader = ({
       {/* Mobile Fixed Bottom Navigation Bar (Button Tabs) */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[90%] rounded-full bg-card backdrop-blur-2xl border border-border shadow-2xl"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-background border-t border-border"
       >
-        <div className="max-w-md mx-auto px-2 py-1.5">
+        <div className="px-0 py-2">
           <div className="grid grid-flow-col auto-cols-fr items-center gap-1">
             {navItems.map((item) => {
               const isActive =
@@ -234,25 +234,14 @@ const DashboardHeader = ({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`group relative flex flex-col items-center justify-center py-1 px-1.5 rounded-2xl transition-all duration-200 active:scale-95 cursor-pointer ${
+                  className={`group relative flex flex-col items-center justify-center py-1 px-1.5 rounded-md transition-all duration-200 cursor-pointer ${
                     isActive
                       ? "text-primary-600 dark:text-primary-400 font-semibold"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
                   }`}
                 >
-                  {/* Active Indicator Top Glow Line */}
-                  {isActive && (
-                    <span className="absolute -top-1.5 w-8 h-1 rounded-full bg-primary-600 dark:bg-primary-400 shadow-[0_1px_6px_rgba(var(--primary-rgb),0.5)]" />
-                  )}
-
                   {/* Icon Container with Button Tab Highlight */}
-                  <div
-                    className={`p-1.5 rounded-xl transition-all duration-200 ${
-                      isActive
-                        ? "bg-primary-500/15 text-primary-600 dark:text-primary-400 scale-105"
-                        : "group-hover:scale-105"
-                    }`}
-                  >
+                  <div className="p-1.5 transition-all duration-200">
                     {item.icon(isActive)}
                   </div>
 

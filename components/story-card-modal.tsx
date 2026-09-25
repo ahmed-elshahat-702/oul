@@ -411,39 +411,52 @@ export default function StoryCardModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-md bg-card border border-border rounded-3xl p-5 shadow-2xl flex flex-col max-h-[90vh] overflow-y-auto">
+      <div className="relative w-full max-w-md bg-card border border-border rounded-lg p-5 shadow-lg flex flex-col max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-border">
           <div className="flex items-center gap-2">
-            <span className="text-xl">📸</span>
+            <svg
+              className="w-4 h-4 text-primary-600 dark:text-primary-400"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
             <h3 className="font-bold text-base text-foreground">
-              {dict.social?.storyCardTitle || "بطاقة الستوري (Story Card)"}
+              {dict.social?.storyCardTitle || "بطاقة الستوري"}
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-muted-foreground hover:text-foreground text-sm p-1.5 rounded-lg hover:bg-muted transition-colors cursor-pointer"
+            className="text-muted-foreground hover:text-foreground text-sm p-1.5 rounded-md hover:bg-muted transition-colors cursor-pointer"
           >
             ✕
           </button>
         </div>
 
         {/* Theme Picker */}
-        <div className="py-3 flex items-center justify-center gap-3">
+        <div className="py-3 flex items-center justify-center gap-2">
           {THEMES.map((theme) => (
             <button
               key={theme.id}
               type="button"
               onClick={() => setSelectedTheme(theme)}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 selectedTheme.id === theme.id
-                  ? "ring-2 ring-primary-500 scale-105 bg-muted text-foreground"
-                  : "bg-muted/50 text-muted-foreground hover:bg-muted"
+                  ? "border border-primary-600 bg-primary-50/20 dark:bg-primary-950/20 text-foreground"
+                  : "border border-border bg-card text-muted-foreground hover:bg-muted"
               }`}
             >
               <span
-                className="w-3.5 h-3.5 rounded-full"
+                className="w-3 h-3 rounded-full"
                 style={{
                   background: `linear-gradient(135deg, ${theme.gradientStart}, ${theme.accent})`,
                 }}
@@ -454,7 +467,7 @@ export default function StoryCardModal({
         </div>
 
         {/* Canvas & Preview Container */}
-        <div className="relative group/preview flex items-center justify-center my-2 rounded-2xl overflow-hidden bg-neutral-900 border border-border shadow-inner max-h-115">
+        <div className="relative group/preview flex items-center justify-center my-2 rounded-md overflow-hidden bg-neutral-900 border border-border shadow-inner max-h-115">
           <canvas ref={canvasRef} className="hidden" />
           {dataUrl ? (
             <>
@@ -464,7 +477,7 @@ export default function StoryCardModal({
                 onClick={() => setIsFullscreen(true)}
                 title="عرض بملء الشاشة"
                 aria-label="عرض بملء الشاشة"
-                className="absolute top-2.5 inset-e-2.5 z-10 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-black/60 hover:bg-black/85 text-white backdrop-blur-md border border-white/15 text-xs font-medium shadow-md transition-all active:scale-95 cursor-pointer"
+                className="absolute top-2.5 inset-e-2.5 z-10 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-black/60 hover:bg-black/85 text-white backdrop-blur-md border border-white/15 text-xs font-medium shadow-md transition-all active:scale-95 cursor-pointer"
               >
                 <svg
                   className="w-3.5 h-3.5"
@@ -487,7 +500,7 @@ export default function StoryCardModal({
                 alt="Story Preview"
                 onClick={() => setIsFullscreen(true)}
                 title="اضغط للتكبير بملء الشاشة"
-                className="max-h-110 w-auto object-contain rounded-xl shadow-lg cursor-zoom-in transition-transform duration-200 hover:scale-[1.01]"
+                className="max-h-110 w-auto object-contain rounded-md shadow-sm cursor-zoom-in transition-transform duration-200"
               />
             </>
           ) : (
@@ -503,9 +516,8 @@ export default function StoryCardModal({
             type="button"
             onClick={handleNativeShare}
             disabled={isGenerating || !dataUrl}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white py-2.5 px-3 sm:px-4 text-xs sm:text-sm font-semibold shadow transition-all disabled:opacity-50 cursor-pointer"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-primary-600 hover:bg-primary-700 text-white py-2.5 px-3 sm:px-4 text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer"
           >
-            <span>📱</span>
             <span>{dict.social?.shareToStory || "مشاركة للستوري"}</span>
           </button>
 
@@ -514,7 +526,7 @@ export default function StoryCardModal({
             onClick={() => setIsFullscreen(true)}
             disabled={!dataUrl}
             title="عرض بملء الشاشة"
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border hover:bg-muted text-foreground py-2.5 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border hover:bg-muted text-foreground py-2.5 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
           >
             <svg
               className="w-4 h-4 text-primary-500"
@@ -535,9 +547,22 @@ export default function StoryCardModal({
             type="button"
             onClick={handleDownload}
             disabled={isGenerating || !dataUrl}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border hover:bg-muted text-foreground py-2.5 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border hover:bg-muted text-foreground py-2.5 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
           >
-            <span>⬇️</span>
+            <svg
+              className="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
             <span>{dict.social?.downloadImage || "تحميل"}</span>
           </button>
         </div>
@@ -554,7 +579,6 @@ export default function StoryCardModal({
           {/* Top Bar */}
           <div className="w-full max-w-4xl flex items-center justify-between z-10 py-1 px-2 text-white">
             <div className="flex items-center gap-2">
-              <span className="text-base sm:text-lg">📸</span>
               <span className="text-xs sm:text-sm font-semibold text-white/90">
                 {dict.social?.storyCardTitle || "بطاقة الستوري"}
               </span>
@@ -564,16 +588,29 @@ export default function StoryCardModal({
               <button
                 type="button"
                 onClick={handleDownload}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors cursor-pointer border border-white/15"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors cursor-pointer border border-white/15"
               >
-                <span>⬇️</span>
+                <svg
+                  className="w-3.5 h-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
                 <span>{dict.social?.downloadImage || "تحميل"}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setIsFullscreen(false)}
-                className="p-1.5 sm:p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors cursor-pointer border border-white/15 text-sm"
+                className="p-1.5 sm:p-2 rounded-md bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors cursor-pointer border border-white/15 text-sm"
                 title="إغلاق ملء الشاشة (Esc)"
                 aria-label="إغلاق ملء الشاشة"
               >

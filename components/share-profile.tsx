@@ -65,17 +65,12 @@ export default function ShareProfile({
 
   return (
     <>
-      <div className="relative overflow-hidden rounded-3xl border border-primary-500/20 dark:border-primary-500/15 bg-linear-to-b from-card via-card to-primary-500/4 dark:to-primary-950/20 shadow-xs dark:shadow-md p-4 sm:p-5 backdrop-blur-xl transition-all">
-      {/* Ambient background glow */}
-      <div
-        className="pointer-events-none absolute -top-12 -inset-e-12 w-48 h-48 bg-primary-500/10 dark:bg-primary-500/15 rounded-full blur-2xl"
-        aria-hidden="true"
-      />
+      <div className="relative rounded-lg border border-border bg-card p-4 sm:p-5">
 
       {/* Header */}
       <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-primary-500/10 dark:bg-primary-500/15 border border-primary-500/20 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-md bg-muted text-muted-foreground flex items-center justify-center shrink-0">
             <svg
               className="w-4.5 h-4.5"
               viewBox="0 0 24 24"
@@ -184,10 +179,10 @@ export default function ShareProfile({
         <button
           onClick={handleCopy}
           type="button"
-          className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-200 active:scale-95 shadow-xs cursor-pointer select-none shrink-0 ${
+          className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-semibold text-xs sm:text-sm transition-all duration-200 active:scale-95 cursor-pointer select-none shrink-0 ${
             copied
-              ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20"
-              : "bg-primary-600 hover:bg-primary-700 text-white shadow-primary-600/20"
+              ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+              : "bg-primary-600 hover:bg-primary-700 text-white"
           }`}
         >
           {copied ? (
@@ -233,7 +228,7 @@ export default function ShareProfile({
         <button
           onClick={() => setShowStoryModal(true)}
           type="button"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-linear-to-r from-purple-600 via-pink-600 to-amber-500 hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-xs hover:shadow-sm shadow-pink-500/20 active:scale-95 transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
         >
           <svg
             className="w-4 h-4"
@@ -250,7 +245,6 @@ export default function ShareProfile({
             <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
           </svg>
           <span>{dict.social?.storyCardBtn || "بطاقة ستوري"}</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
         </button>
 
         {/* WhatsApp */}
@@ -260,7 +254,7 @@ export default function ShareProfile({
           rel="noopener noreferrer"
           aria-label={dict.social.shareOnWhatsApp}
           title={dict.social.shareOnWhatsApp}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs hover:shadow-sm active:scale-95 transition-all"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs hover:shadow-sm active:scale-95 transition-all"
         >
           <svg
             className="w-4 h-4 fill-current"
@@ -279,7 +273,7 @@ export default function ShareProfile({
           rel="noopener noreferrer"
           aria-label={dict.social.shareOnX}
           title={dict.social.shareOnX}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-black dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-semibold shadow-xs hover:shadow-sm active:scale-95 transition-all"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-zinc-900 hover:bg-black dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-semibold shadow-xs hover:shadow-sm active:scale-95 transition-all"
         >
           <svg
             className="w-3.5 h-3.5 fill-current"
@@ -298,7 +292,7 @@ export default function ShareProfile({
           rel="noopener noreferrer"
           aria-label={dict.social.shareOnTelegram}
           title={dict.social.shareOnTelegram}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#229ED9] hover:bg-[#1E8CC2] text-white text-xs font-semibold shadow-xs hover:shadow-sm active:scale-95 transition-all"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-[#229ED9] hover:bg-[#1E8CC2] text-white text-xs font-semibold shadow-xs hover:shadow-sm active:scale-95 transition-all"
         >
           <svg
             className="w-4 h-4 fill-current"
@@ -315,7 +309,7 @@ export default function ShareProfile({
           <button
             onClick={handleNativeShare}
             type="button"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card hover:bg-muted text-xs font-semibold border border-border/80 shadow-2xs hover:shadow-xs active:scale-95 transition-all text-foreground cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-card hover:bg-muted text-xs font-semibold border border-border/80 shadow-2xs hover:shadow-xs active:scale-95 transition-all text-foreground cursor-pointer"
           >
             <svg
               className="w-4 h-4"

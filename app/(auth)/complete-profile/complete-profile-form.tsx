@@ -87,7 +87,7 @@ export default function CompleteProfileForm({ dict }: { dict: Dictionary }) {
             dir="ltr"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent"
+            className="w-full rounded-md border border-input bg-background px-4 py-2.5 text-sm placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent"
             placeholder="ahmed_123"
           />
 
@@ -126,7 +126,7 @@ export default function CompleteProfileForm({ dict }: { dict: Dictionary }) {
           disabled={
             isPending || availability === "taken" || availability === "invalid"
           }
-          className="w-full rounded-xl bg-primary-600 px-4 py-3 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full rounded-md bg-primary-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isPending ? dict.common.loading : dict.auth.continueButton}
         </button>

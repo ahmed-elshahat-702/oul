@@ -101,6 +101,12 @@
   --color-primary-900: #581c87;
   --color-primary-950: #3b0764;
 
+  /* Semantic colors */
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-error: #dc2626;
+  --color-info: #0284c7;
+
   --font-sans: var(--font-cairo), var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
 }
@@ -124,4 +130,20 @@ select {
 
 * {
   border-color: var(--border);
+}
+
+/* ---- قول Design System Utilities ---- */
+
+/* Message content - highest visual priority */
+.oul-message-text {
+  font-size: 1rem;
+  line-height: 1.625;
+  color: var(--foreground);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+/* Section divider - replaces card wrapping */
+.oul-divider {
+  border-top: 1px solid var(--border);
 }

@@ -9,12 +9,9 @@ export default async function NotFound() {
   return (
     <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 text-center">
       <div className="relative mb-6">
-        <span className="text-8xl sm:text-9xl font-black text-primary-500/20 select-none">
+        <span className="text-8xl sm:text-9xl font-black text-muted-foreground/20 select-none">
           404
         </span>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-4xl sm:text-5xl">🔍</span>
-        </div>
       </div>
 
       <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight mb-3">
@@ -30,13 +27,13 @@ export default async function NotFound() {
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/"
-          className="rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm px-6 py-2.5 shadow-sm shadow-primary-600/20 transition-all active:scale-95"
+          className="rounded-md bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm px-6 py-2.5 transition-colors"
         >
           {locale === "ar" ? "العودة للرئيسية" : "Back to Home"}
         </Link>
         <Link
           href="/inbox"
-          className="rounded-xl border border-border bg-card hover:bg-muted text-foreground font-medium text-sm px-6 py-2.5 transition-colors"
+          className="rounded-md border border-border bg-card hover:bg-muted text-foreground font-medium text-sm px-6 py-2.5 transition-colors"
         >
           {dict.nav?.inbox || (locale === "ar" ? "صندوق الرسائل" : "Inbox")}
         </Link>

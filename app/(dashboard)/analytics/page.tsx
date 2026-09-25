@@ -265,12 +265,12 @@ export default async function AnalyticsPage() {
       {/* 4 Core Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1: Visitors */}
-        <div className="group relative overflow-hidden rounded-2xl border border-sky-500/20 dark:border-sky-500/15 bg-linear-to-br from-card via-card to-sky-500/5 p-5 shadow-2xs hover:shadow-xs transition-all duration-200">
+        <div className="relative p-4 border-b border-border">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-muted-foreground">
               {dict.analytics.profileVisitors30Days}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 border border-sky-500/20 group-hover:scale-110 transition-transform">
+            <div className="w-8 h-8 rounded-md bg-muted text-muted-foreground flex items-center justify-center shrink-0">
               <svg
                 className="w-4 h-4"
                 viewBox="0 0 24 24"
@@ -302,12 +302,12 @@ export default async function AnalyticsPage() {
         </div>
 
         {/* Metric 2: Unique Senders */}
-        <div className="group relative overflow-hidden rounded-2xl border border-purple-500/20 dark:border-purple-500/15 bg-linear-to-br from-card via-card to-purple-500/5 p-5 shadow-2xs hover:shadow-xs transition-all duration-200">
+        <div className="relative p-4 border-b border-border">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-muted-foreground">
               {dict.analytics.uniqueSenders}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 border border-purple-500/20 group-hover:scale-110 transition-transform">
+            <div className="w-8 h-8 rounded-md bg-muted text-muted-foreground flex items-center justify-center shrink-0">
               <svg
                 className="w-4 h-4"
                 viewBox="0 0 24 24"
@@ -341,12 +341,12 @@ export default async function AnalyticsPage() {
         </div>
 
         {/* Metric 3: Total Messages & Reply Rate */}
-        <div className="group relative overflow-hidden rounded-2xl border border-emerald-500/20 dark:border-emerald-500/15 bg-linear-to-br from-card via-card to-emerald-500/5 p-5 shadow-2xs hover:shadow-xs transition-all duration-200">
+        <div className="relative p-4 border-b border-border">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-muted-foreground">
               {locale === "ar" ? "الرسائل الواردة" : "Total Messages"}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20 group-hover:scale-110 transition-transform">
+            <div className="w-8 h-8 rounded-md bg-muted text-muted-foreground flex items-center justify-center shrink-0">
               <svg
                 className="w-4 h-4"
                 viewBox="0 0 24 24"
@@ -377,12 +377,12 @@ export default async function AnalyticsPage() {
         </div>
 
         {/* Metric 4: Peak Hour */}
-        <div className="group relative overflow-hidden rounded-2xl border border-amber-500/20 dark:border-amber-500/15 bg-linear-to-br from-card via-card to-amber-500/5 p-5 shadow-2xs hover:shadow-xs transition-all duration-200">
+        <div className="relative p-4 border-b border-border">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-muted-foreground">
               {dict.analytics.peakVisitHour}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/20 group-hover:scale-110 transition-transform">
+            <div className="w-8 h-8 rounded-md bg-muted text-muted-foreground flex items-center justify-center shrink-0">
               <svg
                 className="w-4 h-4"
                 viewBox="0 0 24 24"
@@ -418,11 +418,10 @@ export default async function AnalyticsPage() {
       {/* Visual Analytics Sections: 14-Day Activity & Time-of-Day Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 14-Day Activity Trend Bar Chart (Spans 2 columns on desktop) */}
-        <div className="lg:col-span-2 rounded-3xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-2 rounded-lg border border-border bg-card p-5 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2 mb-1">
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                <span>📊</span>
                 <span>
                   {locale === "ar"
                     ? "نشاط الزيارات اليومية (آخر 14 يوماً)"
@@ -510,11 +509,10 @@ export default async function AnalyticsPage() {
         </div>
 
         {/* Time of Day Distribution Card (1 column on desktop) */}
-        <div className="rounded-3xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+        <div className="rounded-lg border border-border bg-card p-5 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2 mb-1">
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                <span>🕒</span>
                 <span>
                   {locale === "ar" ? "توزيع أوقات اليوم" : "Time of Day"}
                 </span>
@@ -579,8 +577,8 @@ export default async function AnalyticsPage() {
             <span className="text-[11px] text-muted-foreground">
               {peakSlot && peakSlot.count > 0
                 ? locale === "ar"
-                  ? `أفضل وقت لمشاركة رابطك في الستوري: ${peakSlot.shortLabel} 🎯`
-                  : `Best time to share your story card: ${peakSlot.shortLabel} 🎯`
+                  ? `أفضل وقت لمشاركة رابطك في الستوري: ${peakSlot.shortLabel}`
+                  : `Best time to share your story card: ${peakSlot.shortLabel}`
                 : locale === "ar"
                   ? "شارك رابطك الآن لجمع الإحصائيات الأولية"
                   : "Share your link now to build initial insights"}
@@ -590,11 +588,10 @@ export default async function AnalyticsPage() {
       </div>
 
       {/* Engagement & Performance Summary Row */}
-      <div className="rounded-3xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs">
+      <div className="rounded-lg border border-border bg-card p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-4 border-b border-border/70">
           <div>
             <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-              <span>💬</span>
               <span>
                 {locale === "ar"
                   ? "ملخص التفاعل والردود"
@@ -629,7 +626,7 @@ export default async function AnalyticsPage() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-3.5 rounded-2xl bg-muted/40 border border-border/50">
+          <div className="p-3 rounded-md bg-muted/30">
             <span className="text-xs text-muted-foreground block">
               {locale === "ar" ? "معدل الرد" : "Reply Rate"}
             </span>
@@ -638,7 +635,7 @@ export default async function AnalyticsPage() {
             </span>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-muted/40 border border-border/50">
+          <div className="p-3 rounded-md bg-muted/30">
             <span className="text-xs text-muted-foreground block">
               {locale === "ar" ? "ردود عامة معروضة" : "Public Replies"}
             </span>
@@ -647,7 +644,7 @@ export default async function AnalyticsPage() {
             </span>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-muted/40 border border-border/50">
+          <div className="p-3 rounded-md bg-muted/30">
             <span className="text-xs text-muted-foreground block">
               {locale === "ar" ? "رسائل مميزة" : "Starred"}
             </span>
@@ -656,7 +653,7 @@ export default async function AnalyticsPage() {
             </span>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-muted/40 border border-border/50">
+          <div className="p-3 rounded-md bg-muted/30">
             <span className="text-xs text-muted-foreground block">
               {locale === "ar" ? "معدل التحويل" : "Conversion"}
             </span>

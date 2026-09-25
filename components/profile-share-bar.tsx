@@ -69,10 +69,10 @@ export default function ProfileShareBar({
         <button
           type="button"
           onClick={handleCopy}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 active:scale-95 cursor-pointer shadow-2xs ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
             copied
-              ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400"
-              : "bg-card hover:bg-muted border-border/80 text-foreground/80 hover:text-foreground hover:border-primary-500/30"
+              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+              : "bg-card hover:bg-muted border-border text-muted-foreground hover:text-foreground hover:border-primary-500/40"
           }`}
           title={dict.common.copyLink}
         >
@@ -107,7 +107,7 @@ export default function ProfileShareBar({
         <button
           type="button"
           onClick={handleNativeShare}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-card hover:bg-muted border border-border/80 hover:border-primary-500/30 text-foreground/80 hover:text-foreground transition-all duration-200 active:scale-95 cursor-pointer shadow-2xs"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-card hover:bg-muted border border-border hover:border-primary-500/40 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           title={dict.social.shareNative}
         >
           <svg

@@ -151,19 +151,41 @@ export default function PushNotificationToggle({ dict }: { dict: Dictionary }) {
 
   if (!isSupported) {
     return (
-      <div className="rounded-xl bg-muted/60 p-4 border border-border text-sm text-muted-foreground flex items-center gap-3">
-        <span className="text-xl">⚠️</span>
+      <div className="rounded-lg bg-muted/60 p-4 border border-border text-sm text-muted-foreground flex items-center gap-3">
+        <svg
+          className="w-5 h-5 text-amber-500 shrink-0"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={2}
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          />
+        </svg>
         <p>{dict.settings.pushNotSupported || "المتصفح لا يدعم الإشعارات الفورية."}</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4 rounded-xl bg-card border border-border p-4">
+    <div className="space-y-4 rounded-lg bg-card border border-border p-4">
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="text-base">🔔</span>
+            <svg
+              className="w-4 h-4 text-muted-foreground shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
             <span className="font-semibold text-foreground text-sm">
               {dict.settings.pushNotifications || "إشعارات المتصفح الفورية"}
             </span>
@@ -205,7 +227,7 @@ export default function PushNotificationToggle({ dict }: { dict: Dictionary }) {
             type="button"
             onClick={handleSendTest}
             disabled={isSendingTest}
-            className="px-3 py-1.5 rounded-lg border border-border bg-background hover:bg-muted font-medium transition-colors text-xs text-foreground disabled:opacity-50"
+            className="px-3 py-1.5 rounded-md border border-border bg-background hover:bg-muted font-medium transition-colors text-xs text-foreground disabled:opacity-50"
           >
             {isSendingTest
               ? dict.common.loading

@@ -35,7 +35,7 @@ export default function CustomPromptManager({
         setCustomText("");
         toast.success(
           promptToSave
-            ? "تم تفعيل السؤال المخصص بنجاح! 🎯"
+            ? "تم تفعيل السؤال المخصص بنجاح"
             : "تم إلغاء السؤال المخصص.",
         );
       } else {
@@ -49,16 +49,29 @@ export default function CustomPromptManager({
       prompt,
     )}`;
     navigator.clipboard.writeText(url);
-    toast.success("تم نسخ رابط السؤال المخصص! 🔗");
+    toast.success("تم نسخ رابط السؤال المخصص");
   }
 
   return (
-    <div className="space-y-4 rounded-2xl bg-card border border-border p-5">
+    <div className="space-y-4 rounded-lg bg-card border border-border p-5">
       <div>
         <div className="flex items-center gap-2">
-          <span className="text-xl">🎯</span>
+          <svg
+            className="w-4 h-4 text-primary-600 dark:text-primary-400"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <circle cx="12" cy="12" r="6" />
+            <circle cx="12" cy="12" r="2" />
+          </svg>
           <h3 className="text-base font-bold text-foreground">
-            صناديق الأسئلة المخصصة (Custom Prompts)
+            صناديق الأسئلة المخصصة
           </h3>
         </div>
         <p className="text-xs text-muted-foreground mt-0.5">
@@ -68,13 +81,13 @@ export default function CustomPromptManager({
 
       {/* Current Active Prompt */}
       {activePrompt ? (
-        <div className="p-4 rounded-xl bg-primary-50 dark:bg-primary-950/40 border border-primary-200 dark:border-primary-800 space-y-2">
+        <div className="p-4 rounded-md bg-primary-50/50 dark:bg-primary-950/20 border border-primary-200 dark:border-primary-800 space-y-2">
           <div className="flex items-center justify-between text-xs font-semibold text-primary-700 dark:text-primary-300">
             <span>السؤال النشط حالياً في بروفايلك:</span>
             <button
               onClick={() => handleSavePrompt(null)}
               disabled={isUpdating}
-              className="text-red-500 hover:text-red-600 transition-colors text-xs font-medium"
+              className="text-red-500 hover:text-red-600 transition-colors text-xs font-medium cursor-pointer"
             >
               إلغاء السؤال ✕
             </button>
@@ -85,13 +98,26 @@ export default function CustomPromptManager({
           <button
             type="button"
             onClick={() => copyPromptLink(activePrompt)}
-            className="text-xs text-primary-600 dark:text-primary-400 font-medium hover:underline inline-flex items-center gap-1 pt-1"
+            className="text-xs text-primary-600 dark:text-primary-400 font-medium hover:underline inline-flex items-center gap-1.5 pt-1 cursor-pointer"
           >
-            <span>🔗 نسخ الرابط المباشر لهذا السؤال</span>
+            <svg
+              className="w-3.5 h-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <span>نسخ الرابط المباشر لهذا السؤال</span>
           </button>
         </div>
       ) : (
-        <div className="p-3 rounded-xl bg-muted/60 border border-border text-xs text-muted-foreground">
+        <div className="p-3 rounded-md bg-muted/60 border border-border text-xs text-muted-foreground">
           لا يوجد سؤال مخصص نشط حالياً. سيظهر للزوار الصندوق العام العادي.
         </div>
       )}
@@ -108,7 +134,7 @@ export default function CustomPromptManager({
               type="button"
               onClick={() => handleSavePrompt(p)}
               disabled={isUpdating || activePrompt === p}
-              className={`text-xs px-3 py-1.5 rounded-xl border transition-all ${
+              className={`text-xs px-3 py-1.5 rounded-md border transition-colors cursor-pointer ${
                 activePrompt === p
                   ? "bg-primary-600 text-white border-primary-600 font-semibold"
                   : "bg-background hover:bg-muted border-border text-foreground"
@@ -128,13 +154,13 @@ export default function CustomPromptManager({
           onChange={(e) => setCustomText(e.target.value)}
           placeholder="أو اكتب سؤالك الخاص هنا..."
           maxLength={120}
-          className="flex-1 rounded-xl border border-input bg-background px-3.5 py-2 text-xs focus:ring-2 focus:ring-primary-500"
+          className="flex-1 rounded-md border border-input bg-background px-3.5 py-2 text-xs focus:ring-2 focus:ring-ring"
         />
         <button
           type="button"
           onClick={() => handleSavePrompt(customText)}
           disabled={isUpdating || !customText.trim()}
-          className="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold transition-colors disabled:opacity-50"
+          className="px-4 py-2 rounded-md bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
         >
           {isUpdating ? "..." : "تفعيل"}
         </button>

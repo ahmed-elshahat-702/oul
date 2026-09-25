@@ -46,7 +46,7 @@ export default function RegisterForm({ dict }: { dict: Dictionary }) {
       <button
         type="button"
         onClick={handleGoogleSignIn}
-        className="w-full flex items-center justify-center gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm font-medium hover:bg-muted transition-colors cursor-pointer"
+        className="w-full flex items-center justify-center gap-3 rounded-md border border-border bg-background px-4 py-2.5 text-sm font-medium hover:bg-muted transition-colors cursor-pointer"
       >
         <svg className="h-5 w-5" viewBox="0 0 24 24">
           <path
@@ -105,7 +105,7 @@ export default function RegisterForm({ dict }: { dict: Dictionary }) {
             pattern="^[a-zA-Z0-9_]{3,20}$"
             placeholder="ahmed_123"
             dir="ltr"
-            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent"
+            className="w-full rounded-md border border-input bg-background px-4 py-2.5 text-sm placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent"
           />
           <p className="mt-1 text-xs text-muted-foreground">
             {dict.auth.usernameInvalid}
@@ -123,7 +123,7 @@ export default function RegisterForm({ dict }: { dict: Dictionary }) {
             required
             autoComplete="email"
             dir="ltr"
-            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent"
+            className="w-full rounded-md border border-input bg-background px-4 py-2.5 text-sm placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent"
           />
         </div>
 
@@ -141,7 +141,7 @@ export default function RegisterForm({ dict }: { dict: Dictionary }) {
             required
             minLength={8}
             autoComplete="new-password"
-            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent"
+            className="w-full rounded-md border border-input bg-background px-4 py-2.5 text-sm placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent"
           />
           <p className="mt-1 text-xs text-muted-foreground">
             {dict.auth.passwordMin}
@@ -151,7 +151,7 @@ export default function RegisterForm({ dict }: { dict: Dictionary }) {
         <button
           type="submit"
           disabled={isPending}
-          className="w-full rounded-xl bg-primary-600 px-4 py-3 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full rounded-md bg-primary-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isPending ? dict.common.loading : dict.auth.signUpButton}
         </button>

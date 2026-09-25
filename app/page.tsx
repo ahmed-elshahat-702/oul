@@ -24,22 +24,10 @@ export default async function HomePage() {
 
   return (
     <div className="relative flex flex-1 flex-col min-h-full overflow-hidden bg-background text-foreground">
-      {/* Ambient glowing atmosphere backgrounds */}
-      <div
-        className="pointer-events-none absolute -top-40 inset-s-1/2 -translate-x-1/2 w-200 h-125 bg-linear-to-b from-primary-500/20 via-purple-600/10 to-transparent rounded-full blur-3xl -z-10"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute top-[40%] -inset-e-25 w-125 h-125 bg-pink-500/10 dark:bg-pink-500/5 rounded-full blur-3xl -z-10"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute bottom-[10%] -inset-s-25 w-125 h-125 bg-indigo-500/10 dark:bg-indigo-500/5 rounded-full blur-3xl -z-10"
-        aria-hidden="true"
-      />
+      {/* Ambient glowing atmosphere backgrounds removed */}
 
       {/* Top Navbar */}
-      <header className="border-b border-border/60 bg-card/75 backdrop-blur-xl sticky top-0 z-30 shadow-2xs transition-all">
+      <header className="border-b border-border bg-background sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
           {/* Brand Logo */}
           <Link
@@ -66,7 +54,7 @@ export default async function HomePage() {
               />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xl sm:text-2xl font-black bg-linear-to-r from-primary-600 via-purple-600 to-pink-600 dark:from-primary-400 dark:via-purple-400 dark:to-pink-400 bg-clip-text text-transparent tracking-tight">
+              <span className="text-xl sm:text-2xl font-black text-primary-600 dark:text-primary-400 tracking-tight">
                 {dict.common.appName}
               </span>
             </div>
@@ -85,7 +73,7 @@ export default async function HomePage() {
 
             <Link
               href="/register"
-              className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold bg-linear-to-r from-primary-600 via-purple-600 to-pink-600 hover:from-primary-700 hover:via-purple-700 hover:to-pink-700 text-white px-4 sm:px-5 py-2 rounded-xl shadow-xs hover:shadow-md hover:shadow-primary-600/25 active:scale-95 transition-all duration-200 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold bg-primary-600 hover:bg-primary-700 text-white px-4 sm:px-5 py-2 rounded-md transition-colors cursor-pointer"
             >
               <span>{dict.nav.register}</span>
             </Link>
@@ -97,19 +85,12 @@ export default async function HomePage() {
       <main className="flex-1">
         {/* ── 1. Hero Section ── */}
         <section className="relative pt-12 sm:pt-20 pb-16 sm:pb-24 px-4 sm:px-6 max-w-6xl mx-auto text-center">
-          {/* Announcement Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-500/10 dark:bg-primary-500/15 border border-primary-500/25 text-primary-700 dark:text-primary-300 text-xs sm:text-sm font-medium mb-6 shadow-2xs">
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary-500" />
-            </span>
-            <span>{dict.landing.heroBadge}</span>
-          </div>
+          {/* Announcement Badge removed */}
 
           {/* Hero Main Heading */}
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.15] sm:leading-[1.18] max-w-4xl mx-auto">
             {dict.landing.heroTitlePrefix}{" "}
-            <span className="bg-linear-to-r from-primary-600 via-purple-600 to-pink-600 dark:from-primary-400 dark:via-purple-400 dark:to-pink-400 bg-clip-text text-transparent">
+            <span className="text-primary-600 dark:text-primary-400">
               {dict.landing.heroTitleHighlight}
             </span>
           </h1>
@@ -123,7 +104,7 @@ export default async function HomePage() {
           <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 max-w-md mx-auto sm:max-w-none">
             <Link
               href="/register"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl bg-linear-to-r from-primary-600 via-purple-600 to-pink-600 hover:from-primary-700 hover:via-purple-700 hover:to-pink-700 px-8 py-3.5 text-base sm:text-lg font-bold text-white shadow-lg hover:shadow-xl shadow-primary-600/30 active:scale-95 transition-all duration-200"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md bg-primary-600 hover:bg-primary-700 px-8 py-3 text-base sm:text-lg font-bold text-white transition-colors"
             >
               <span>{dict.landing.getStarted}</span>
               <svg
@@ -145,7 +126,7 @@ export default async function HomePage() {
 
             <Link
               href="/login"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-border/80 bg-card/80 hover:bg-muted text-foreground px-7 py-3.5 text-base sm:text-lg font-semibold transition-all duration-200 active:scale-95 shadow-2xs"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md border border-border bg-card hover:bg-muted text-foreground px-7 py-3 text-base sm:text-lg font-semibold transition-colors"
             >
               <span>{dict.landing.loginInstead}</span>
             </Link>
@@ -154,39 +135,30 @@ export default async function HomePage() {
           {/* Feature Badges under CTA */}
           <div className="mt-10 pt-6 border-t border-border/50 max-w-3xl mx-auto flex items-center justify-center flex-wrap gap-4 sm:gap-8 text-xs sm:text-sm text-muted-foreground">
             <div className="flex items-center gap-1.5 font-medium">
-              <span className="text-emerald-500">🔒</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-primary-500" />
               <span>{dict.landing.badgeSecure}</span>
             </div>
             <div className="flex items-center gap-1.5 font-medium">
-              <span className="text-purple-500">📸</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-primary-500" />
               <span>{dict.landing.badgeStoryCards}</span>
             </div>
             <div className="flex items-center gap-1.5 font-medium">
-              <span className="text-amber-500">🕵️‍♂️</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-primary-500" />
               <span>{dict.landing.badgeSmartClues}</span>
             </div>
             <div className="flex items-center gap-1.5 font-medium">
-              <span className="text-pink-500">⚡</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-primary-500" />
               <span>{dict.landing.badgeFree}</span>
             </div>
           </div>
 
           {/* ── 2. Interactive Mockup Preview Showcase ── */}
           <div className="mt-14 sm:mt-20 relative max-w-4xl mx-auto">
-            {/* Glow Behind Mockups */}
-            <div
-              className="absolute inset-0 bg-linear-to-tr from-primary-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl blur-2xl -z-10"
-              aria-hidden="true"
-            />
+            {/* Glow Behind Mockups removed */}
 
             <div className="grid md:grid-cols-5 gap-6 items-stretch">
               {/* Left/Main Card: Simulated Message Card (3 cols) */}
-              <div className="md:col-span-3 text-start bg-card/90 border border-border/80 rounded-3xl p-5 sm:p-6 shadow-xl backdrop-blur-md flex flex-col justify-between relative overflow-hidden group hover:border-primary-500/40 transition-colors">
-                <div
-                  className="pointer-events-none absolute -top-12 -inset-e-12 w-36 h-36 bg-primary-500/10 rounded-full blur-xl"
-                  aria-hidden="true"
-                />
-
+              <div className="md:col-span-3 text-start bg-card border border-border rounded-lg p-5 sm:p-6 shadow-sm flex flex-col justify-between relative overflow-hidden">
                 <div>
                   {/* Mock Message Header */}
                   <div className="flex items-center justify-between gap-3 mb-4">
@@ -297,7 +269,7 @@ export default async function HomePage() {
         <section className="py-20 sm:py-28 border-t border-border/60 bg-muted/30 relative">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-18">
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400 bg-primary-500/10 px-3 py-1 rounded-full border border-primary-500/20">
+              <span className="text-xs font-semibold uppercase tracking-wider text-primary-600 dark:text-primary-400">
                 {dict.landing.featuresBadge}
               </span>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mt-4 tracking-tight">
@@ -310,8 +282,8 @@ export default async function HomePage() {
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
               {/* Feature 1 */}
-              <div className="group rounded-3xl border border-border/80 bg-card p-6 shadow-2xs hover:shadow-lg hover:border-primary-500/40 transition-all duration-300 hover:-translate-y-1">
-                <div className="w-12 h-12 rounded-2xl bg-primary-500/10 dark:bg-primary-500/15 border border-primary-500/20 text-primary-600 dark:text-primary-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
+              <div className="rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary-500/30">
+                <div className="w-10 h-10 rounded-lg bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center text-xl mb-4">
                   🔒
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">
@@ -323,8 +295,8 @@ export default async function HomePage() {
               </div>
 
               {/* Feature 2 */}
-              <div className="group rounded-3xl border border-border/80 bg-card p-6 shadow-2xs hover:shadow-lg hover:border-purple-500/40 transition-all duration-300 hover:-translate-y-1">
-                <div className="w-12 h-12 rounded-2xl bg-purple-500/10 dark:bg-purple-500/15 border border-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
+              <div className="rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary-500/30">
+                <div className="w-10 h-10 rounded-lg bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center text-xl mb-4">
                   📸
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">
@@ -336,8 +308,8 @@ export default async function HomePage() {
               </div>
 
               {/* Feature 3 */}
-              <div className="group rounded-3xl border border-border/80 bg-card p-6 shadow-2xs hover:shadow-lg hover:border-amber-500/40 transition-all duration-300 hover:-translate-y-1">
-                <div className="w-12 h-12 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
+              <div className="rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary-500/30">
+                <div className="w-10 h-10 rounded-lg bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center text-xl mb-4">
                   🕵️‍♂️
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">
@@ -349,8 +321,8 @@ export default async function HomePage() {
               </div>
 
               {/* Feature 4 */}
-              <div className="group rounded-3xl border border-border/80 bg-card p-6 shadow-2xs hover:shadow-lg hover:border-emerald-500/40 transition-all duration-300 hover:-translate-y-1">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
+              <div className="rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary-500/30">
+                <div className="w-10 h-10 rounded-lg bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center text-xl mb-4">
                   🛡️
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">
@@ -362,8 +334,8 @@ export default async function HomePage() {
               </div>
 
               {/* Feature 5 */}
-              <div className="group rounded-3xl border border-border/80 bg-card p-6 shadow-2xs hover:shadow-lg hover:border-pink-500/40 transition-all duration-300 hover:-translate-y-1">
-                <div className="w-12 h-12 rounded-2xl bg-pink-500/10 dark:bg-pink-500/15 border border-pink-500/20 text-pink-600 dark:text-pink-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
+              <div className="rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary-500/30">
+                <div className="w-10 h-10 rounded-lg bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center text-xl mb-4">
                   📌
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">
@@ -375,8 +347,8 @@ export default async function HomePage() {
               </div>
 
               {/* Feature 6 */}
-              <div className="group rounded-3xl border border-border/80 bg-card p-6 shadow-2xs hover:shadow-lg hover:border-cyan-500/40 transition-all duration-300 hover:-translate-y-1">
-                <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 dark:bg-cyan-500/15 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
+              <div className="rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary-500/30">
+                <div className="w-10 h-10 rounded-lg bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center text-xl mb-4">
                   📊
                 </div>
                 <h3 className="text-lg font-bold text-foreground mb-2">
@@ -393,7 +365,7 @@ export default async function HomePage() {
         {/* ── 4. How It Works Section ── */}
         <section className="py-20 sm:py-28 max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-18">
-            <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20">
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary-600 dark:text-primary-400">
               {dict.landing.howItWorksBadge}
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mt-4 tracking-tight">
@@ -406,8 +378,8 @@ export default async function HomePage() {
 
           <div className="grid md:grid-cols-3 gap-8 relative">
             {/* Step 1 */}
-            <div className="relative bg-card border border-border/80 rounded-3xl p-6 sm:p-8 shadow-2xs hover:shadow-md transition-all text-center">
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-linear-to-tr from-primary-600 to-purple-600 text-white text-xl font-black shadow-md shadow-primary-600/30 mb-5">
+            <div className="relative bg-card border border-border rounded-lg p-6 text-center">
+              <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-primary-600 text-white text-lg font-bold mb-4">
                 1
               </div>
               <h3 className="text-xl font-bold text-foreground mb-2.5">
@@ -419,8 +391,8 @@ export default async function HomePage() {
             </div>
 
             {/* Step 2 */}
-            <div className="relative bg-card border border-border/80 rounded-3xl p-6 sm:p-8 shadow-2xs hover:shadow-md transition-all text-center">
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-linear-to-tr from-purple-600 to-pink-600 text-white text-xl font-black shadow-md shadow-purple-600/30 mb-5">
+            <div className="relative bg-card border border-border rounded-lg p-6 text-center">
+              <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-primary-600 text-white text-lg font-bold mb-4">
                 2
               </div>
               <h3 className="text-xl font-bold text-foreground mb-2.5">
@@ -432,8 +404,8 @@ export default async function HomePage() {
             </div>
 
             {/* Step 3 */}
-            <div className="relative bg-card border border-border/80 rounded-3xl p-6 sm:p-8 shadow-2xs hover:shadow-md transition-all text-center">
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-linear-to-tr from-pink-600 to-amber-500 text-white text-xl font-black shadow-md shadow-pink-600/30 mb-5">
+            <div className="relative bg-card border border-border rounded-lg p-6 text-center">
+              <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-primary-600 text-white text-lg font-bold mb-4">
                 3
               </div>
               <h3 className="text-xl font-bold text-foreground mb-2.5">
@@ -457,26 +429,26 @@ export default async function HomePage() {
             </p>
 
             <div className="grid sm:grid-cols-2 gap-3.5 text-start">
-              <div className="p-4 rounded-2xl bg-card border border-border/70 shadow-2xs flex items-center gap-3">
-                <span className="text-xl">💭</span>
+              <div className="p-4 rounded-lg border border-border flex items-center gap-3">
+                <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground" />
                 <span className="text-sm font-semibold text-foreground/90">
                   {dict.landing.promptItem1}
                 </span>
               </div>
-              <div className="p-4 rounded-2xl bg-card border border-border/70 shadow-2xs flex items-center gap-3">
-                <span className="text-xl">✨</span>
+              <div className="p-4 rounded-lg border border-border flex items-center gap-3">
+                <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground" />
                 <span className="text-sm font-semibold text-foreground/90">
                   {dict.landing.promptItem2}
                 </span>
               </div>
-              <div className="p-4 rounded-2xl bg-card border border-border/70 shadow-2xs flex items-center gap-3">
-                <span className="text-xl">❓</span>
+              <div className="p-4 rounded-lg border border-border flex items-center gap-3">
+                <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground" />
                 <span className="text-sm font-semibold text-foreground/90">
                   {dict.landing.promptItem3}
                 </span>
               </div>
-              <div className="p-4 rounded-2xl bg-card border border-border/70 shadow-2xs flex items-center gap-3">
-                <span className="text-xl">🌟</span>
+              <div className="p-4 rounded-lg border border-border flex items-center gap-3">
+                <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground" />
                 <span className="text-sm font-semibold text-foreground/90">
                   {dict.landing.promptItem4}
                 </span>
@@ -487,35 +459,25 @@ export default async function HomePage() {
 
         {/* ── 6. Final Call To Action Banner ── */}
         <section className="py-20 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="relative rounded-3xl bg-linear-to-r from-primary-600 via-purple-600 to-pink-600 text-white p-8 sm:p-14 text-center overflow-hidden shadow-2xl">
-            {/* Ambient inner glow circles */}
-            <div
-              className="pointer-events-none absolute -top-20 -inset-s-20 w-60 h-60 bg-white/10 rounded-full blur-2xl"
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute -bottom-20 -inset-e-20 w-60 h-60 bg-white/15 rounded-full blur-2xl"
-              aria-hidden="true"
-            />
-
+          <div className="relative p-8 sm:p-12 text-center overflow-hidden">
             <div className="relative z-10 max-w-2xl mx-auto">
               <h2 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
                 {dict.landing.ctaTitle}
               </h2>
-              <p className="mt-4 text-base sm:text-lg text-white/90 leading-relaxed font-medium">
+              <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed font-medium">
                 {dict.landing.ctaSubtitle}
               </p>
 
               <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link
                   href="/register"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 px-8 py-3.5 text-base sm:text-lg font-bold shadow-lg hover:shadow-xl active:scale-95 transition-all duration-200"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md bg-primary-600 hover:bg-primary-700 text-primary-foreground px-8 py-3.5 text-base sm:text-lg font-bold active:scale-95 transition-all duration-200"
                 >
                   <span>{dict.landing.ctaButton}</span>
                 </Link>
                 <Link
                   href="/login"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-white px-7 py-3.5 text-base font-semibold backdrop-blur-md active:scale-95 transition-all duration-200"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md bg-white/15 hover:bg-white/25 border border-white/20 text-white px-7 py-3.5 text-base font-semibold active:scale-95 transition-all duration-200"
                 >
                   <span>{dict.landing.loginInstead}</span>
                 </Link>
@@ -526,7 +488,7 @@ export default async function HomePage() {
       </main>
 
       {/* ── Footer ── */}
-      <footer className="border-t border-border/60 bg-card/60 backdrop-blur-md py-10">
+      <footer className="border-t border-border bg-background py-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2.5">
             <div className="relative w-7 h-7 shrink-0">
@@ -545,7 +507,7 @@ export default async function HomePage() {
                 className="w-full h-full object-contain hidden dark:block"
               />
             </div>
-            <span className="font-extrabold text-base bg-linear-to-r from-primary-600 to-purple-600 dark:from-primary-400 dark:to-purple-400 bg-clip-text text-transparent">
+            <span className="font-bold text-base text-primary-600 dark:text-primary-400">
               {dict.common.appName}
             </span>
           </div>
