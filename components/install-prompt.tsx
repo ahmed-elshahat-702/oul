@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -8,27 +8,28 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+const emptySubscribe = () => () => {};
+
 export default function InstallPrompt({ dict }: { dict: Dictionary }) {
-  const [isStandalone, setIsStandalone] = useState(false);
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isIos, setIsIos] = useState(false);
+  const isStandalone = useSyncExternalStore(
+    emptySubscribe,
+    () =>
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone ===
+        true,
+    () => false,
+  );
+  const isIos = useSyncExternalStore(
+    emptySubscribe,
+    () => /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase()),
+    () => false,
+  );
+  const [deferredPrompt, setDeferredPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    // Check if already running as installed PWA
-    const isStandaloneMode =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-
-    if (isStandaloneMode) {
-      setIsStandalone(true);
-      return;
-    }
-
-    // Check for iOS
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIosDevice = /iphone|ipad|ipod/.test(userAgent);
-    setIsIos(isIosDevice);
+    if (isStandalone) return;
 
     // Listen for beforeinstallprompt event (Chromium-based browsers)
     const handleBeforeInstallPrompt = (e: Event) => {
@@ -39,9 +40,12 @@ export default function InstallPrompt({ dict }: { dict: Dictionary }) {
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
 
     return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+      window.removeEventListener(
+        "beforeinstallprompt",
+        handleBeforeInstallPrompt,
+      );
     };
-  }, []);
+  }, [isStandalone]);
 
   async function handleInstallClick() {
     if (!deferredPrompt) return;
@@ -64,11 +68,11 @@ export default function InstallPrompt({ dict }: { dict: Dictionary }) {
   }
 
   return (
-    <div className="relative rounded-2xl bg-gradient-to-r from-primary-600 to-indigo-600 p-4 text-white shadow-lg">
+    <div className="relative rounded-2xl bg-linear-to-r from-primary-600 to-indigo-600 p-4 text-white shadow-lg">
       <button
         type="button"
         onClick={() => setDismissed(true)}
-        className="absolute top-3 end-3 text-white/70 hover:text-white transition-colors p-1"
+        className="absolute top-3 inset-e-3 text-white/70 hover:text-white transition-colors p-1"
         aria-label="Dismiss"
       >
         ✕

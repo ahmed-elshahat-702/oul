@@ -65,13 +65,6 @@ export default async function PublicLayout({
             <LocaleSwitcher currentLocale={locale} />
 
             <Link
-              href="/login"
-              className="text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-            >
-              {dict.nav.login}
-            </Link>
-
-            <Link
               href="/register"
               className="inline-flex items-center justify-center text-xs sm:text-sm font-bold bg-linear-to-r from-primary-600 via-purple-600 to-pink-600 hover:from-primary-700 hover:via-purple-700 hover:to-pink-700 text-white px-3.5 sm:px-4 py-1.5 rounded-xl shadow-xs hover:shadow-md hover:shadow-primary-600/25 active:scale-95 transition-all duration-200"
             >
@@ -98,10 +91,7 @@ export default async function PublicLayout({
           </div>
 
           <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="hover:text-foreground transition-colors"
-            >
+            <Link href="/" className="hover:text-foreground transition-colors">
               {dict.nav.home}
             </Link>
             <span>•</span>

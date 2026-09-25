@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useState, useEffect, useTransition, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import {
   saveSubscription,
@@ -8,6 +8,8 @@ import {
   sendTestNotificationAction,
 } from "@/actions/push-notifications";
 import { toast } from "@/components/ui/toast";
+
+const emptySubscribe = () => () => {};
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -21,38 +23,33 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
 }
 
 export default function PushNotificationToggle({ dict }: { dict: Dictionary }) {
-  const [isSupported, setIsSupported] = useState(false);
+  const isSupported = useSyncExternalStore(
+    emptySubscribe,
+    () => "serviceWorker" in navigator && "PushManager" in window,
+    () => false,
+  );
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
   const [isSubscribed, setIsSubscribed] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(isSupported);
   const [isSendingTest, startSendingTest] = useTransition();
 
   useEffect(() => {
-    if (
-      typeof window !== "undefined" &&
-      "serviceWorker" in navigator &&
-      "PushManager" in window
-    ) {
-      setIsSupported(true);
-      setPermission(Notification.permission);
+    if (!isSupported) return;
 
-      navigator.serviceWorker
-        .register("/sw.js")
-        .then((reg) => reg.pushManager.getSubscription())
-        .then((sub) => {
-          setIsSubscribed(!!sub);
-        })
-        .catch((err) => {
-          console.error("Service worker registration/check error:", err);
-        })
-        .finally(() => {
-          setIsLoading(false);
-        });
-    } else {
-      setIsSupported(false);
-      setIsLoading(false);
-    }
-  }, []);
+    navigator.serviceWorker
+      .register("/sw.js")
+      .then((reg) => reg.pushManager.getSubscription())
+      .then((sub) => {
+        setPermission(Notification.permission);
+        setIsSubscribed(!!sub);
+      })
+      .catch((err) => {
+        console.error("Service worker registration/check error:", err);
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+  }, [isSupported]);
 
   async function handleToggle() {
     if (!isSupported) {

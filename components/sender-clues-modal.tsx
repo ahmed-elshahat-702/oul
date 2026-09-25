@@ -24,7 +24,7 @@ export default function SenderCluesModal({
 
   useEffect(() => {
     if (!isOpen) {
-      setRevealed(false);
+      queueMicrotask(() => setRevealed(false));
       return;
     }
 
@@ -44,7 +44,7 @@ export default function SenderCluesModal({
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 end-4 text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted transition-colors text-sm"
+          className="absolute top-4 inset-e-4 text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted transition-colors text-sm"
         >
           ✕
         </button>
@@ -103,7 +103,9 @@ export default function SenderCluesModal({
                 <span>🌐</span>
                 <span>{dict.clues?.browser || "المتصفح"}</span>
               </span>
-              <span className="font-semibold text-foreground">{clues.browser}</span>
+              <span className="font-semibold text-foreground">
+                {clues.browser}
+              </span>
             </div>
 
             {/* Clue 3: Time */}
@@ -112,7 +114,9 @@ export default function SenderCluesModal({
                 <span>⏰</span>
                 <span>{dict.clues?.timeOfDay || "وقت الإرسال"}</span>
               </span>
-              <span className="font-semibold text-foreground">{clues.timeOfDay}</span>
+              <span className="font-semibold text-foreground">
+                {clues.timeOfDay}
+              </span>
             </div>
 
             {/* Clue 4: Region */}
@@ -121,7 +125,9 @@ export default function SenderCluesModal({
                 <span>📍</span>
                 <span>{dict.clues?.region || "المنطقة التقريبية"}</span>
               </span>
-              <span className="font-semibold text-foreground">{clues.country}</span>
+              <span className="font-semibold text-foreground">
+                {clues.country}
+              </span>
             </div>
 
             {/* Clue 5: Frequency */}
@@ -132,25 +138,28 @@ export default function SenderCluesModal({
               </span>
               <span
                 className={`font-bold ${
-                  clues.isRecurring ? "text-purple-600 dark:text-purple-400" : "text-emerald-600 dark:text-emerald-400"
+                  clues.isRecurring
+                    ? "text-purple-600 dark:text-purple-400"
+                    : "text-emerald-600 dark:text-emerald-400"
                 }`}
               >
                 {clues.isRecurring
-                  ? (dict.clues?.recurring || "أرسل لك {count} رسائل سابقاً!").replace(
-                      "{count}",
-                      String(clues.messageCount),
-                    )
+                  ? (
+                      dict.clues?.recurring || "أرسل لك {count} رسائل سابقاً!"
+                    ).replace("{count}", String(clues.messageCount))
                   : dict.clues?.newSender || "مرسل جديد لأول مرة 🎉"}
               </span>
             </div>
 
             <p className="text-[11px] text-center text-muted-foreground/80 pt-2">
-              {dict.clues?.anonymousNote || "🔒 تبقى الهوية الشخصية للمرسل مجهولة وسرية تماماً."}
+              {dict.clues?.anonymousNote ||
+                "🔒 تبقى الهوية الشخصية للمرسل مجهولة وسرية تماماً."}
             </p>
           </div>
         ) : (
           <div className="py-6 text-sm text-muted-foreground">
-            {dict.clues?.noClues || "لا توجد تلميحات إضافية مسجلة لهذه الرسالة."}
+            {dict.clues?.noClues ||
+              "لا توجد تلميحات إضافية مسجلة لهذه الرسالة."}
           </div>
         )}
       </div>

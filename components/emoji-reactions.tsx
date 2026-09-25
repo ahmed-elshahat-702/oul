@@ -18,7 +18,9 @@ export default function EmojiReactions({
     try {
       const stored = localStorage.getItem(`oul_reactions_${messageId}`);
       if (stored) {
-        setUserReactions(JSON.parse(stored));
+        queueMicrotask(() => {
+          setUserReactions(JSON.parse(stored));
+        });
       }
     } catch {}
   }, [messageId]);

@@ -9,6 +9,21 @@ export const metadata: Metadata = {
   title: "الإعدادات - أُول",
 };
 
+function calculateUsernameCooldown(lastUsernameChange?: string) {
+  if (!lastUsernameChange) return { canChangeUsername: true, daysUntilUsernameChange: 0 };
+  const diffMs = Date.now() - new Date(lastUsernameChange).getTime();
+  const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+  if (diffMs < thirtyDaysMs) {
+    return {
+      canChangeUsername: false,
+      daysUntilUsernameChange: Math.ceil(
+        (thirtyDaysMs - diffMs) / (24 * 60 * 60 * 1000),
+      ),
+    };
+  }
+  return { canChangeUsername: true, daysUntilUsernameChange: 0 };
+}
+
 export default async function SettingsPage() {
   const session = await requireCompleteProfile();
   const locale = await getLocale();
@@ -58,19 +73,8 @@ export default async function SettingsPage() {
   // Calculate 30-day username cooldown
   const privacy = (user.privacySettings as Record<string, unknown>) || {};
   const lastUsernameChange = privacy.lastUsernameChange as string | undefined;
-  let canChangeUsername = true;
-  let daysUntilUsernameChange = 0;
-
-  if (lastUsernameChange) {
-    const diffMs = Date.now() - new Date(lastUsernameChange).getTime();
-    const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
-    if (diffMs < thirtyDaysMs) {
-      canChangeUsername = false;
-      daysUntilUsernameChange = Math.ceil(
-        (thirtyDaysMs - diffMs) / (24 * 60 * 60 * 1000),
-      );
-    }
-  }
+  const { canChangeUsername, daysUntilUsernameChange } =
+    calculateUsernameCooldown(lastUsernameChange);
 
   // Detect Google avatar availability
   const googleAvatarUrl =

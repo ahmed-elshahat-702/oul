@@ -124,6 +124,7 @@ export async function sendPushToUser(
         (s) => !endpointsToRemove.includes(s.endpoint),
       );
       await db.orm.public.User.where({ id: userId }).update({
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         privacySettings: {
           ...privacy,
           pushSubscriptions: remainingSubs,

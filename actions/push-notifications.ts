@@ -3,10 +3,8 @@
 import { db } from "@/prisma/db";
 import { auth } from "@/auth";
 import {
-  sendWebPush,
   sendPushToUser,
   StoredPushSubscription,
-  PushNotificationPayload,
 } from "@/lib/web-push";
 
 export { sendPushToUser };
@@ -60,6 +58,7 @@ export async function saveSubscription(
     const updatedSubs = [...filteredSubs, newSub];
 
     await db.orm.public.User.where({ id: session.user.id }).update({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       privacySettings: {
         ...privacy,
         pushSubscriptions: updatedSubs,
@@ -101,6 +100,7 @@ export async function removeSubscription(
     const updatedSubs = existingSubs.filter((s) => s.endpoint !== endpoint);
 
     await db.orm.public.User.where({ id: session.user.id }).update({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       privacySettings: {
         ...privacy,
         pushSubscriptions: updatedSubs,

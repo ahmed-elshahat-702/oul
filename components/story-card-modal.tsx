@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { toast } from "@/components/ui/toast";
+
+const emptySubscribe = () => () => {};
 
 export type StoryCardProps = {
   isOpen: boolean;
@@ -62,13 +64,8 @@ export default function StoryCardModal({
   const [selectedTheme, setSelectedTheme] = useState(THEMES[0]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-
-  // Portal لازم يتنفذ بعد ما الـ component يتركب على المتصفح
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // إغلاق بـ زرار Escape
   useEffect(() => {

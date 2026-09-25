@@ -10,6 +10,12 @@ export const metadata: Metadata = {
   title: "الإحصائيات - قول",
 };
 
+function getThirtyDaysAgoDateString(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 30);
+  return d.toISOString().slice(0, 10);
+}
+
 export default async function AnalyticsPage() {
   const session = await requireCompleteProfile();
   const locale = (await getLocale()) as "ar" | "en";
@@ -18,9 +24,7 @@ export default async function AnalyticsPage() {
   const username =
     (session.user as { username?: string | null }).username || "user";
 
-  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .slice(0, 10);
+  const since = getThirtyDaysAgoDateString();
 
   // Fetch 30-day visits
   const visits = await db.orm.public.ProfileVisit.where({

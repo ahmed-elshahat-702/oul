@@ -34,7 +34,6 @@ export default function SendMessageForm({
   );
   const [content, setContent] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
-  const [isShuffling, setIsShuffling] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const lastHandledStateRef = useRef<MessageState>(null);
 
@@ -60,9 +59,7 @@ export default function SendMessageForm({
   ];
 
   function handleShufflePrompts() {
-    setIsShuffling(true);
     setPromptOffset((prev) => (prev + 3) % allPrompts.length);
-    setTimeout(() => setIsShuffling(false), 300);
   }
 
   function handleSelectPrompt(promptText: string) {
@@ -88,9 +85,11 @@ export default function SendMessageForm({
     lastHandledStateRef.current = state;
 
     if (state.success) {
-      setContent("");
-      setIsSuccess(true);
       toast.success(dict.profile.messageSent);
+      queueMicrotask(() => {
+        setContent("");
+        setIsSuccess(true);
+      });
     } else if (state.error) {
       const msg =
         dict.profile[state.error as keyof typeof dict.profile] ||

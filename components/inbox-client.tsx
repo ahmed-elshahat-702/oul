@@ -61,16 +61,19 @@ export default function InboxClient({
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [sortBy, setSortBy] = useState<SortOption>(initialSort);
-  const [sentList, setSentList] = useState<SentMessageData[]>(sentMessages);
+  const [prevMessages, setPrevMessages] = useState(messages);
   const [messageList, setMessageList] = useState<MessageData[]>(messages);
-
-  useEffect(() => {
-    setSentList(sentMessages);
-  }, [sentMessages]);
-
-  useEffect(() => {
+  if (messages !== prevMessages) {
+    setPrevMessages(messages);
     setMessageList(messages);
-  }, [messages]);
+  }
+
+  const [prevSentMessages, setPrevSentMessages] = useState(sentMessages);
+  const [sentList, setSentList] = useState<SentMessageData[]>(sentMessages);
+  if (sentMessages !== prevSentMessages) {
+    setPrevSentMessages(sentMessages);
+    setSentList(sentMessages);
+  }
 
   // Sync URL search parameters smoothly on client
   useEffect(() => {

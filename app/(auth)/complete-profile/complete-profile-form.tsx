@@ -25,18 +25,18 @@ export default function CompleteProfileForm({ dict }: { dict: Dictionary }) {
       clearTimeout(debounceRef.current);
     }
 
-    if (!username || username.length < 3) {
-      setAvailability("idle");
-      return;
-    }
-
-    if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
-      setAvailability("invalid");
-      return;
-    }
-
-    setAvailability("checking");
     debounceRef.current = setTimeout(async () => {
+      if (!username || username.length < 3) {
+        setAvailability("idle");
+        return;
+      }
+
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+        setAvailability("invalid");
+        return;
+      }
+
+      setAvailability("checking");
       const result = await checkUsernameAvailable(username);
       setAvailability(result.available ? "available" : "taken");
     }, 500);

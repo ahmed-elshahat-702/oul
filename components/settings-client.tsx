@@ -107,18 +107,18 @@ export default function SettingsClient({
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
-    if (!newUsername || newUsername.trim() === currentUsername) {
-      setUsernameAvailability("same");
-      return;
-    }
-
-    if (!/^[a-zA-Z0-9_]{3,20}$/.test(newUsername)) {
-      setUsernameAvailability("invalid");
-      return;
-    }
-
-    setUsernameAvailability("checking");
     debounceRef.current = setTimeout(async () => {
+      if (!newUsername || newUsername.trim() === currentUsername) {
+        setUsernameAvailability("same");
+        return;
+      }
+
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(newUsername)) {
+        setUsernameAvailability("invalid");
+        return;
+      }
+
+      setUsernameAvailability("checking");
       const result = await checkUsernameAvailable(newUsername);
       setUsernameAvailability(result.available ? "available" : "taken");
     }, 400);
@@ -131,9 +131,6 @@ export default function SettingsClient({
   // Privacy form state
   const [acceptMessages, setAcceptMessages] = useState(
     user.privacySettings?.acceptMessages ?? true,
-  );
-  const [emailNotifications, setEmailNotifications] = useState(
-    user.privacySettings?.emailNotifications ?? true,
   );
   const [isSavingPrivacy, startSavingPrivacy] = useTransition();
 

@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { toast } from "@/components/ui/toast";
+
+const emptySubscribe = () => () => {};
 
 export type InsightsData = {
   username: string;
@@ -26,12 +28,8 @@ export default function InsightsStoryModal({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // إغلاق بـ زرار Escape
   useEffect(() => {
