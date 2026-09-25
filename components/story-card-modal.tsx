@@ -64,7 +64,11 @@ export default function StoryCardModal({
   const [selectedTheme, setSelectedTheme] = useState(THEMES[0]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
-  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   // إغلاق بـ زرار Escape
@@ -336,7 +340,7 @@ export default function StoryCardModal({
 
     ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
     ctx.font = "30px system-ui, sans-serif";
-    ctx.fillText("oul.app", width / 2, 1750);
+    ctx.fillText(process.env.AUTH_URL || "oul.app", width / 2, 1750);
 
     setDataUrl(canvas.toDataURL("image/png"));
   }, [
