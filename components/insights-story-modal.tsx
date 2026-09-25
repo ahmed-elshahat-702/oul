@@ -130,7 +130,11 @@ export default function InsightsStoryModal({
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 64px system-ui, sans-serif";
-    ctx.fillText(`${data.totalVisitors.toLocaleString()}`, cardX + cardW - 50, 880);
+    ctx.fillText(
+      `${data.totalVisitors.toLocaleString()}`,
+      cardX + cardW - 50,
+      880,
+    );
 
     // Card 2: Unique Senders
     roundRect(ctx, cardX, 980, cardW, 220, 36);
@@ -146,7 +150,11 @@ export default function InsightsStoryModal({
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 64px system-ui, sans-serif";
-    ctx.fillText(`${data.uniqueSenders.toLocaleString()}`, cardX + cardW - 50, 1140);
+    ctx.fillText(
+      `${data.uniqueSenders.toLocaleString()}`,
+      cardX + cardW - 50,
+      1140,
+    );
 
     // Card 3: Peak Hour
     roundRect(ctx, cardX, 1240, cardW, 220, 36);
@@ -163,16 +171,6 @@ export default function InsightsStoryModal({
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 64px system-ui, sans-serif";
     ctx.fillText(data.peakHour, cardX + cardW - 50, 1400);
-
-    // Call To Action Footer
-    roundRect(ctx, cardX, 1560, cardW, 130, 65);
-    ctx.fillStyle = "linear-gradient(90deg, #9333ea, #4f46e5)";
-    ctx.fill();
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 40px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("شاركني صراحتك عبر الرابط في البايو 👆", width / 2, 1640);
 
     setDataUrl(canvas.toDataURL("image/png"));
   }, [isOpen, data]);
@@ -242,14 +240,14 @@ export default function InsightsStoryModal({
           </button>
         </div>
 
-        <div className="flex items-center justify-center my-3 rounded-2xl overflow-hidden bg-neutral-900 border border-border shadow-inner max-h-[460px]">
+        <div className="flex items-center justify-center my-3 rounded-2xl overflow-hidden bg-neutral-900 border border-border shadow-inner max-h-115">
           <canvas ref={canvasRef} className="hidden" />
           {dataUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={dataUrl}
               alt="Insights Story Preview"
-              className="max-h-[440px] w-auto object-contain rounded-xl shadow-lg"
+              className="max-h-110 w-auto object-contain rounded-xl shadow-lg"
             />
           ) : (
             <div className="h-64 flex items-center justify-center text-sm text-muted-foreground">
