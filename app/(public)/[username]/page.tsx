@@ -7,6 +7,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { recordProfileVisit } from "@/lib/analytics";
 import { getLocale } from "@/lib/get-locale";
 import { getOptionalSession } from "@/lib/auth-helpers";
+import { getUserByUsername } from "@/lib/get-user";
 import { db } from "@/prisma/db";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -74,7 +75,7 @@ function parsePromptAndContent(content: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
-  const user = await db.orm.public.User.where({ username }).first();
+  const user = await getUserByUsername(username);
 
   const title = `@${username} | أرسل لي رسالة صريحة ومجهولة - قول`;
   const description =
@@ -109,7 +110,7 @@ export default async function PublicProfilePage({
   const dict = await getDictionary(locale);
 
   // Look up the user by username
-  const user = await db.orm.public.User.where({ username }).first();
+  const user = await getUserByUsername(username);
 
   if (!user) {
     notFound();

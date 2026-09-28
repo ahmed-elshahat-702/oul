@@ -74,6 +74,10 @@ export default function SettingsClient({
     "profile" | "username" | "filters" | "privacy" | "blocked"
   >("profile");
 
+  const [profileTheme, setProfileTheme] = useState<string>(
+    user.privacySettings?.theme || "default",
+  );
+
   // Profile / Avatar state
   const [currentAvatarUrl, setCurrentAvatarUrl] = useState(
     user.avatarUrl || "",
@@ -347,7 +351,10 @@ export default function SettingsClient({
   const displayAvatar = previewUrl || currentAvatarUrl;
 
   return (
-    <div className="space-y-6">
+    <div
+      data-theme={profileTheme !== "default" ? profileTheme : undefined}
+      className="space-y-6 transition-colors rounded-xl"
+    >
       <h1 className="text-2xl font-bold">{dict.settings.title}</h1>
 
       {/* Tabs */}
@@ -554,7 +561,11 @@ export default function SettingsClient({
           </form>
 
           {/* Profile Theme Customization */}
-          <ThemePicker initialTheme={user.privacySettings?.theme} dict={dict} />
+          <ThemePicker
+            initialTheme={profileTheme}
+            onThemeChange={setProfileTheme}
+            dict={dict}
+          />
 
           {/* Custom Prompts Manager */}
           <CustomPromptManager

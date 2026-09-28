@@ -102,6 +102,9 @@ export default async function SettingsPage() {
       pushNotifications?: boolean;
       lastUsernameChange?: string;
       googleAvatarUrl?: string;
+      theme?: string;
+      activePrompt?: string;
+      pinnedMessageId?: string;
     } | null,
     createdAt: user.createdAt
       ? user.createdAt.toString()

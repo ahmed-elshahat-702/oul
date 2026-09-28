@@ -51,9 +51,11 @@ export const PROFILE_THEMES = [
 export default function ThemePicker({
   initialTheme = "default",
   dict,
+  onThemeChange,
 }: {
   initialTheme?: string;
   dict: Dictionary;
+  onThemeChange?: (theme: string) => void;
 }) {
   const [currentTheme, setCurrentTheme] = useState(initialTheme);
   const [isUpdating, startUpdating] = useTransition();
@@ -61,11 +63,14 @@ export default function ThemePicker({
   function handleSelectTheme(themeId: string) {
     if (themeId === currentTheme) return;
     setCurrentTheme(themeId);
+    onThemeChange?.(themeId);
 
     startUpdating(async () => {
       const res = await updateProfileTheme(themeId);
       if (res?.success) {
-        toast.success(dict.settings.themeUpdated || "تم تحديث ثيم الملف الشخصي بنجاح");
+        toast.success(
+          dict.settings.themeUpdated || "تم تحديث ثيم الملف الشخصي بنجاح",
+        );
       } else {
         toast.error(dict.common.error);
       }
@@ -118,13 +123,13 @@ export default function ThemePicker({
               }`}
             >
               <div
-                className={`w-full h-10 rounded-md bg-gradient-to-r ${theme.previewGradient}`}
+                className={`w-full h-10 rounded-md bg-linear-to-r ${theme.previewGradient}`}
               />
               <span className="text-xs font-semibold text-foreground">
                 {theme.name}
               </span>
               {isSelected && (
-                <span className="absolute top-2 end-2 flex h-4 w-4 items-center justify-center rounded-full bg-primary-600 text-[10px] text-white">
+                <span className="absolute top-2 inset-e-2 flex h-4 w-4 items-center justify-center rounded-full bg-primary-600 text-[10px] text-white">
                   ✓
                 </span>
               )}
