@@ -58,6 +58,21 @@ export async function sendMessage(
     return { error: "userNotFound" };
   }
 
+  // Capture senderId if the sender is authenticated (used only for their own outbox — never shown to recipient)
+  const senderSession = await auth().catch(() => null);
+  const authenticatedSenderId = senderSession?.user?.id ?? null;
+
+  // Prevent authenticated user from messaging themselves
+  if (
+    authenticatedSenderId &&
+    (authenticatedSenderId === recipient.id ||
+      (recipient.username &&
+        senderSession?.user?.username?.toLowerCase() ===
+          recipient.username.toLowerCase()))
+  ) {
+    return { error: "cannotMessageSelf" };
+  }
+
   const isBlocked = await db.orm.public.BlockedFingerprint.where({ userId: recipient.id, fingerprint }).first();
   if (isBlocked) return { error: "senderBlocked" };
 
@@ -79,10 +94,6 @@ export async function sendMessage(
   const finalContent = customPrompt
     ? `[سؤال: ${customPrompt}]\n\n${content.trim()}`
     : content.trim();
-
-  // Capture senderId if the sender is authenticated (used only for their own outbox — never shown to recipient)
-  const senderSession = await auth().catch(() => null);
-  const authenticatedSenderId = senderSession?.user?.id ?? null;
 
   // Create pending message record
   const created = await db.orm.public.Message.create({

@@ -78,7 +78,12 @@
     "getYourLinkBtn": "أنشئ حسابك مجاناً",
     "shareProfileBtn": "مشاركة",
     "copyProfileLink": "نسخ الرابط",
-    "publicRepliesSubtitle": "الرسائل والردود التي اختار صاحب الحساب مشاركتها علناً"
+    "publicRepliesSubtitle": "الرسائل والردود التي اختار صاحب الحساب مشاركتها علناً",
+    "cannotMessageSelf": "لا يمكنك إرسال رسالة إلى نفسك",
+    "yourOwnProfileTitle": "هذا ملفك الشخصي",
+    "yourOwnProfileDesc": "أنت تتصفح صفحتك العامة حالياً كما يراها الآخرون. لا يمكنك إرسال رسائل مجهولة لنفسك.",
+    "goToInbox": "صندوق الرسائل",
+    "editProfile": "تعديل الملف"
   },
   "prompts": {
     "title": "أفكار مقترحة لرسالتك:",

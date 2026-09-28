@@ -6,6 +6,7 @@ import { getMultipleReactionsAction } from "@/actions/reactions";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { recordProfileVisit } from "@/lib/analytics";
 import { getLocale } from "@/lib/get-locale";
+import { getOptionalSession } from "@/lib/auth-helpers";
 import { db } from "@/prisma/db";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -113,7 +114,20 @@ export default async function PublicProfilePage({
   if (!user) {
     notFound();
   }
-  await recordProfileVisit(user.id);
+
+  // Check if visitor is the profile owner
+  const session = await getOptionalSession();
+  const isOwner = Boolean(
+    session?.user &&
+      (session.user.id === user.id ||
+        (user.username &&
+          session.user.username?.toLowerCase() === user.username.toLowerCase())),
+  );
+
+  // Record profile visit only for external visitors, not the owner
+  if (!isOwner) {
+    await recordProfileVisit(user.id);
+  }
 
   // User settings, theme and active prompt
   const userSettings =
@@ -230,23 +244,92 @@ export default async function PublicProfilePage({
           />
         )}
 
-        {/* ── 3. Send Anonymous Message Form Card ── */}
-        <div className="relative rounded-lg p-5 sm:p-6 bg-card border border-border overflow-hidden">
-          {/* Subtle top edge gradient bar */}
-          <div className="absolute top-0 inset-x-0 h-0.5 bg-primary-600" aria-hidden="true" />
+        {/* ── 3. Send Anonymous Message Form Card OR Owner Profile Notice ── */}
+        {isOwner ? (
+          <div className="relative rounded-lg p-5 sm:p-6 bg-card border border-border overflow-hidden">
+            {/* Subtle top edge gradient bar */}
+            <div
+              className="absolute top-0 inset-x-0 h-0.5 bg-primary-600"
+              aria-hidden="true"
+            />
 
-          <div className="flex items-center justify-between gap-3 mb-5">
-            <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-              <span>{dict.profile.sendAnonymousMessage}</span>
-            </h2>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="flex h-2 w-2 rounded-full bg-primary-600"
+                    aria-hidden="true"
+                  />
+                  <h2 className="text-base sm:text-lg font-bold text-foreground">
+                    {dict.profile.yourOwnProfileTitle}
+                  </h2>
+                </div>
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  {dict.profile.yourOwnProfileDesc}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <Link
+                  href="/inbox"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold transition-colors"
+                >
+                  <svg
+                    className="w-3.5 h-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                  <span>{dict.profile.goToInbox}</span>
+                </Link>
+
+                <Link
+                  href="/settings"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-muted hover:bg-muted/80 text-foreground border border-border text-xs font-medium transition-colors"
+                >
+                  <svg
+                    className="w-3.5 h-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <span>{dict.profile.editProfile}</span>
+                </Link>
+              </div>
+            </div>
           </div>
+        ) : (
+          <div className="relative rounded-lg p-5 sm:p-6 bg-card border border-border overflow-hidden">
+            {/* Subtle top edge gradient bar */}
+            <div className="absolute top-0 inset-x-0 h-0.5 bg-primary-600" aria-hidden="true" />
 
-          <SendMessageForm
-            dict={dict}
-            recipientUsername={user.username!}
-            activePrompt={activePrompt}
-          />
-        </div>
+            <div className="flex items-center justify-between gap-3 mb-5">
+              <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                <span>{dict.profile.sendAnonymousMessage}</span>
+              </h2>
+            </div>
+
+            <SendMessageForm
+              dict={dict}
+              recipientUsername={user.username!}
+              activePrompt={activePrompt}
+            />
+          </div>
+        )}
 
         {/* ── 4. Public Replies Section ── */}
         <div className="space-y-4 pt-4">
@@ -388,23 +471,25 @@ export default async function PublicProfilePage({
           )}
         </div>
 
-        {/* ── 5. Viral Bottom Invitation Card ── */}
-        <div className="border-t border-border pt-8 pb-4 text-center space-y-3">
-          <h3 className="text-lg sm:text-xl font-extrabold text-foreground">
-            {dict.profile.getYourLinkBannerTitle}
-          </h3>
-          <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-            {dict.profile.getYourLinkBannerDesc}
-          </p>
-          <div className="pt-2">
-            <Link
-              href="/register"
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-2.5 text-sm transition-colors"
-            >
-              <span>{dict.profile.getYourLinkBtn}</span>
-            </Link>
+        {/* ── 5. Viral Bottom Invitation Card (only for non-owners) ── */}
+        {!isOwner && (
+          <div className="border-t border-border pt-8 pb-4 text-center space-y-3">
+            <h3 className="text-lg sm:text-xl font-extrabold text-foreground">
+              {dict.profile.getYourLinkBannerTitle}
+            </h3>
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
+              {dict.profile.getYourLinkBannerDesc}
+            </p>
+            <div className="pt-2">
+              <Link
+                href="/register"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-2.5 text-sm transition-colors"
+              >
+                <span>{dict.profile.getYourLinkBtn}</span>
+              </Link>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

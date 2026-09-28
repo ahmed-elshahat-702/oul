@@ -78,7 +78,12 @@
     "getYourLinkBtn": "Create Your Link Free",
     "shareProfileBtn": "Share",
     "copyProfileLink": "Copy link",
-    "publicRepliesSubtitle": "Messages and replies chosen to be displayed publicly"
+    "publicRepliesSubtitle": "Messages and replies chosen to be displayed publicly",
+    "cannotMessageSelf": "You cannot send a message to yourself",
+    "yourOwnProfileTitle": "This is your profile",
+    "yourOwnProfileDesc": "You are currently viewing your public profile as others see it. You cannot send anonymous messages to yourself.",
+    "goToInbox": "Go to Inbox",
+    "editProfile": "Edit Profile"
   },
   "prompts": {
     "title": "Suggested prompts for your message:",
