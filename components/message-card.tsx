@@ -149,7 +149,9 @@ export default function MessageCard({
 
   // Overflow menu state
   const [showMenu, setShowMenu] = useState(false);
+  const [openUpwards, setOpenUpwards] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Report state
   const [showReportModal, setShowReportModal] = useState(false);
@@ -159,11 +161,65 @@ export default function MessageCard({
   // Dismiss report / restore
   const [isRestoring, setIsRestoring] = useState(false);
 
-  // Close overflow menu on outside click or Escape key
+  // Detect whether to open upwards or downwards depending on obstacles (bottom tabs, viewport)
+  const checkPlacement = () => {
+    if (typeof window === "undefined" || !menuRef.current) return false;
+
+    const rect = menuRef.current.getBoundingClientRect();
+
+    // Check bottom obstacle (e.g. mobile bottom navigation bar or viewport edge)
+    const bottomNav = document.querySelector(
+      'nav[aria-label="Mobile Bottom Navigation"]',
+    );
+    const bottomNavRect =
+      bottomNav && window.getComputedStyle(bottomNav).display !== "none"
+        ? bottomNav.getBoundingClientRect()
+        : null;
+
+    const viewportHeight = window.visualViewport
+      ? window.visualViewport.height
+      : window.innerHeight;
+
+    const bottomLimit =
+      bottomNavRect && bottomNavRect.top > 0
+        ? Math.min(bottomNavRect.top, viewportHeight)
+        : viewportHeight;
+
+    // Check top obstacle (e.g. sticky header or top of viewport)
+    const header = document.querySelector("header");
+    const headerRect =
+      header && window.getComputedStyle(header).position === "sticky"
+        ? header.getBoundingClientRect()
+        : null;
+    const topLimit = headerRect ? Math.max(0, headerRect.bottom) : 0;
+
+    const spaceBelow = bottomLimit - rect.bottom;
+    const spaceAbove = rect.top - topLimit;
+
+    // Dropdown estimated or measured height
+    const menuHeight = dropdownRef.current?.offsetHeight || 250;
+
+    // Open upwards if there's not enough room below and there is more room above
+    return spaceBelow < menuHeight + 12 && spaceAbove > spaceBelow;
+  };
+
+  const handleToggleMenu = () => {
+    if (!showMenu) {
+      setOpenUpwards(checkPlacement());
+      setShowMenu(true);
+    } else {
+      setShowMenu(false);
+    }
+  };
+
+  // Close overflow menu on outside click or Escape key, and update position on scroll/resize
   useEffect(() => {
     if (!showMenu) return;
 
-    function handleClickOutside(e: MouseEvent) {
+    // Refine placement once mounted with measured dimensions
+    setOpenUpwards(checkPlacement());
+
+    function handleClickOutside(e: MouseEvent | TouchEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setShowMenu(false);
       }
@@ -175,11 +231,24 @@ export default function MessageCard({
       }
     }
 
+    function handleScrollOrResize() {
+      setOpenUpwards(checkPlacement());
+    }
+
     document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside, {
+      passive: true,
+    });
     window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("scroll", handleScrollOrResize, { passive: true });
+    window.addEventListener("resize", handleScrollOrResize);
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
       window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("scroll", handleScrollOrResize);
+      window.removeEventListener("resize", handleScrollOrResize);
     };
   }, [showMenu]);
 
@@ -1110,10 +1179,13 @@ export default function MessageCard({
         </div>
 
         {/* Overflow Menu Button & Dropdown for Secondary Actions */}
-        <div className="relative ms-auto" ref={menuRef}>
+        <div
+          className={`relative ms-auto ${showMenu ? "z-40" : ""}`}
+          ref={menuRef}
+        >
           <button
             type="button"
-            onClick={() => setShowMenu((prev) => !prev)}
+            onClick={handleToggleMenu}
             aria-haspopup="true"
             aria-expanded={showMenu}
             aria-label={
@@ -1140,8 +1212,13 @@ export default function MessageCard({
 
           {showMenu && (
             <div
+              ref={dropdownRef}
               role="menu"
-              className="absolute inset-e-0 top-full mt-1.5 z-30 w-52 rounded-md border border-border bg-card shadow-md p-1 space-y-0.5"
+              className={`absolute inset-e-0 z-40 w-52 max-h-[min(320px,calc(100vh-100px))] overflow-y-auto rounded-md border border-border bg-card shadow-md p-1 space-y-0.5 animate-in fade-in zoom-in-95 duration-100 ${
+                openUpwards
+                  ? "bottom-full mb-1.5 origin-bottom-right rtl:origin-bottom-left"
+                  : "top-full mt-1.5 origin-top-right rtl:origin-top-left"
+              }`}
             >
               {/* Toggle Public on Profile */}
               <button
