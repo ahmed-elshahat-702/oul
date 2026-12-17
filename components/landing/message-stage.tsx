@@ -45,6 +45,7 @@ export default function MessageStage({
   useEffect(() => {
     timers.current.forEach((timer) => window.clearTimeout(timer));
     timers.current = [];
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTyped("");
     setShowReply(false);
 

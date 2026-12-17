@@ -19,7 +19,14 @@ const eslintConfig = defineConfig([
     "migrations/**",
     "prisma/contract.d.ts",
     "prisma/contract.json",
+    "coverage/**",
   ]),
+  {
+    files: ["tests/**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
 ]);
 
 export default eslintConfig;

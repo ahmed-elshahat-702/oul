@@ -16,7 +16,7 @@ export interface SenderClues {
  * Safely parse User-Agent to get high-level device and browser info
  * without violating user anonymity.
  */
-function parseUserAgentSafe(ua: string): { device: string; browser: string } {
+export function parseUserAgentSafe(ua: string): { device: string; browser: string } {
   const uaLower = ua.toLowerCase();
 
   // Device
@@ -53,7 +53,7 @@ function parseUserAgentSafe(ua: string): { device: string; browser: string } {
 /**
  * Determine a human-readable time-of-day category.
  */
-function getTimeOfDayCategory(hour: number): string {
+export function getTimeOfDayCategory(hour: number): string {
   if (hour >= 0 && hour < 5) return "في منتصف الليل الهادئ 🌙";
   if (hour >= 5 && hour < 12) return "في الصباح الباكر ☀️";
   if (hour >= 12 && hour < 17) return "وقت الظهيرة 🌤️";
@@ -92,7 +92,7 @@ const COUNTRY_MAP: Record<string, string> = {
   SE: "السويد 🇸🇪",
 };
 
-function formatCountrySafe(raw: string | null): string {
+export function formatCountrySafe(raw: string | null): string {
   if (!raw) return "غير محدد 🌍";
   const code = raw.trim().toUpperCase();
   return COUNTRY_MAP[code] || `${code} 🌍`;

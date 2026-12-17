@@ -9,11 +9,13 @@ Users register, receive a customizable public profile link (`/<username>`), and 
 ## ✨ Features & Capabilities
 
 ### 🔒 Privacy & Anonymity Guarantee
+
 - **No Sender Accounts**: Completely anonymous submission with no sign-up or cookies required for visitors.
 - **HMAC Daily-Salted Fingerprinting**: Sender abuse protection is derived from daily rotating HMAC hashes of client headers and IP addresses. Raw IP addresses are **never** persisted to database or logs.
 - **Recipient Ownership Security**: Every mutation (viewing, deleting, starring, reporting, reacting) strictly enforces session ownership checks against the recipient ID.
 
 ### 🕵️ Safe Sender Clues (تلميحات المرسل)
+
 - **Privacy-Preserving Sender Hints**: Recipient can optionally view safe hints about anonymous senders without compromising user identity:
   - Device category (iPhone 📱, Android 📱, Mac 💻, Windows 🖥️, Linux 🐧).
   - Browser engine (Chrome, Safari, Firefox, Edge).
@@ -23,28 +25,34 @@ Users register, receive a customizable public profile link (`/<username>`), and 
 - **Resilient Redis Caching**: Clues are captured at submission and cached in Redis with a 30-day TTL (`message:clues:<id>`), falling back gracefully to database heuristics.
 
 ### ❤️ Interactive Emoji Reactions
+
 - Visitors and recipients can react to messages using curated emojis (❤️, 😂, 😮, 😢, 🔥, 👍).
 - Real-time animated counters with optimistic client-side updates.
 - Stored as Redis hashes (`reactions:<messageId>`) with atomic increments and pipeline batch fetching.
 - Automatic in-memory fallback if Redis is temporarily unreachable.
 
 ### 📌 Custom Profile Prompts ("اسألني عن...")
-- Users can pin custom featured questions or prompt topics to their public profile (e.g., *"What is your favorite memory with me?"* or *"Give me honest feedback"*).
+
+- Users can pin custom featured questions or prompt topics to their public profile (e.g., _"What is your favorite memory with me?"_ or _"Give me honest feedback"_).
 - Profile visitors can answer directly from the banner, automatically attaching the question context to their anonymous submission.
 
 ### 🎨 Profile Themes & Customization
+
 - Multiple curated visual themes (Classic, Sunset, Midnight, Emerald, Rose, Minimalist).
 - Theme configuration saved directly to user profile settings and applied dynamically to the public profile and card interfaces.
 
 ### 📊 Social Insights Story & Dynamic OG Cards
+
 - **Instagram / Snapchat Story Mode**: Full-screen interactive story modal generating shareable visual stat slides (total messages, peak interaction times, top reactions, visitor count).
 - **Dynamic OpenGraph Cards**: Automated social preview images generated dynamically at `/[username]/opengraph-image` for rich cards when sharing links on WhatsApp, X (Twitter), Instagram, and Telegram.
 
 ### 🔔 PWA & Web Push Notifications
+
 - **Progressive Web App (PWA)**: Web App Manifest, responsive mobile-first UI, service worker (`public/sw.js`), and installable to Android / iOS home screens.
 - **Instant Web Push**: Native browser notifications delivered to recipient devices immediately upon message approval.
 
 ### 🛡️ Multi-Tier Abuse Protection
+
 - **Sliding-Window Rate Limiting**: Redis-backed limits per sender fingerprint and recipient (default: 5 messages per hour).
 - **Synchronous Keyword Filtering**: Real-time blocking of prohibited phrases and custom user-defined blocked keywords.
 - **Fingerprint Blocklist**: Recipients can block malicious sender fingerprints with a single click.
@@ -54,17 +62,17 @@ Users register, receive a customizable public profile link (`/<username>`), and 
 
 ## 🛠️ Tech Stack
 
-| Layer | Technology |
-|---|---|
-| **Framework** | Next.js 16 (Turbopack, App Router, Server Actions) |
-| **Authentication** | Neon Auth (`@neondatabase/auth`) + Prisma 8 Session Sync |
-| **Database** | PostgreSQL via Neon Serverless Postgres |
-| **ORM** | Prisma 8 (`@prisma/orm-postgres`, contract-based workflow) |
-| **Caching & Rate Limiting** | Upstash Redis / Redis (`ioredis` with offline queueing) |
-| **Background Queue** | BullMQ (`bullmq` queue + separate worker process) |
-| **Object Storage** | S3-Compatible Storage (Neon Object Storage / Cloudflare R2 / AWS S3) |
-| **Notifications** | Web Push (`web-push` + VAPID) & Transactional Email (Resend) |
-| **Styling & Icons** | Tailwind CSS 4, Lucide React, Canvas Confetti |
+| Layer                       | Technology                                                           |
+| --------------------------- | -------------------------------------------------------------------- |
+| **Framework**               | Next.js 16 (Turbopack, App Router, Server Actions)                   |
+| **Authentication**          | Neon Auth (`@neondatabase/auth`) + Prisma 8 Session Sync             |
+| **Database**                | PostgreSQL via Neon Serverless Postgres                              |
+| **ORM**                     | Prisma 8 (`@prisma/orm-postgres`, contract-based workflow)           |
+| **Caching & Rate Limiting** | Upstash Redis / Redis (`ioredis` with offline queueing)              |
+| **Background Queue**        | BullMQ (`bullmq` queue + separate worker process)                    |
+| **Object Storage**          | S3-Compatible Storage (Neon Object Storage / Cloudflare R2 / AWS S3) |
+| **Notifications**           | Web Push (`web-push` + VAPID) & Transactional Email (Resend)         |
+| **Styling & Icons**         | Tailwind CSS 4, Lucide React, Canvas Confetti                        |
 
 ---
 
@@ -138,6 +146,34 @@ pnpm worker
 
 ---
 
+## 🧪 Testing
+
+The project uses **Vitest**, **React Testing Library**, and **jest-dom**. No E2E browser runner is required.
+
+```bash
+# Run the full unit/component test suite (integration tests skip automatically)
+pnpm test
+
+# Watch mode
+pnpm test:watch
+
+# Coverage with enforced 80% minimum thresholds (statements, branches, functions, lines)
+pnpm test:coverage
+
+# Real PostgreSQL integration suite (requires a disposable database)
+TEST_DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/oul_test_db?schema=public" pnpm test:integration
+```
+
+### Test layout
+
+- `tests/unit/` — fast server action, library, route, and component tests.
+- `tests/helpers/` — in-memory fake Prisma 8 DB, fake Redis, fixtures, and real dictionary loaders used by unit tests.
+- `tests/integration/` — optional PostgreSQL tests gated on `TEST_DATABASE_URL`. The suite applies the current Prisma 8 contract with `prisma db update` before running and covers constraints, cascades, ordering, and the `sendMessage` happy path.
+
+When `TEST_DATABASE_URL` is not set, the integration suite is reported as skipped so the default `pnpm test` run stays self-contained.
+
+---
+
 ## 📁 Project Structure
 
 ```
@@ -182,4 +218,3 @@ oul/
 1. **Strict Session Ownership**: All message actions (`delete`, `reply`, `block`, `fetchMessageCluesAction`) explicitly verify `message.recipientId === session.user.id`.
 2. **Zero Plaintext IP Storage**: IPs are combined with the daily secret and User-Agent, then hashed with SHA-256 before storage or rate-limiting.
 3. **Decoupled Queue & Cache**: Application caching uses `lib/redis.ts` with offline queueing enabled (`enableOfflineQueue: true`), while BullMQ runs isolated connections (`lib/queue.ts`) to avoid connection collisions.
-
