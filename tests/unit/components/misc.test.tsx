@@ -247,7 +247,6 @@ describe("ThemePicker", () => {
     updateProfileTheme.mockResolvedValue({ success: true });
     const onThemeChange = vi.fn();
     render(<ThemePicker initialTheme="default" dict={en} onThemeChange={onThemeChange} />);
-    const buttons = screen.getAllByRole("button");
     // select second theme
     const sunsetName = en.settings.profileThemes.sunset.name;
     const target = screen.getByText(sunsetName).closest("button")!;

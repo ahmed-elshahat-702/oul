@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import {
   blockSender,
@@ -170,7 +170,7 @@ export default function MessageCard({
   const [isRestoring, setIsRestoring] = useState(false);
 
   // Detect whether to open upwards or downwards depending on obstacles (bottom tabs, viewport)
-  const checkPlacement = () => {
+  const checkPlacement = useCallback(() => {
     if (typeof window === "undefined" || !menuRef.current) return false;
 
     const rect = menuRef.current.getBoundingClientRect();
@@ -209,9 +209,9 @@ export default function MessageCard({
 
     // Open upwards if there's not enough room below and there is more room above
     return spaceBelow < menuHeight + 12 && spaceAbove > spaceBelow;
-  };
+  }, []);
 
-  const updateMenuLayout = () => {
+  const updateMenuLayout = useCallback(() => {
     if (typeof window === "undefined" || !menuRef.current) return;
     const rect = menuRef.current.getBoundingClientRect();
     const upwards = checkPlacement();
@@ -224,7 +224,7 @@ export default function MessageCard({
         ? rect.top - 12
         : window.innerHeight - rect.bottom - 12,
     });
-  };
+  }, [checkPlacement]);
 
   const handleToggleMenu = () => {
     if (!showMenu) {
@@ -274,7 +274,7 @@ export default function MessageCard({
       window.removeEventListener("scroll", handleScrollOrResize);
       window.removeEventListener("resize", handleScrollOrResize);
     };
-  }, [showMenu]);
+  }, [showMenu, updateMenuLayout]);
 
   // Close report modal on Escape key
   useEffect(() => {

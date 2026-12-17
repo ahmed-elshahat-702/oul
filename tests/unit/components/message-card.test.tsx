@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act, waitFor, within } from "@testing-librar
 import { dictionaries } from "@/tests/helpers/dictionaries";
 
 vi.mock("next/image", () => ({
+  // eslint-disable-next-line @next/next/no-img-element
   default: (props: { src: string; alt: string }) => <img src={props.src} alt={props.alt} />,
 }));
 
@@ -59,7 +60,6 @@ import MessageCard from "@/components/message-card";
 import { toast } from "@/components/ui/toast";
 
 const en = dictionaries.en as unknown as import("@/i18n/get-dictionary").Dictionary;
-const ar = dictionaries.ar as unknown as import("@/i18n/get-dictionary").Dictionary;
 
 function makeMessage(overrides: Record<string, unknown> = {}) {
   return {

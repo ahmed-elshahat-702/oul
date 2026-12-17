@@ -227,7 +227,7 @@ describe("PushNotificationToggle", () => {
 
     // action failure response
     setupNotification("default", () => Promise.resolve("granted"));
-    const { reg } = setupServiceWorker();
+    setupServiceWorker();
     saveSubscription.mockResolvedValueOnce({ success: false, error: "nope" });
     const r2 = render(<PushNotificationToggle dict={en} />);
     await waitFor(() => expect(screen.getByRole("switch")).not.toBeDisabled());

@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import Counter from "@/components/motion/counter";
 import CursorGlow from "@/components/motion/cursor-glow";
 import Magnetic from "@/components/motion/magnetic";

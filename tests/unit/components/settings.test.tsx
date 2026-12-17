@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act, waitFor, within } from "@testing-librar
 import { dictionaries } from "@/tests/helpers/dictionaries";
 
 vi.mock("next/image", () => ({
+  // eslint-disable-next-line @next/next/no-img-element
   default: (props: { src: string; alt: string }) => <img src={props.src} alt={props.alt} />,
 }));
 vi.mock("next/link", () => ({

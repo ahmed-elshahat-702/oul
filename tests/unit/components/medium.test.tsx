@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, waitFor, within } from "@testing-library/react";
-import { useState } from "react";
 import { dictionaries } from "@/tests/helpers/dictionaries";
 import { toast } from "@/components/ui/toast";
 
@@ -13,6 +12,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 vi.mock("next/image", () => ({
+  // eslint-disable-next-line @next/next/no-img-element
   default: ({ src, alt, ...rest }: { src: string; alt: string }) => <img src={src} alt={alt} {...rest} />,
 }));
 

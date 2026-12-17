@@ -35,7 +35,7 @@ export class FakeRedis {
     return next;
   });
 
-  expire = vi.fn(async (_key: string, _seconds: number) => {
+  expire = vi.fn<(key: string, seconds: number) => Promise<number>>(async () => {
     this.guard();
     return 1;
   });
@@ -61,7 +61,7 @@ export class FakeRedis {
     return this.strings.get(key) ?? null;
   });
 
-  set = vi.fn(async (key: string, value: string, ..._args: unknown[]) => {
+  set = vi.fn<(key: string, value: string, mode?: string, ttl?: number) => Promise<string>>(async (key, value) => {
     this.guard();
     this.strings.set(key, value);
     return "OK";

@@ -25,7 +25,6 @@ vi.mock("@/lib/s3-client", () => ({
 
 import {
   addWordFilter,
-  deleteWordFilter,
   removeAvatar,
   restoreGoogleAvatar,
   togglePinMessage,
