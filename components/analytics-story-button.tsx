@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { Button } from "@/components/ui";
 import InsightsStoryModal, {
   type InsightsData,
 } from "@/components/insights-story-modal";
@@ -16,18 +17,19 @@ export default function AnalyticsStoryButton({
   const [isOpen, setIsOpen] = useState(false);
 
   // Clean label without emoji if present in dictionary string
-  const rawLabel = dict.analytics?.shareStoryBtn || "مشاركة الإحصائيات كستوري";
+  const rawLabel = dict.analytics.shareStoryBtn;
   const label = rawLabel.replace(/📸|\s+$/g, "").trim();
 
   return (
     <>
-      <button
+      <Button
         type="button"
+        size="md"
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+        className="group"
       >
         <svg
-          className="w-4 h-4"
+          className="h-4 w-4 transition-transform duration-200 ease-apple group-hover:-translate-y-0.5"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -41,7 +43,7 @@ export default function AnalyticsStoryButton({
           <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
         </svg>
         <span>{label}</span>
-      </button>
+      </Button>
 
       <InsightsStoryModal
         isOpen={isOpen}

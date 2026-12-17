@@ -1,4 +1,4 @@
-import type { MetadataRoute } from "next";
+﻿import type { MetadataRoute } from "next";
 import { getLocale } from "@/lib/get-locale";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { localeDirection } from "@/i18n/config";
@@ -17,8 +17,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     dir: localeDirection[locale],
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#ffffff",
+    background_color: "#08070d",
+    theme_color: "#08070d",
     icons: [
       {
         src: "/web-app-manifest-192x192.png",

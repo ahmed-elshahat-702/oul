@@ -1,8 +1,10 @@
 import { ImageResponse } from "next/og";
 import { db } from "@/prisma/db";
+import { getLocale } from "@/lib/get-locale";
+import { getDictionary } from "@/i18n/get-dictionary";
 
 export const runtime = "nodejs";
-export const alt = "الملف الشخصي على منصة قول";
+export const alt = "Oul public profile / الملف الشخصي على قول";
 export const size = {
   width: 1200,
   height: 630,
@@ -15,6 +17,7 @@ export default async function Image({
   params: Promise<{ username: string }>;
 }) {
   const { username } = await params;
+  const dict = await getDictionary(await getLocale());
   const user = await db.orm.public.User.where({ username }).first();
 
   const displayName = user?.username || username;
@@ -23,7 +26,7 @@ export default async function Image({
       ? user.bio.length > 100
         ? user.bio.slice(0, 100) + "..."
         : user.bio
-      : "أرسل لي رسالة صريحة ومجهولة بدون معرفة هويتك! 💬";
+      : dict.social.profileImageDefaultBio;
   const avatarUrl = user?.avatarUrl;
 
   return new ImageResponse(
@@ -37,7 +40,7 @@ export default async function Image({
           alignItems: "center",
           justifyContent: "space-between",
           background:
-            "linear-gradient(135deg, #09090b 0%, #1e1b4b 45%, #3b0764 100%)",
+            "linear-gradient(135deg, #070b14 0%, #0b1b38 45%, #142045 100%)",
           color: "#ffffff",
           fontFamily: "system-ui, -apple-system, sans-serif",
           padding: "60px 48px",
@@ -65,7 +68,7 @@ export default async function Image({
                 width: "44px",
                 height: "44px",
                 borderRadius: "14px",
-                background: "linear-gradient(135deg, #6366f1, #9333ea)",
+                background: "linear-gradient(135deg, #3b6ef6, #2b56db)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -73,14 +76,14 @@ export default async function Image({
                 fontWeight: "bold",
               }}
             >
-              ق
+              {dict.common.appName === "قول" ? "ق" : "O"}
             </div>
             <span
               style={{
                 fontSize: "28px",
                 fontWeight: "800",
                 letterSpacing: "-0.5px",
-                background: "linear-gradient(to right, #ffffff, #c084fc)",
+                background: "linear-gradient(to right, #ffffff, #67e8f9)",
                 backgroundClip: "text",
                 color: "transparent",
               }}
@@ -102,7 +105,7 @@ export default async function Image({
               color: "#e2e8f0",
             }}
           >
-            🔒 رسائل مجهولة مشفرة
+            {dict.social.profileImageEncrypted}
           </div>
         </div>
 
@@ -127,8 +130,8 @@ export default async function Image({
               height="130"
               style={{
                 borderRadius: "999px",
-                border: "4px solid rgba(168, 85, 247, 0.6)",
-                boxShadow: "0 0 40px rgba(147, 51, 234, 0.4)",
+                border: "4px solid rgba(59, 110, 246, 0.6)",
+                boxShadow: "0 0 40px rgba(43, 86, 219, 0.4)",
                 objectFit: "cover",
               }}
             />
@@ -138,9 +141,9 @@ export default async function Image({
                 width: "130px",
                 height: "130px",
                 borderRadius: "999px",
-                background: "linear-gradient(135deg, #4f46e5, #7e22ce)",
-                border: "4px solid rgba(168, 85, 247, 0.6)",
-                boxShadow: "0 0 40px rgba(147, 51, 234, 0.4)",
+                background: "linear-gradient(135deg, #3b6ef6, #2b56db)",
+                border: "4px solid rgba(59, 110, 246, 0.6)",
+                boxShadow: "0 0 40px rgba(43, 86, 219, 0.4)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -193,8 +196,8 @@ export default async function Image({
             justifyContent: "center",
             padding: "16px 36px",
             borderRadius: "20px",
-            background: "linear-gradient(90deg, #4f46e5, #9333ea)",
-            boxShadow: "0 10px 30px rgba(126, 34, 206, 0.4)",
+            background: "linear-gradient(90deg, #3b6ef6, #2b56db)",
+            boxShadow: "0 10px 30px rgba(43, 86, 219, 0.4)",
             fontSize: "22px",
             fontWeight: "700",
             color: "#ffffff",
@@ -202,7 +205,7 @@ export default async function Image({
           }}
         >
           <span>💬</span>
-          <span>صارحني برسالة سرية ومجهولة الآن!</span>
+          <span>{dict.social.profileImageCta}</span>
         </div>
       </div>
     ),

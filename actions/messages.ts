@@ -9,13 +9,22 @@ import { containsBlockedKeyword } from "@/lib/keyword-filter";
 import { uploadPublicAsset, deletePublicAsset } from "@/lib/s3-client";
 import { enqueueModerationJob } from "@/lib/queue";
 import { processModerationJob } from "@/lib/moderation";
-import { captureAndSaveClues, getMessageClues, type SenderClues } from "@/lib/clues";
+import { validateUploadFile } from "@/lib/upload-validation";
+import {
+  captureAndSaveClues,
+  getMessageClues,
+  type SenderClues,
+} from "@/lib/clues";
 
 const MAX_MESSAGE_LENGTH = 1000;
 
 // ── Types for useActionState ──────────────────────────────────────────
 
-export type MessageState = { error?: string; success?: boolean } | null;
+export type MessageState = {
+  error?: string;
+  success?: boolean;
+  data?: { mediaUrl?: string; mediaType?: string };
+} | null;
 
 // ── Send message (anonymous, no auth required) ────────────────────────
 
@@ -37,7 +46,12 @@ export async function sendMessage(
   }
   const rateLimit = await checkMessageRateLimit(fingerprint, recipientUsername);
   if (!rateLimit.allowed) {
-    return { error: rateLimit.reason === "limited" ? "rateLimited" : "protectionUnavailable" };
+    return {
+      error:
+        rateLimit.reason === "limited"
+          ? "rateLimited"
+          : "protectionUnavailable",
+    };
   }
   if (!content) return { error: "messageEmpty" };
 
@@ -73,12 +87,21 @@ export async function sendMessage(
     return { error: "cannotMessageSelf" };
   }
 
-  const isBlocked = await db.orm.public.BlockedFingerprint.where({ userId: recipient.id, fingerprint }).first();
+  const isBlocked = await db.orm.public.BlockedFingerprint.where({
+    userId: recipient.id,
+    fingerprint,
+  }).first();
   if (isBlocked) return { error: "senderBlocked" };
 
   // Check privacy settings: does recipient accept messages?
-  const privacy = recipient.privacySettings as { acceptMessages?: boolean; messagePrivacy?: "anyone" | "followers" } | null;
-  if (privacy && (privacy.acceptMessages === false || privacy.messagePrivacy === "followers")) {
+  const privacy = recipient.privacySettings as {
+    acceptMessages?: boolean;
+    messagePrivacy?: "anyone" | "followers";
+  } | null;
+  if (
+    privacy &&
+    (privacy.acceptMessages === false || privacy.messagePrivacy === "followers")
+  ) {
     return { error: "notAcceptingMessages" };
   }
 
@@ -87,7 +110,13 @@ export async function sendMessage(
     userId: recipient.id,
   }).all();
 
-  if (containsBlockedKeyword(content, wordFilters.map((filter) => filter.word))) return { error: "messageFiltered" };
+  if (
+    containsBlockedKeyword(
+      content,
+      wordFilters.map((filter) => filter.word),
+    )
+  )
+    return { error: "messageFiltered" };
 
   // Check for custom prompt response
   const customPrompt = (formData.get("customPrompt") as string)?.trim();
@@ -120,13 +149,14 @@ export async function sendMessage(
 export async function replyToMessage(
   messageId: string,
   replyContent: string,
-  isReplyPublic: boolean
+  isReplyPublic: boolean,
 ): Promise<MessageState> {
   const session = await auth();
   if (!session?.user?.id) return { error: "unauthorized" };
 
   const message = await db.orm.public.Message.where({ id: messageId }).first();
-  if (!message || message.recipientId !== session.user.id) return { error: "unauthorized" };
+  if (!message || message.recipientId !== session.user.id)
+    return { error: "unauthorized" };
 
   const trimmed = replyContent.trim();
   if (trimmed.length > MAX_MESSAGE_LENGTH) return { error: "messageTooLong" };
@@ -151,7 +181,8 @@ export async function deleteReply(messageId: string): Promise<MessageState> {
   if (!session?.user?.id) return { error: "unauthorized" };
 
   const message = await db.orm.public.Message.where({ id: messageId }).first();
-  if (!message || message.recipientId !== session.user.id) return { error: "unauthorized" };
+  if (!message || message.recipientId !== session.user.id)
+    return { error: "unauthorized" };
 
   // Best-effort cleanup of any media file stored
   if (message.replyMediaUrl) {
@@ -177,7 +208,9 @@ export async function deleteReply(messageId: string): Promise<MessageState> {
       privacySettings: {
         ...privacy,
         pinnedMessageId: null,
-      } as unknown as Parameters<typeof db.orm.public.User.update>[0]["privacySettings"],
+      } as unknown as Parameters<
+        typeof db.orm.public.User.update
+      >[0]["privacySettings"],
     });
   }
 
@@ -191,13 +224,14 @@ export async function deleteReply(messageId: string): Promise<MessageState> {
 // ── Toggle public visibility on profile (with or without reply) ───────────
 
 export async function toggleMessagePublic(
-  messageId: string
+  messageId: string,
 ): Promise<MessageState & { isPublic?: boolean }> {
   const session = await auth();
   if (!session?.user?.id) return { error: "unauthorized" };
 
   const message = await db.orm.public.Message.where({ id: messageId }).first();
-  if (!message || message.recipientId !== session.user.id) return { error: "unauthorized" };
+  if (!message || message.recipientId !== session.user.id)
+    return { error: "unauthorized" };
 
   const nextPublic = !message.isReplyPublic;
   await db.orm.public.Message.where({ id: messageId }).update({
@@ -214,12 +248,15 @@ export async function toggleMessagePublic(
 
 // ── Star / Favorite message (auth required, ownership verified) ─────────
 
-export async function toggleStarMessage(messageId: string): Promise<MessageState> {
+export async function toggleStarMessage(
+  messageId: string,
+): Promise<MessageState> {
   const session = await auth();
   if (!session?.user?.id) return { error: "unauthorized" };
 
   const message = await db.orm.public.Message.where({ id: messageId }).first();
-  if (!message || message.recipientId !== session.user.id) return { error: "unauthorized" };
+  if (!message || message.recipientId !== session.user.id)
+    return { error: "unauthorized" };
 
   const newStatus = message.status === "starred" ? "approved" : "starred";
   await db.orm.public.Message.where({ id: messageId }).update({
@@ -232,12 +269,16 @@ export async function toggleStarMessage(messageId: string): Promise<MessageState
 
 // ── Report message (auth required, ownership verified) ─────────────────
 
-export async function reportMessage(messageId: string, reason: string): Promise<MessageState> {
+export async function reportMessage(
+  messageId: string,
+  reason: string,
+): Promise<MessageState> {
   const session = await auth();
   if (!session?.user?.id) return { error: "unauthorized" };
 
   const message = await db.orm.public.Message.where({ id: messageId }).first();
-  if (!message || message.recipientId !== session.user.id) return { error: "unauthorized" };
+  if (!message || message.recipientId !== session.user.id)
+    return { error: "unauthorized" };
 
   await db.orm.public.Report.create({
     messageId,
@@ -254,32 +295,88 @@ export async function reportMessage(messageId: string, reason: string): Promise<
   return { success: true };
 }
 
-export async function uploadReplyMedia(messageId: string, formData: FormData): Promise<MessageState> {
+export async function uploadReplyMedia(
+  messageId: string,
+  formData: FormData,
+): Promise<MessageState> {
   const session = await auth();
   if (!session?.user?.id) return { error: "unauthorized" };
   const message = await db.orm.public.Message.where({ id: messageId }).first();
-  if (!message || message.recipientId !== session.user.id) return { error: "unauthorized" };
-  const file = formData.get("media") as File | null;
-  if (!file || file.size === 0 || file.size > 15 * 1024 * 1024) return { error: "invalidMedia" };
-  if (!["audio/mpeg", "audio/mp4", "audio/webm", "video/mp4", "video/webm"].includes(file.type)) return { error: "invalidMedia" };
-  const extension = file.type.includes("webm") ? "webm" : file.type.includes("mpeg") ? "mp3" : "mp4";
+  if (!message || message.recipientId !== session.user.id)
+    return { error: "unauthorized" };
+  const validation = await validateUploadFile(
+    formData.get("media"),
+    [
+      "audio/mpeg",
+      "audio/mp4",
+      "audio/webm",
+      "video/mp4",
+      "video/webm",
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+    ],
+    15 * 1024 * 1024,
+  );
+  if (validation.error) {
+    return {
+      error:
+        validation.error === "invalidFileType"
+          ? "invalidMedia"
+          : validation.error,
+    };
+  }
+
+  const previousMediaUrl = message.replyMediaUrl;
+  let url: string;
   try {
-    const url = await uploadPublicAsset({ key: `replies/${session.user.id}/${message.id}/${crypto.randomUUID()}.${extension}`, body: new Uint8Array(await file.arrayBuffer()), contentType: file.type });
-    await db.orm.public.Message.where({ id: message.id }).update({ replyMediaUrl: url, replyMediaType: file.type });
-  } catch { return { error: "storageUnavailable" }; }
+    url = await uploadPublicAsset({
+      key: `replies/${session.user.id}/${message.id}/${crypto.randomUUID()}.${validation.file.extension}`,
+      body: validation.file.body,
+      contentType: validation.file.contentType,
+    });
+  } catch {
+    return { error: "storageUnavailable" };
+  }
+
+  try {
+    await db.orm.public.Message.where({ id: message.id }).update({
+      replyMediaUrl: url,
+      replyMediaType: validation.file.contentType,
+    });
+  } catch (error) {
+    await deletePublicAsset(url);
+    throw error;
+  }
+
+  if (previousMediaUrl && previousMediaUrl !== url) {
+    await deletePublicAsset(previousMediaUrl);
+  }
+
   revalidatePath("/inbox");
-  return { success: true };
+  return {
+    success: true,
+    data: { mediaUrl: url, mediaType: validation.file.contentType },
+  };
 }
 
 export async function blockSender(messageId: string): Promise<MessageState> {
   const session = await auth();
   if (!session?.user?.id) return { error: "unauthorized" };
   const message = await db.orm.public.Message.where({ id: messageId }).first();
-  if (!message || message.recipientId !== session.user.id) return { error: "unauthorized" };
+  if (!message || message.recipientId !== session.user.id)
+    return { error: "unauthorized" };
 
-  const existing = await db.orm.public.BlockedFingerprint.where({ userId: session.user.id, fingerprint: message.senderFingerprint }).first();
+  const existing = await db.orm.public.BlockedFingerprint.where({
+    userId: session.user.id,
+    fingerprint: message.senderFingerprint,
+  }).first();
   if (!existing) {
-    await db.orm.public.BlockedFingerprint.create({ userId: session.user.id, fingerprint: message.senderFingerprint });
+    await db.orm.public.BlockedFingerprint.create({
+      userId: session.user.id,
+      fingerprint: message.senderFingerprint,
+    });
   }
   revalidatePath("/inbox");
   revalidatePath("/settings");
@@ -318,7 +415,9 @@ export async function deleteMessage(messageId: string): Promise<MessageState> {
       privacySettings: {
         ...privacy,
         pinnedMessageId: null,
-      } as unknown as Parameters<typeof db.orm.public.User.update>[0]["privacySettings"],
+      } as unknown as Parameters<
+        typeof db.orm.public.User.update
+      >[0]["privacySettings"],
     });
   }
 
@@ -366,8 +465,10 @@ export async function fetchSentMessagesAction(): Promise<SentMessageData[]> {
   const session = await auth();
   if (!session?.user?.id) return [];
 
-  const sent = await db.orm.public.Message
-    .where({ senderId: session.user.id, senderDeleted: false })
+  const sent = await db.orm.public.Message.where({
+    senderId: session.user.id,
+    senderDeleted: false,
+  })
     .orderBy((m) => m.createdAt.desc())
     .all();
 
@@ -393,7 +494,9 @@ export async function fetchSentMessagesAction(): Promise<SentMessageData[]> {
 
 // ── Delete sent message for sender only (recipient keeps it) ────────────
 
-export async function deleteSentForMe(messageId: string): Promise<MessageState> {
+export async function deleteSentForMe(
+  messageId: string,
+): Promise<MessageState> {
   const session = await auth();
   if (!session?.user?.id) return { error: "unauthorized" };
 
@@ -413,7 +516,9 @@ export async function deleteSentForMe(messageId: string): Promise<MessageState> 
 
 // ── Delete sent message for everyone (hard delete, recipient loses it too) ──
 
-export async function deleteSentForEveryone(messageId: string): Promise<MessageState> {
+export async function deleteSentForEveryone(
+  messageId: string,
+): Promise<MessageState> {
   const session = await auth();
   if (!session?.user?.id) return { error: "unauthorized" };
 
@@ -429,4 +534,3 @@ export async function deleteSentForEveryone(messageId: string): Promise<MessageS
   revalidatePath("/inbox");
   return { success: true };
 }
-

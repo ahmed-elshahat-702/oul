@@ -3,7 +3,8 @@
 import { db } from "@/prisma/db";
 import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
-import { uploadPublicAsset } from "@/lib/s3-client";
+import { deletePublicAsset, uploadPublicAsset } from "@/lib/s3-client";
+import { validateUploadFile } from "@/lib/upload-validation";
 
 export type SettingsState = {
   success?: boolean;
@@ -131,19 +132,14 @@ export async function uploadAvatar(
     return { error: "unauthorized" };
   }
 
-  const file = formData.get("avatar") as File | null;
-  if (!file || file.size === 0) {
-    return { error: "noFileUploaded" };
-  }
-
-  // Max 5MB
-  if (file.size > 5 * 1024 * 1024) {
-    return { error: "fileTooLarge" };
-  }
-
   const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-  if (!allowedTypes.includes(file.type)) {
-    return { error: "invalidFileType" };
+  const validation = await validateUploadFile(
+    formData.get("avatar"),
+    allowedTypes,
+    5 * 1024 * 1024,
+  );
+  if (validation.error) {
+    return { error: validation.error };
   }
 
   const user = await db.orm.public.User.where({ id: session.user.id }).first();
@@ -170,27 +166,31 @@ export async function uploadAvatar(
     }
   }
 
-  const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
-  const key = `avatars/${user.id}/${crypto.randomUUID()}.${extension}`;
+  const key = `avatars/${user.id}/${crypto.randomUUID()}.${validation.file.extension}`;
   let publicUrl: string;
   try {
     publicUrl = await uploadPublicAsset({
       key,
-      body: new Uint8Array(await file.arrayBuffer()),
-      contentType: file.type,
+      body: validation.file.body,
+      contentType: validation.file.contentType,
     });
   } catch {
     return { error: "storageUnavailable" };
   }
 
   // Update user in DB
-  await db.orm.public.User.where({ id: user.id }).update({
-    avatarUrl: publicUrl,
-    privacySettings: {
-      ...privacy,
-      ...(googleAvatarUrl ? { googleAvatarUrl } : {}),
-    },
-  });
+  try {
+    await db.orm.public.User.where({ id: user.id }).update({
+      avatarUrl: publicUrl,
+      privacySettings: {
+        ...privacy,
+        ...(googleAvatarUrl ? { googleAvatarUrl } : {}),
+      },
+    });
+  } catch (error) {
+    await deletePublicAsset(publicUrl);
+    throw error;
+  }
 
   if (user.username) {
     revalidatePath(`/${user.username}`);

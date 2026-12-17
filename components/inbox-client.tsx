@@ -5,6 +5,7 @@ import MessageCard, { type MessageData } from "@/components/message-card";
 import SentMessageCard from "@/components/sent-message-card";
 import type { SentMessageData } from "@/actions/messages";
 import InboxRefreshButton from "@/components/inbox-refresh-button";
+import { Button, EmptyState, PageHeader } from "@/components/ui";
 import type { Dictionary } from "@/i18n/get-dictionary";
 
 export type SortOption =
@@ -306,14 +307,14 @@ export default function InboxClient({
         id: "all" as const,
         label: dict.inbox.tabAll,
         count: allCount,
-        activeColor: "text-foreground",
+        activeColor: "text-primary-400",
         activeBadge:
-          "bg-primary-500/10 text-primary-700 dark:text-primary-300 border-primary-500/20",
+          "bg-primary-500/12 text-primary-400 border-primary-500/20",
         icon: (isActive: boolean) => (
           <svg
-            className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+            className={`w-4 h-4 shrink-0 transition-transform duration-200 ease-apple ${
               isActive
-                ? "scale-105 text-primary-600 dark:text-primary-400"
+                ? "text-primary-400"
                 : "text-muted-foreground group-hover:text-foreground"
             }`}
             viewBox="0 0 24 24"
@@ -334,17 +335,17 @@ export default function InboxClient({
         label:
           dict.inbox.tabSent || (locale === "ar" ? "رسائلي المرسلة" : "Sent"),
         count: sentCount,
-        activeColor: "text-sky-600 dark:text-sky-400",
+        activeColor: "text-primary-400",
         activeBadge:
-          "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/25",
+          "bg-primary-500/12 text-primary-400 border-primary-500/20",
         icon: (isActive: boolean) => (
           <svg
-            className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+            className={`w-4 h-4 shrink-0 transition-transform duration-200 ease-apple ${
               locale === "ar" ? "-scale-x-100" : ""
             } ${
               isActive
-                ? "scale-105 text-sky-600 dark:text-sky-400"
-                : "text-muted-foreground group-hover:text-sky-500"
+                ? "text-primary-400"
+                : "text-muted-foreground group-hover:text-primary-400"
             }`}
             viewBox="0 0 24 24"
             fill="none"
@@ -363,15 +364,15 @@ export default function InboxClient({
         id: "starred" as const,
         label: dict.inbox.tabStarred,
         count: starredCount,
-        activeColor: "text-amber-600 dark:text-amber-400",
+        activeColor: "text-primary-400",
         activeBadge:
-          "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/25",
+          "bg-primary-500/12 text-primary-400 border-primary-500/20",
         icon: (isActive: boolean) => (
           <svg
-            className={`w-4 h-4 shrink-0 transition-all duration-200 ${
+            className={`w-4 h-4 shrink-0 transition-all duration-200 ease-apple ${
               isActive
-                ? "scale-110 text-amber-500 fill-amber-500 drop-shadow-[0_1px_3px_rgba(245,158,11,0.3)]"
-                : "text-muted-foreground group-hover:text-amber-500"
+                ? "text-primary-400 fill-primary-400"
+                : "text-muted-foreground group-hover:text-primary-400"
             }`}
             viewBox="0 0 24 24"
             fill={isActive ? "currentColor" : "none"}
@@ -391,15 +392,15 @@ export default function InboxClient({
           dict.inbox.tabPublic ||
           (locale === "ar" ? "معروضة في الملف" : "Public"),
         count: publicCount,
-        activeColor: "text-emerald-600 dark:text-emerald-400",
+        activeColor: "text-primary-400",
         activeBadge:
-          "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+          "bg-primary-500/12 text-primary-400 border-primary-500/20",
         icon: (isActive: boolean) => (
           <svg
-            className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+            className={`w-4 h-4 shrink-0 transition-transform duration-200 ease-apple ${
               isActive
-                ? "scale-105 text-emerald-600 dark:text-emerald-400"
-                : "text-muted-foreground group-hover:text-emerald-500"
+                ? "text-primary-400"
+                : "text-muted-foreground group-hover:text-primary-400"
             }`}
             viewBox="0 0 24 24"
             fill="none"
@@ -419,15 +420,15 @@ export default function InboxClient({
         id: "replied" as const,
         label: dict.inbox.tabReplied,
         count: repliedCount,
-        activeColor: "text-primary-600 dark:text-primary-400",
+        activeColor: "text-primary-400",
         activeBadge:
-          "bg-primary-500/15 text-primary-700 dark:text-primary-300 border-primary-500/25",
+          "bg-primary-500/12 text-primary-400 border-primary-500/20",
         icon: (isActive: boolean) => (
           <svg
-            className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+            className={`w-4 h-4 shrink-0 transition-transform duration-200 ease-apple ${
               isActive
-                ? "scale-105 text-primary-600 dark:text-primary-400"
-                : "text-muted-foreground group-hover:text-primary-500"
+                ? "text-primary-400"
+                : "text-muted-foreground group-hover:text-primary-400"
             }`}
             viewBox="0 0 24 24"
             fill="none"
@@ -446,18 +447,18 @@ export default function InboxClient({
         id: "reported" as const,
         label: dict.inbox.tabReported,
         count: reportedCount,
-        activeColor: "text-rose-600 dark:text-rose-400",
+        activeColor: "text-primary-400",
         activeBadge:
-          "bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/30",
+          "bg-primary-500/12 text-primary-400 border-primary-500/20",
         icon: (isActive: boolean) => (
           <span className="relative inline-flex items-center justify-center shrink-0">
             <svg
-              className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+              className={`w-4 h-4 shrink-0 transition-transform duration-200 ease-apple ${
                 isActive
-                  ? "scale-105 text-rose-600 dark:text-rose-400"
+                  ? "text-primary-400"
                   : reportedCount > 0
-                    ? "text-rose-500"
-                    : "text-muted-foreground group-hover:text-rose-500"
+                    ? "text-destructive"
+                    : "text-muted-foreground group-hover:text-destructive"
               }`}
               viewBox="0 0 24 24"
               fill="none"
@@ -472,7 +473,7 @@ export default function InboxClient({
               <line x1="12" y1="17" x2="12.01" y2="17" />
             </svg>
             {reportedCount > 0 && !isActive && (
-              <span className="absolute -top-1 -inset-e-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-background animate-pulse" />
+              <span className="absolute -top-1 -inset-e-1 w-2 h-2 rounded-full bg-destructive ring-2 ring-background animate-pulse" />
             )}
           </span>
         ),
@@ -638,23 +639,17 @@ export default function InboxClient({
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {dict.inbox.title}
-          </h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {allCount} {dict.inbox.messagesCount}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <PageHeader
+        eyebrow={locale === "ar" ? "الوارد" : "Inbox"}
+        title={dict.inbox.title}
+        description={`${allCount} ${dict.inbox.messagesCount}`}
+        action={
           <InboxRefreshButton
             refreshLabel={locale === "ar" ? "تحديث" : "Refresh"}
             refreshedLabel={locale === "ar" ? "تم تحديث الرسائل" : "Refreshed"}
           />
-        </div>
-      </div>
+        }
+      />
 
       {/* Filter Tabs */}
       <div className="relative group/tabs">
@@ -664,7 +659,7 @@ export default function InboxClient({
             type="button"
             onClick={() => scrollTabs("start")}
             aria-label={locale === "ar" ? "التمرير للبداية" : "Scroll to start"}
-            className="absolute inset-y-1.5 inset-s-1.5 z-20 hidden sm:flex items-center justify-center w-8 h-[calc(100%-12px)] my-auto rounded-md bg-card hover:bg-muted text-foreground border border-border transition-colors cursor-pointer"
+            className="absolute inset-y-1.5 inset-s-1.5 z-20 hidden sm:flex items-center justify-center w-8 h-[calc(100%-12px)] my-auto rounded-full bg-card hover:bg-muted text-foreground border border-border/60 transition-colors duration-200 ease-apple cursor-pointer"
           >
             <svg
               className="w-4 h-4"
@@ -690,7 +685,7 @@ export default function InboxClient({
           role="tablist"
           aria-label={dict.inbox.title || "Filter messages"}
           onMouseDown={handleMouseDown}
-          className={`flex items-center gap-1.5 p-1 bg-muted/50 rounded-lg border border-border overflow-x-auto scrollbar-none select-none ${
+          className={`flex items-center gap-1 rounded-xl border border-border/60 bg-card/40 p-1 overflow-x-auto scrollbar-none select-none shadow-oul-sm ${
             isDragging
               ? "cursor-grabbing scroll-auto"
               : "cursor-grab sm:cursor-default scroll-smooth"
@@ -758,10 +753,10 @@ export default function InboxClient({
                     });
                   }
                 }}
-                className={`group relative flex items-center gap-2 px-3 py-1.5 rounded-md text-xs sm:text-[13px] font-medium whitespace-nowrap transition-colors select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`group relative flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-300 ease-apple select-none cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-[13px] ${
                   isActive
-                    ? `bg-card ${tab.activeColor} border border-border font-semibold shadow-xs`
-                    : "text-muted-foreground hover:text-foreground hover:bg-card/40 border border-transparent"
+                    ? `bg-primary-500/12 ${tab.activeColor} font-semibold`
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
                 }`}
               >
                 {tab.icon(isActive)}
@@ -771,12 +766,18 @@ export default function InboxClient({
                     isActive
                       ? `border ${tab.activeBadge}`
                       : tab.id === "reported" && reportedCount > 0
-                        ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 font-bold"
-                        : "bg-background/80 dark:bg-card/80 text-muted-foreground group-hover:text-foreground border border-border/50"
+                        ? "bg-destructive/15 text-destructive border border-destructive/30 font-semibold"
+                        : "bg-muted/60 text-muted-foreground group-hover:text-foreground border border-border/50"
                   }`}
                 >
                   {tab.count}
                 </span>
+                {isActive && (
+                  <span
+                    className="absolute inset-x-3 -bottom-[3px] h-[2px] rounded-full bg-linear-to-r from-primary-400 to-accent-300"
+                    aria-hidden="true"
+                  />
+                )}
               </button>
             );
           })}
@@ -788,7 +789,7 @@ export default function InboxClient({
             type="button"
             onClick={() => scrollTabs("end")}
             aria-label={locale === "ar" ? "التمرير للنهاية" : "Scroll to end"}
-            className="absolute inset-y-1.5 inset-e-1.5 z-20 hidden sm:flex items-center justify-center w-8 h-[calc(100%-12px)] my-auto rounded-md bg-card hover:bg-muted text-foreground border border-border transition-colors cursor-pointer"
+            className="absolute inset-y-1.5 inset-e-1.5 z-20 hidden sm:flex items-center justify-center w-8 h-[calc(100%-12px)] my-auto rounded-full bg-card hover:bg-muted text-foreground border border-border/60 transition-colors duration-200 ease-apple cursor-pointer"
           >
             <svg
               className="w-4 h-4"
@@ -811,7 +812,7 @@ export default function InboxClient({
       </div>
 
       {/* Search and Sort Toolbar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+      <div className="flex flex-col items-stretch gap-2 rounded-xl border border-border/60 bg-card/50 p-1.5 sm:flex-row sm:items-center">
         {/* Search in messages */}
         <div className="relative flex-1" role="search">
           <div className="absolute inset-y-0 inset-s-3 z-10 flex items-center pointer-events-none text-muted-foreground">
@@ -845,7 +846,7 @@ export default function InboxClient({
               dict.inbox.searchPlaceholder || "Search in messages..."
             }
             aria-label={dict.inbox.searchAriaLabel || "Search messages"}
-            className="w-full rounded-md border border-input bg-background ps-9 pe-9 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-colors [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
+            className="w-full rounded-lg border border-transparent bg-input ps-9 pe-9 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-colors duration-200 ease-apple [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
           />
 
           {searchQuery && (
@@ -896,7 +897,7 @@ export default function InboxClient({
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             aria-label={dict.inbox.sortBy || "Sort by"}
-            className="w-full sm:w-auto appearance-none rounded-md border border-input bg-background ps-8.5 pe-8 py-2 text-xs sm:text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-colors cursor-pointer"
+            className="w-full appearance-none rounded-lg border border-transparent bg-input ps-8.5 pe-8 py-2 text-xs sm:w-auto sm:text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-colors duration-200 ease-apple cursor-pointer"
           >
             <option value="newest">{dict.inbox.sortNewest}</option>
             <option value="oldest">{dict.inbox.sortOldest}</option>
@@ -943,7 +944,7 @@ export default function InboxClient({
           <button
             type="button"
             onClick={() => setSearchQuery("")}
-            className="text-primary-600 hover:text-primary-700 dark:text-primary-400 font-medium underline-offset-2 hover:underline cursor-pointer"
+            className="text-primary-500 hover:text-primary-400 font-medium underline-offset-2 hover:underline cursor-pointer"
           >
             {dict.inbox.clearSearch || "Clear search"}
           </button>
@@ -960,8 +961,8 @@ export default function InboxClient({
           sortedAndFilteredSentMessages.length === 0 ? (
             searchQuery.trim() ? (
               /* Empty Search Results */
-              <div className="text-center py-14 px-4 rounded-lg border border-border bg-card/20 space-y-3">
-                <div className="w-10 h-10 rounded-md bg-muted flex items-center justify-center mx-auto text-muted-foreground">
+              <EmptyState
+                icon={
                   <svg
                     className="w-5 h-5"
                     xmlns="http://www.w3.org/2000/svg"
@@ -976,31 +977,29 @@ export default function InboxClient({
                       d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
                     />
                   </svg>
-                </div>
-                <div>
-                  <p className="text-base font-semibold text-foreground">
-                    {(
-                      dict.inbox.noSearchResults ||
-                      'No messages found matching "{query}"'
-                    ).replace("{query}", searchQuery.trim())}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground max-w-sm mx-auto">
-                    {dict.inbox.noSearchResultsDesc ||
-                      "Try different keywords or clear your search query."}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium bg-primary-600 text-white hover:bg-primary-700 transition-colors cursor-pointer"
-                >
-                  {dict.inbox.clearSearch || "Clear search"}
-                </button>
-              </div>
+                }
+                title={(
+                  dict.inbox.noSearchResults ||
+                  'No messages found matching "{query}"'
+                ).replace("{query}", searchQuery.trim())}
+                description={
+                  dict.inbox.noSearchResultsDesc ||
+                  "Try different keywords or clear your search query."
+                }
+                action={
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => setSearchQuery("")}
+                  >
+                    {dict.inbox.clearSearch || "Clear search"}
+                  </Button>
+                }
+              />
             ) : (
               /* Empty Sent Tab */
-              <div className="text-center py-16 rounded-lg border border-border bg-card/20 space-y-2">
-                <div className="w-10 h-10 rounded-md bg-muted flex items-center justify-center mx-auto text-muted-foreground">
+              <EmptyState
+                icon={
                   <svg
                     className="w-5 h-5"
                     xmlns="http://www.w3.org/2000/svg"
@@ -1015,20 +1014,20 @@ export default function InboxClient({
                       d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
                     />
                   </svg>
-                </div>
-                <p className="text-base text-muted-foreground font-medium">
-                  {dict.inbox.noSentMessages ||
-                    (locale === "ar"
-                      ? "لم ترسل أي رسائل مجهولة بعد"
-                      : "No sent messages yet")}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground max-w-sm mx-auto">
-                  {dict.inbox.noSentMessagesDesc ||
-                    (locale === "ar"
-                      ? "حين ترسل رسالة مجهولة لمستخدم آخر وأنت مسجّل الدخول، ستظهر هنا."
-                      : "Messages you send while signed in will appear here.")}
-                </p>
-              </div>
+                }
+                title={
+                  dict.inbox.noSentMessages ||
+                  (locale === "ar"
+                    ? "لم ترسل أي رسائل مجهولة بعد"
+                    : "No sent messages yet")
+                }
+                description={
+                  dict.inbox.noSentMessagesDesc ||
+                  (locale === "ar"
+                    ? "حين ترسل رسالة مجهولة لمستخدم آخر وأنت مسجّل الدخول، ستظهر هنا."
+                    : "Messages you send while signed in will appear here.")
+                }
+              />
             )
           ) : (
             <div className="space-y-4">
@@ -1049,8 +1048,8 @@ export default function InboxClient({
         ) : sortedAndFilteredMessages.length === 0 ? (
           searchQuery.trim() ? (
             /* Empty Search Results */
-            <div className="text-center py-14 px-4 rounded-lg border border-border bg-card/20 space-y-3">
-              <div className="w-10 h-10 rounded-md bg-muted flex items-center justify-center mx-auto text-muted-foreground">
+            <EmptyState
+              icon={
                 <svg
                   className="w-5 h-5"
                   xmlns="http://www.w3.org/2000/svg"
@@ -1065,32 +1064,30 @@ export default function InboxClient({
                     d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
                   />
                 </svg>
-              </div>
-              <div>
-                <p className="text-base font-semibold text-foreground">
-                  {(
-                    dict.inbox.noSearchResults ||
-                    'No messages found matching "{query}"'
-                  ).replace("{query}", searchQuery.trim())}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground max-w-sm mx-auto">
-                  {dict.inbox.noSearchResultsDesc ||
-                    "Try different keywords or clear your search query."}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium bg-primary-600 text-white hover:bg-primary-700 transition-colors cursor-pointer"
-              >
-                {dict.inbox.clearSearch || "Clear search"}
-              </button>
-            </div>
+              }
+              title={(
+                dict.inbox.noSearchResults ||
+                'No messages found matching "{query}"'
+              ).replace("{query}", searchQuery.trim())}
+              description={
+                dict.inbox.noSearchResultsDesc ||
+                "Try different keywords or clear your search query."
+              }
+              action={
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => setSearchQuery("")}
+                >
+                  {dict.inbox.clearSearch || "Clear search"}
+                </Button>
+              }
+            />
           ) : (
             /* Empty Tab */
-            <div className="text-center py-16 rounded-lg border border-border bg-card/20">
-              <p className="text-base text-muted-foreground font-medium">
-                {activeTab === "starred"
+            <EmptyState
+              title={
+                activeTab === "starred"
                   ? dict.inbox.noStarredMessages
                   : activeTab === "public"
                     ? dict.inbox.noPublicMessages ||
@@ -1099,14 +1096,14 @@ export default function InboxClient({
                       ? dict.inbox.noRepliedMessages
                       : activeTab === "reported"
                         ? dict.inbox.noFlaggedMessages
-                        : dict.inbox.noMessages}
-              </p>
-              {activeTab === "all" && (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  {dict.inbox.noMessagesDescription}
-                </p>
-              )}
-            </div>
+                        : dict.inbox.noMessages
+              }
+              description={
+                activeTab === "all"
+                  ? dict.inbox.noMessagesDescription
+                  : undefined
+              }
+            />
           )
         ) : (
           <div className="space-y-4">

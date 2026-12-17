@@ -1,9 +1,10 @@
-"use client";
+﻿"use client";
 
 import { useActionState, useState, useEffect, useRef } from "react";
 import { sendMessage, type MessageState } from "@/actions/messages";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { toast } from "@/components/ui/toast";
+import { Button, Textarea } from "@/components/ui";
 
 const MAX_LENGTH = 1000;
 const QUICK_EMOJIS = [
@@ -101,47 +102,63 @@ export default function SendMessageForm({
   // If successfully sent, show interactive celebration card
   if (isSuccess) {
     return (
-      <div className="text-center py-8 px-4 space-y-4">
-        <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
-          <svg
-            className="w-6 h-6"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+      <div className="anim-scale-in flex flex-col items-center gap-4 px-4 py-10 text-center">
+        <div className="relative">
+          <div
+            className="absolute inset-0 rounded-full bg-success/20 blur-xl"
             aria-hidden="true"
-          >
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
+          />
+          <div className="relative flex h-16 w-16 items-center justify-center rounded-full border border-success/30 bg-success/10 text-success">
+            <span className="absolute inset-0 rounded-full border border-success/40 animate-ping opacity-40" />
+            <svg
+              className="h-7 w-7"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
         </div>
-        <div className="space-y-1 max-w-sm mx-auto">
-          <h3 className="text-lg font-bold text-foreground">
+        <div className="max-w-sm space-y-1.5">
+          <h3 className="text-lg font-semibold tracking-tight text-foreground">
             {dict.profile.messageSent}
           </h3>
-          <p className="text-xs sm:text-sm text-muted-foreground">
+          <p className="text-[12px] leading-relaxed text-muted-foreground">
             {dict.profile.anonymousEncrypted}
           </p>
         </div>
-        <div className="pt-2">
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-md font-semibold text-sm bg-primary-600 hover:bg-primary-700 text-white transition-colors cursor-pointer"
-          >
+        <div className="pt-1">
+          <Button type="button" size="lg" onClick={handleReset}>
             <span>{dict.profile.sendAnother}</span>
-          </button>
+            <svg
+              className="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Error banner if submission failed */}
       {state?.error && (
-        <div className="rounded-md bg-destructive/10 border border-destructive/25 p-3 text-sm font-medium text-destructive flex items-center gap-2">
+        <div className="flex items-center gap-2 rounded-xl border border-destructive/25 bg-destructive/10 p-3 text-[13px] font-medium text-destructive anim-slide-up">
           <svg
             className="w-4 h-4 shrink-0"
             viewBox="0 0 24 24"
@@ -163,19 +180,20 @@ export default function SendMessageForm({
         </div>
       )}
 
-      {/* Suggested prompts section */}
-      <div className="bg-muted/30 rounded-lg p-3 border border-border">
-        <div className="flex items-center justify-between gap-2 mb-2.5">
-          <span className="text-xs font-semibold text-muted-foreground">
+      {/* Suggested prompt chips */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-[12px] font-medium text-primary-300">
             {dict.prompts.title}
           </span>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={handleShufflePrompts}
-            className="text-xs text-primary-600 dark:text-primary-400 hover:underline font-semibold flex items-center gap-1 cursor-pointer transition-colors"
           >
             <span>{dict.prompts.shuffle}</span>
-          </button>
+          </Button>
         </div>
         <div className="flex flex-wrap gap-2">
           {visiblePrompts.map((prompt, idx) => (
@@ -183,7 +201,7 @@ export default function SendMessageForm({
               key={`${promptOffset}-${idx}`}
               type="button"
               onClick={() => handleSelectPrompt(prompt)}
-              className="text-xs bg-card hover:bg-muted text-foreground/90 border border-border rounded-md px-3 py-1.5 transition-colors text-start cursor-pointer leading-relaxed"
+              className="group/chip max-w-full text-start text-[12px] leading-relaxed rounded-lg border border-border/70 bg-elevated/50 px-3 py-2.5 text-foreground/85 transition-all duration-300 ease-apple hover:-translate-y-0.5 hover:border-primary-500/40 hover:bg-elevated active:scale-[0.98] cursor-pointer"
             >
               &ldquo;{prompt}&rdquo;
             </button>
@@ -191,7 +209,7 @@ export default function SendMessageForm({
         </div>
       </div>
 
-      <form action={formAction} className="space-y-3.5">
+      <form action={formAction} className="space-y-5">
         <input
           type="hidden"
           name="recipientUsername"
@@ -202,20 +220,20 @@ export default function SendMessageForm({
         )}
 
         <div className="relative group">
-          <textarea
+          <Textarea
             ref={textareaRef}
             name="content"
             value={content}
             onChange={(e) => setContent(e.target.value)}
             maxLength={MAX_LENGTH}
-            rows={4}
+            rows={5}
             required
             placeholder={
               activePrompt
                 ? `${dict.profile.messagePlaceholder}`
                 : dict.profile.messagePlaceholder
             }
-            className="w-full rounded-lg border border-input bg-background px-4 py-3 text-sm resize-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent transition-colors leading-relaxed"
+            className="min-h-37.5 rounded-xl border-border/70 bg-input/60 px-4 py-3.5 text-[15px] leading-relaxed"
           />
 
           {/* Quick Clear Button if text exists */}
@@ -223,8 +241,8 @@ export default function SendMessageForm({
             <button
               type="button"
               onClick={() => setContent("")}
-              className="absolute top-3 inset-e-3 p-1 rounded-full text-muted-foreground/60 hover:text-foreground hover:bg-muted transition-colors text-xs"
-              title="Clear"
+              className="absolute top-3.5 inset-e-3.5 p-1 rounded-full text-muted-foreground/60 hover:text-foreground hover:bg-muted transition-colors text-xs cursor-pointer"
+              title={dict.common.clear}
             >
               ✕
             </button>
@@ -232,9 +250,9 @@ export default function SendMessageForm({
         </div>
 
         {/* Quick Emoji Toolbar */}
-        <div className="flex items-center justify-between flex-wrap gap-2 pt-0.5">
+        <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-1 overflow-x-auto py-1 scrollbar-none max-w-full">
-            <span className="text-[11px] font-semibold text-muted-foreground me-1 hidden sm:inline">
+            <span className="text-[11px] font-medium text-muted-foreground me-1 hidden sm:inline">
               {dict.profile.quickEmojis}:
             </span>
             {QUICK_EMOJIS.map((emoji) => (
@@ -242,7 +260,7 @@ export default function SendMessageForm({
                 key={emoji}
                 type="button"
                 onClick={() => handleAddEmoji(emoji)}
-                className="w-7 h-7 inline-flex items-center justify-center rounded-lg hover:bg-muted text-base transition-transform active:scale-125 hover:scale-110 cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-base transition-all duration-200 ease-spring hover:-translate-y-0.5 hover:bg-muted active:scale-125 cursor-pointer"
               >
                 {emoji}
               </button>
@@ -253,9 +271,9 @@ export default function SendMessageForm({
           <span
             className={`text-xs font-mono font-medium ${
               content.length > MAX_LENGTH * 0.95
-                ? "text-rose-500 font-bold"
+                ? "text-destructive font-semibold"
                 : content.length > MAX_LENGTH * 0.8
-                  ? "text-amber-500"
+                  ? "text-warning"
                   : "text-muted-foreground"
             }`}
           >
@@ -263,11 +281,11 @@ export default function SendMessageForm({
           </span>
         </div>
 
-        {/* Action bar with trust note and submit button */}
-        <div className="flex items-center justify-between gap-3 pt-2 border-t border-border/50">
+        {/* Action bar with trust note and bold CTA */}
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-border/60">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-medium">
             <svg
-              className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"
+              className="w-3.5 h-3.5 text-success shrink-0"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -284,15 +302,16 @@ export default function SendMessageForm({
             </span>
           </div>
 
-          <button
+          <Button
             type="submit"
+            size="lg"
             disabled={isPending || content.trim().length === 0}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-primary-600 hover:bg-primary-700 px-5 py-2 text-sm font-semibold text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="sheen w-full sm:w-auto"
           >
             {isPending ? (
               <>
                 <svg
-                  className="animate-spin h-4 w-4 text-white"
+                  className="animate-spin h-4 w-4"
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
@@ -316,9 +335,22 @@ export default function SendMessageForm({
             ) : (
               <>
                 <span>{dict.profile.sendButton}</span>
+                <svg
+                  className="h-4 w-4 rtl:rotate-180"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
               </>
             )}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

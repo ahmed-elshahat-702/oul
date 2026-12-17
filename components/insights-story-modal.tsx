@@ -1,9 +1,10 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { toast } from "@/components/ui/toast";
+import { Button } from "@/components/ui";
 
 const emptySubscribe = () => () => {};
 
@@ -88,16 +89,16 @@ export default function InsightsStoryModal({
 
     // Gradient Background
     const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-    bgGrad.addColorStop(0, "#09090b");
-    bgGrad.addColorStop(0.5, "#18181b");
-    bgGrad.addColorStop(1, "#311042");
+    bgGrad.addColorStop(0, "#070b14");
+    bgGrad.addColorStop(0.5, "#0d1524");
+    bgGrad.addColorStop(1, "#142045");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
     // Decorative radial glow
     ctx.save();
     const glow = ctx.createRadialGradient(540, 600, 20, 540, 600, 500);
-    glow.addColorStop(0, "rgba(168, 85, 247, 0.25)");
+    glow.addColorStop(0, "rgba(59, 110, 246, 0.25)");
     glow.addColorStop(1, "transparent");
     ctx.fillStyle = glow;
     ctx.beginPath();
@@ -113,7 +114,7 @@ export default function InsightsStoryModal({
 
     ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
     ctx.font = "32px system-ui, sans-serif";
-    ctx.fillText("ملخص إحصائيات صراحتي 📊", width / 2, 280);
+    ctx.fillText(dict.analytics.storyCardSummary, width / 2, 280);
 
     // Avatar Circle
     const avatarX = width / 2;
@@ -121,7 +122,7 @@ export default function InsightsStoryModal({
     ctx.save();
     ctx.beginPath();
     ctx.arc(avatarX, avatarY, 90, 0, Math.PI * 2);
-    ctx.fillStyle = "#9333ea";
+    ctx.fillStyle = "#3b6ef6";
     ctx.fill();
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 5;
@@ -149,10 +150,14 @@ export default function InsightsStoryModal({
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = "#c084fc";
+    ctx.fillStyle = "#ddbf7e";
     ctx.font = "bold 34px system-ui, sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText("👥 زوار الملف الشخصي (30 يوماً)", cardX + cardW - 50, 790);
+    ctx.fillText(
+      `👥 ${dict.analytics.profileVisitors30Days}`,
+      cardX + cardW - 50,
+      790,
+    );
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 64px system-ui, sans-serif";
@@ -172,7 +177,11 @@ export default function InsightsStoryModal({
 
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 34px system-ui, sans-serif";
-    ctx.fillText("💬 مرسلو الرسائل الفريدون", cardX + cardW - 50, 1050);
+    ctx.fillText(
+      `💬 ${dict.analytics.uniqueSenders}`,
+      cardX + cardW - 50,
+      1050,
+    );
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 64px system-ui, sans-serif";
@@ -192,14 +201,18 @@ export default function InsightsStoryModal({
 
     ctx.fillStyle = "#facc15";
     ctx.font = "bold 34px system-ui, sans-serif";
-    ctx.fillText("⏰ أكثر الأوقات نشاطاً", cardX + cardW - 50, 1310);
+    ctx.fillText(
+      `⏰ ${dict.analytics.peakVisitHour}`,
+      cardX + cardW - 50,
+      1310,
+    );
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 64px system-ui, sans-serif";
     ctx.fillText(data.peakHour, cardX + cardW - 50, 1400);
 
     setDataUrl(canvas.toDataURL("image/png"));
-  }, [isOpen, data]);
+  }, [isOpen, data, dict]);
 
   async function handleDownload() {
     if (!dataUrl) return;
@@ -207,7 +220,7 @@ export default function InsightsStoryModal({
     link.download = `oul-insights-${data.username}.png`;
     link.href = dataUrl;
     link.click();
-    toast.success("تم تنزيل بطاقة الإحصائيات بنجاح! 📸");
+    toast.success(dict.analytics.storyDownloadSuccess);
   }
 
   async function handleNativeShare() {
@@ -231,8 +244,8 @@ export default function InsightsStoryModal({
           navigator.share
         ) {
           await navigator.share({
-            title: `إحصائيات @${data.username} على قول`,
-            text: "ملخص صراحتي على منصة قول 📊",
+            title: `${dict.analytics.title} @${data.username}`,
+            text: dict.analytics.storyCardSummary,
             files: [file],
           });
         } else {
@@ -250,16 +263,120 @@ export default function InsightsStoryModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-999 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-999 flex items-center justify-center p-4 bg-background/70 backdrop-blur-md anim-fade"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-md bg-card border border-border rounded-lg p-5 shadow-lg flex flex-col max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-3 border-b border-border">
-          <div className="flex items-center gap-2">
+      <div className="oul-panel anim-scale-in relative flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden">
+        <div
+          className="oul-hairline absolute inset-x-0 top-0 h-px"
+          aria-hidden="true"
+        />
+
+        {/* Header */}
+        <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary-500/25 bg-primary-500/12 text-primary-400">
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg>
+            </div>
+            <h3 className="text-base font-semibold tracking-tight text-foreground">
+              {dict.analytics.storyCardTitle}
+            </h3>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={onClose}
+            aria-label={dict.common.close}
+          >
             <svg
-              className="w-4 h-4 text-primary-600 dark:text-primary-400"
+              className="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </Button>
+        </header>
+
+        {/* Canvas & Preview Container */}
+        <div className="flex-1 overflow-y-auto px-5 py-4">
+          <div className="group/preview relative flex items-center justify-center overflow-hidden rounded-2xl border border-border bg-elevated shadow-inner">
+            <canvas ref={canvasRef} className="hidden" />
+            {dataUrl ? (
+              <>
+                {/* Fullscreen Floating Trigger */}
+                <button
+                  type="button"
+                  onClick={() => setIsFullscreen(true)}
+                  title={dict.social.storyFullscreen}
+                  aria-label={dict.social.storyFullscreen}
+                  className="absolute top-2.5 inset-e-2.5 z-10 inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-black/60 px-2.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-all hover:bg-black/85 active:scale-[0.97] cursor-pointer"
+                >
+                  <svg
+                    className="h-3.5 w-3.5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                  </svg>
+                  <span>{dict.social.storyFullscreen}</span>
+                </button>
+
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={dataUrl}
+                  alt={dict.analytics.storyCardTitle}
+                  onClick={() => setIsFullscreen(true)}
+                  title={dict.social.storyZoomPreview}
+                  className="max-h-[55vh] w-auto cursor-zoom-in object-contain transition-transform duration-200"
+                />
+              </>
+            ) : (
+              <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
+                {dict.common.loading}...
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Footer actions */}
+        <div className="flex items-center gap-2 border-t border-border px-5 py-4">
+          <Button
+            type="button"
+            size="md"
+            onClick={handleNativeShare}
+            disabled={isGenerating || !dataUrl}
+            className="flex-1"
+          >
+            <svg
+              className="h-4 w-4"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -268,87 +385,26 @@ export default function InsightsStoryModal({
               strokeLinejoin="round"
               aria-hidden="true"
             >
-              <line x1="18" y1="20" x2="18" y2="10" />
-              <line x1="12" y1="20" x2="12" y2="4" />
-              <line x1="6" y1="20" x2="6" y2="14" />
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
             </svg>
-            <h3 className="font-bold text-base text-foreground">
-              بطاقة ملخص الإحصائيات للستوري
-            </h3>
-          </div>
-          <button
+            <span>{dict.social.shareToStory}</span>
+          </Button>
+
+          <Button
             type="button"
-            onClick={onClose}
-            className="text-muted-foreground hover:text-foreground text-sm p-1.5 rounded-md hover:bg-muted cursor-pointer transition-colors"
-          >
-            ✕
-          </button>
-        </div>
-
-        {/* Canvas & Preview Container */}
-        <div className="relative group/preview flex items-center justify-center my-3 rounded-md overflow-hidden bg-neutral-900 border border-border shadow-inner max-h-115">
-          <canvas ref={canvasRef} className="hidden" />
-          {dataUrl ? (
-            <>
-              {/* Fullscreen Floating Trigger */}
-              <button
-                type="button"
-                onClick={() => setIsFullscreen(true)}
-                title="عرض بملء الشاشة"
-                aria-label="عرض بملء الشاشة"
-                className="absolute top-2.5 inset-e-2.5 z-10 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-black/60 hover:bg-black/85 text-white backdrop-blur-md border border-white/15 text-xs font-medium shadow-md transition-all active:scale-95 cursor-pointer"
-              >
-                <svg
-                  className="w-3.5 h-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
-                </svg>
-                <span>ملء الشاشة</span>
-              </button>
-
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={dataUrl}
-                alt="Insights Story Preview"
-                onClick={() => setIsFullscreen(true)}
-                title="اضغط للتكبير بملء الشاشة"
-                className="max-h-110 w-auto object-contain rounded-md shadow-sm cursor-zoom-in transition-transform duration-200"
-              />
-            </>
-          ) : (
-            <div className="h-64 flex items-center justify-center text-sm text-muted-foreground">
-              {dict.common.loading}...
-            </div>
-          )}
-        </div>
-
-        {/* Actions */}
-        <div className="pt-2 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleNativeShare}
-            disabled={isGenerating || !dataUrl}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md bg-primary-600 hover:bg-primary-700 text-white py-2.5 px-3 sm:px-4 text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer"
-          >
-            <span>مشاركة للستوري</span>
-          </button>
-
-          <button
-            type="button"
+            variant="outline"
+            size="md"
             onClick={() => setIsFullscreen(true)}
             disabled={!dataUrl}
-            title="عرض بملء الشاشة"
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border hover:bg-muted text-foreground py-2.5 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
+            title={dict.social.storyFullscreen}
+            aria-label={dict.social.storyFullscreen}
           >
             <svg
-              className="w-4 h-4 text-primary-500"
+              className="h-4 w-4 text-primary-400"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -359,17 +415,20 @@ export default function InsightsStoryModal({
             >
               <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
             </svg>
-            <span className="hidden xs:inline">ملء الشاشة</span>
-          </button>
+            <span className="hidden sm:inline">
+              {dict.social.storyFullscreen}
+            </span>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="md"
             onClick={handleDownload}
             disabled={isGenerating || !dataUrl}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border hover:bg-muted text-foreground py-2.5 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
           >
             <svg
-              className="w-4 h-4"
+              className="h-4 w-4"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -382,24 +441,24 @@ export default function InsightsStoryModal({
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            <span>تحميل</span>
-          </button>
+            <span>{dict.social.downloadImage}</span>
+          </Button>
         </div>
       </div>
 
       {/* Fullscreen Lightbox Modal */}
       {isFullscreen && dataUrl && (
         <div
-          className="fixed inset-0 z-1000 flex flex-col items-center justify-between p-3 sm:p-6 bg-black/95 backdrop-blur-xl animate-in fade-in duration-200"
+          className="fixed inset-0 z-1000 flex flex-col items-center justify-between p-3 sm:p-6 bg-background/95 backdrop-blur-2xl anim-fade"
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsFullscreen(false);
           }}
         >
           {/* Top Bar */}
-          <div className="w-full max-w-4xl flex items-center justify-between z-10 py-1 px-2 text-white">
+          <div className="z-10 flex w-full max-w-4xl items-center justify-between px-2 py-1 text-white">
             <div className="flex items-center gap-2">
-              <span className="text-xs sm:text-sm font-semibold text-white/90">
-                بطاقة ملخص الإحصائيات
+              <span className="text-xs font-semibold text-white/90 sm:text-sm">
+                {dict.analytics.storyCardTitle}
               </span>
             </div>
 
@@ -407,10 +466,10 @@ export default function InsightsStoryModal({
               <button
                 type="button"
                 onClick={handleDownload}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors cursor-pointer border border-white/15"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20 cursor-pointer active:scale-[0.97]"
               >
                 <svg
-                  className="w-3.5 h-3.5"
+                  className="h-3.5 w-3.5"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -423,31 +482,43 @@ export default function InsightsStoryModal({
                   <polyline points="7 10 12 15 17 10" />
                   <line x1="12" y1="15" x2="12" y2="3" />
                 </svg>
-                <span>تحميل</span>
+                <span>{dict.social.downloadImage}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setIsFullscreen(false)}
-                className="p-1.5 sm:p-2 rounded-md bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors cursor-pointer border border-white/15 text-sm"
-                title="إغلاق ملء الشاشة (Esc)"
-                aria-label="إغلاق ملء الشاشة"
+                title={dict.social.storyCloseFullscreen}
+                aria-label={dict.social.storyFullscreen}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white/90 transition-colors hover:bg-white/20 hover:text-white cursor-pointer active:scale-[0.97]"
               >
-                ✕
+                <svg
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
             </div>
           </div>
 
           {/* Centered High-Res Image */}
           <div
-            className="flex-1 flex items-center justify-center my-auto w-full p-1"
+            className="my-auto flex w-full flex-1 items-center justify-center p-1"
             onClick={() => setIsFullscreen(false)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={dataUrl}
-              alt="Insights Story Fullscreen"
-              className="max-h-[82vh] sm:max-h-[86vh] max-w-full w-auto object-contain rounded-2xl shadow-2xl transition-transform"
+              alt={dict.analytics.storyCardTitle}
+              className="max-h-[82vh] w-auto max-w-full rounded-2xl object-contain shadow-oul-lg transition-transform sm:max-h-[86vh]"
               onClick={(e) => e.stopPropagation()}
             />
           </div>

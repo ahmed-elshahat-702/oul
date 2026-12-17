@@ -55,7 +55,7 @@ export default function EmojiReactions({
   }
 
   return (
-    <div className="flex items-center flex-wrap gap-1.5 pt-2 select-none">
+    <div className="flex items-center flex-wrap gap-1.5 select-none">
       {ALLOWED_EMOJIS.map((emoji) => {
         const count = counts[emoji] || 0;
         const hasReacted = userReactions.includes(emoji);
@@ -66,19 +66,17 @@ export default function EmojiReactions({
             type="button"
             onClick={() => handleReact(emoji)}
             aria-label={`React ${emoji}`}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+            className={`group inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all duration-200 ease-apple hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer ${
               hasReacted
-                ? "bg-primary-500/15 border-primary-500/40 text-primary-700 dark:text-primary-300"
+                ? "bg-primary-500/15 border-primary-500/40 text-primary-400 shadow-oul-sm"
                 : "bg-card hover:bg-muted border-border text-muted-foreground hover:text-foreground"
             }`}
           >
-            <span className="text-sm leading-none">
+            <span className="text-sm leading-none transition-transform duration-200 ease-apple group-hover:scale-110">
               {emoji}
             </span>
             {count > 0 && (
-              <span className="text-[11px] font-mono font-bold">
-                {count}
-              </span>
+              <span className="text-[11px] font-mono font-semibold">{count}</span>
             )}
           </button>
         );

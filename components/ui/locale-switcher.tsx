@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { localeNames, type Locale } from "@/i18n/config";
+import { localeNames, locales, type Locale } from "@/i18n/config";
 
 export default function LocaleSwitcher({
   currentLocale,
@@ -22,13 +22,34 @@ export default function LocaleSwitcher({
   }
 
   return (
-    <button
-      onClick={switchLocale}
-      disabled={isPending}
-      className="text-sm px-3 py-1.5 rounded-lg border border-border hover:bg-muted transition-colors disabled:opacity-50"
+    <div
+      className="inline-flex items-center gap-0.5 rounded-lg border border-border/70 bg-muted/40 p-0.5"
+      role="group"
       aria-label={`Switch to ${localeNames[nextLocale]}`}
     >
-      {isPending ? "..." : localeNames[nextLocale]}
-    </button>
+      {locales.map((loc) => {
+        const isActive = loc === currentLocale;
+
+        return (
+          <button
+            key={loc}
+            type="button"
+            onClick={() => {
+              if (!isActive) switchLocale();
+            }}
+            disabled={isPending}
+            aria-pressed={isActive}
+            aria-label={localeNames[loc]}
+            className={`inline-flex min-h-11 min-w-10 items-center justify-center rounded-md px-2 text-[11px] font-semibold transition-all duration-200 ease-apple active:scale-[0.97] disabled:opacity-60 sm:min-h-0 sm:min-w-8 sm:py-1 ${
+              isActive
+                ? "bg-primary-600 text-white shadow-oul-sm"
+                : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+            }`}
+          >
+            {loc}
+          </button>
+        );
+      })}
+    </div>
   );
 }

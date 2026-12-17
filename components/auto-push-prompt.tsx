@@ -1,9 +1,10 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useTransition } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { saveSubscription } from "@/actions/push-notifications";
 import { toast } from "@/components/ui/toast";
+import { Button } from "@/components/ui";
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -118,8 +119,7 @@ export default function AutoPushPrompt({ dict }: { dict: Dictionary }) {
                         navigator.userAgent,
                       );
                       toast.success(
-                        dict.settings.pushEnabledSuccess ||
-                          "تم تفعيل الإشعارات الفورية بنجاح!",
+                        dict.settings.pushEnabledSuccess,
                       );
                     }
                   } else if (perm === "denied") {
@@ -167,15 +167,13 @@ export default function AutoPushPrompt({ dict }: { dict: Dictionary }) {
               navigator.userAgent,
             );
             toast.success(
-              dict.settings.pushEnabledSuccess ||
-                "تم تفعيل الإشعارات الفورية بنجاح!",
+              dict.settings.pushEnabledSuccess,
             );
           }
           setShowPrompt(false);
         } else {
           toast.error(
-            dict.settings.pushPermissionDenied ||
-              "تم حظر إذن الإشعارات من إعدادات المتصفح",
+            dict.settings.pushPermissionDenied,
           );
           setShowPrompt(false);
         }
@@ -196,51 +194,84 @@ export default function AutoPushPrompt({ dict }: { dict: Dictionary }) {
   }
 
   return (
-    <div className="mb-6 rounded-lg bg-card border border-border p-4 shadow-sm">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary-500/10 text-primary-600 dark:text-primary-400">
+    <div className="relative mb-6 overflow-hidden rounded-2xl border border-border bg-card shadow-oul-sm anim-slide-up">
+      <div
+        className="oul-hairline absolute inset-x-0 top-0 h-px"
+        aria-hidden="true"
+      />
+
+      <button
+        type="button"
+        onClick={handleDismiss}
+        className="absolute top-3.5 inset-e-3.5 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+        aria-label={dict.settings.later}
+      >
+        <svg
+          className="h-3.5 w-3.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <div className="flex flex-col gap-4 p-5 pe-12 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex items-start gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-600 text-white">
             <svg
-              className="w-4 h-4"
+              className="h-5 w-5"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
               strokeWidth={2}
               aria-hidden="true"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+              />
             </svg>
           </div>
-          <div className="space-y-0.5">
-            <h4 className="text-sm sm:text-base font-bold text-foreground">
-              {dict.settings.pushNotificationsPromptTitle ||
-                "فعّل الإشعارات الفورية"}
+
+          <div className="space-y-1">
+            <span className="text-[13px] font-medium text-primary-400">
+              {dict.common.appName}
+            </span>
+            <h4 className="text-sm font-semibold tracking-tight text-foreground sm:text-base">
+              {dict.settings.pushNotificationsPromptTitle}
             </h4>
-            <p className="text-xs text-muted-foreground leading-relaxed max-w-xl">
-              {dict.settings.pushNotificationsPromptDesc ||
-                "احصل على تنبيه فوري على جهازك فور وصول أي رسالة جديدة إلى صراحتك!"}
+            <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
+              {dict.settings.pushNotificationsPromptDesc}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-          <button
+        <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={handleDismiss}
-            className="rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted transition-colors"
           >
-            {dict.settings.later || "لاحقاً"}
-          </button>
-          <button
+            {dict.settings.later}
+          </Button>
+          <Button
             type="button"
+            size="md"
             onClick={handleEnablePush}
             disabled={isSubscribing}
-            className="rounded-md bg-primary-600 px-4 py-1.5 text-xs sm:text-sm font-semibold text-white hover:bg-primary-700 transition-colors disabled:opacity-50"
           >
             {isSubscribing
               ? dict.common.loading
-              : dict.settings.enablePushNow || "تفعيل الآن"}
-          </button>
+              : dict.settings.enablePushNow}
+          </Button>
         </div>
       </div>
     </div>

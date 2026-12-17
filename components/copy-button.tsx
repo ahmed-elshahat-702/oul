@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "@/components/ui/toast";
+import { Button } from "@/components/ui";
 
 export function CopyButtonClient({
   text,
@@ -35,15 +36,48 @@ export function CopyButtonClient({
   }
 
   return (
-    <button
+    <Button
+      type="button"
+      size="sm"
+      variant={copied ? "outline" : "primary"}
       onClick={handleCopy}
-      className={`shrink-0 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-        copied
-          ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-          : "bg-primary-600 text-white hover:bg-primary-700"
-      }`}
+      aria-live="polite"
+      className="shrink-0"
     >
-      {copied ? copiedLabel : label}
-    </button>
+      {copied ? (
+        <span className="inline-flex items-center gap-1.5 text-success">
+          <svg
+            className="w-3.5 h-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+          {copiedLabel}
+        </span>
+      ) : (
+        <span className="inline-flex items-center gap-1.5">
+          <svg
+            className="w-3.5 h-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          {label}
+        </span>
+      )}
+    </Button>
   );
 }

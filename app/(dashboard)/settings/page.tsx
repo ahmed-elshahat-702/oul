@@ -5,9 +5,10 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import SettingsClient from "@/components/settings-client";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "الإعدادات - أُول",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const dict = await getDictionary(await getLocale());
+  return { title: `${dict.settings.title} - ${dict.common.appName}` };
+}
 
 function calculateUsernameCooldown(lastUsernameChange?: string) {
   if (!lastUsernameChange) return { canChangeUsername: true, daysUntilUsernameChange: 0 };

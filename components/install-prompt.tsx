@@ -1,7 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { Button } from "@/components/ui";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -68,56 +69,99 @@ export default function InstallPrompt({ dict }: { dict: Dictionary }) {
   }
 
   return (
-    <div className="relative rounded-lg bg-card border border-border p-4 shadow-sm">
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-oul-sm anim-slide-up">
+      <div
+        className="oul-hairline absolute inset-x-0 top-0 h-px"
+        aria-hidden="true"
+      />
+
       <button
         type="button"
         onClick={() => setDismissed(true)}
-        className="absolute top-3 inset-e-3 text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md"
-        aria-label="Dismiss"
+        className="absolute top-3 inset-e-3 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+        aria-label={dict.common.close}
       >
-        ✕
+        <svg
+          className="h-3.5 w-3.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
       </button>
 
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pe-6">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-md bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-                aria-hidden="true"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
-            </div>
-            <h4 className="font-bold text-sm sm:text-base text-foreground">
-              {dict.settings.installApp || "تثبيت تطبيق قول على جهازك"}
-            </h4>
+      <div className="flex flex-col gap-4 pe-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-600 text-white">
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
           </div>
-          <p className="text-xs text-muted-foreground max-w-lg">
-            {dict.settings.installAppDesc ||
-              "ثبّت التطبيق على شاشة جهازك لتجربة أسرع وإشعارات مباشرة وسهولة في الاستخدام."}
-          </p>
 
-          {isIos && !deferredPrompt && (
-            <p className="text-xs font-medium text-primary-600 dark:text-primary-400 pt-1">
-              {dict.settings.iosInstallInstructions ||
-                "لتثبيت التطبيق على آيفون: اضغط على زر المشاركة ثم 'إضافة إلى الصفحة الرئيسية'"}
+          <div className="space-y-1">
+            <span className="text-[13px] font-medium text-primary-400">
+              {dict.common.appName}
+            </span>
+            <h4 className="text-sm font-semibold tracking-tight text-foreground sm:text-base">
+              {dict.settings.installApp}
+            </h4>
+            <p className="max-w-lg text-xs leading-relaxed text-muted-foreground">
+              {dict.settings.installAppDesc}
             </p>
-          )}
+
+            {isIos && !deferredPrompt && (
+              <p className="flex items-start gap-1.5 pt-1 text-xs font-medium text-primary-400">
+                <svg
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 16V4m0 0L8 8m4-4l4 4" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1" />
+                </svg>
+                <span>
+                  {dict.settings.iosInstallInstructions}
+                </span>
+              </p>
+            )}
+          </div>
         </div>
 
         {deferredPrompt && (
-          <button
+          <Button
             type="button"
+            size="md"
             onClick={handleInstallClick}
-            className="shrink-0 rounded-md bg-primary-600 hover:bg-primary-700 px-4 py-2 text-xs sm:text-sm font-medium text-white transition-colors"
+            className="shrink-0 self-end sm:self-center"
           >
-            {dict.settings.installBtn || "تثبيت الآن"}
-          </button>
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" />
+            </svg>
+            {dict.settings.installBtn}
+          </Button>
         )}
       </div>
     </div>

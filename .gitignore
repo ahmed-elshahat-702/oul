@@ -46,3 +46,11 @@ dist/
 
 # Tasks
 tasks.md
+.chrome-audit
+.chrome-debug
+.claude
+.cursor
+.agents
+.devin
+.screens
+.scripts

@@ -7,6 +7,7 @@ import {
   type AuthState,
 } from "@/actions/users";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { Badge, Button, Input, Label } from "@/components/ui";
 
 export default function CompleteProfileForm({ dict }: { dict: Dictionary }) {
   const [state, formAction, isPending] = useActionState<AuthState, FormData>(
@@ -53,83 +54,192 @@ export default function CompleteProfileForm({ dict }: { dict: Dictionary }) {
     : null;
 
   return (
-    <div className="space-y-6">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold">
+    <div className="space-y-7">
+      {/* Header block */}
+      <header>
+        <div className="flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary-400" />
+          <span className="text-[12px] font-medium text-primary-300">
+            {dict.common.appName}
+          </span>
+        </div>
+        <h1 className="mt-3 text-[30px] font-bold leading-tight tracking-[-0.025em] text-foreground sm:text-[34px]">
           {dict.auth.completeProfileTitle}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2.5 max-w-sm text-pretty text-[13px] leading-relaxed text-muted-foreground">
           {dict.auth.completeProfileDescription}
         </p>
-      </div>
+      </header>
 
-      <form action={formAction} className="space-y-4">
-        {errorMessage && (
-          <div className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-3 text-sm text-red-600 dark:text-red-400">
-            {errorMessage}
+      <form action={formAction} className="space-y-5">
+        <div className="space-y-1.5">
+          <Label htmlFor="username">{dict.auth.chooseUsername}</Label>
+          <div className="relative">
+            <span className="pointer-events-none absolute inset-y-0 inset-s-3.5 z-10 flex items-center font-mono text-sm text-primary-300">
+              @
+            </span>
+            <Input
+              id="username"
+              name="username"
+              type="text"
+              required
+              autoComplete="username"
+              pattern="^[a-zA-Z0-9_]{3,20}$"
+              dir="ltr"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="ahmed_123"
+              className="ps-9"
+            />
           </div>
-        )}
-
-        <div>
-          <label
-            htmlFor="username"
-            className="block text-sm font-medium mb-1.5"
-          >
-            {dict.auth.chooseUsername}
-          </label>
-          <input
-            id="username"
-            name="username"
-            type="text"
-            required
-            autoComplete="username"
-            pattern="^[a-zA-Z0-9_]{3,20}$"
-            dir="ltr"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            className="w-full rounded-md border border-input bg-background px-4 py-2.5 text-sm placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent"
-            placeholder="ahmed_123"
-          />
 
           {/* Availability feedback */}
-          <div className="mt-1.5 text-xs">
+          <div className="min-h-6 pt-0.5" aria-live="polite">
             {availability === "checking" && (
-              <span className="text-muted-foreground">
+              <Badge variant="neutral">
+                <svg
+                  className="h-3 w-3 animate-spin"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  />
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"
+                  />
+                </svg>
                 {dict.common.loading}
-              </span>
+              </Badge>
             )}
             {availability === "available" && (
-              <span className="text-green-600 dark:text-green-400">
+              <Badge variant="success">
+                <svg
+                  className="h-3 w-3"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
                 {dict.auth.usernameAvailable}
-              </span>
+              </Badge>
             )}
             {availability === "taken" && (
-              <span className="text-red-600 dark:text-red-400">
+              <Badge variant="danger">
+                <svg
+                  className="h-3 w-3"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
                 {dict.auth.usernameTaken}
-              </span>
+              </Badge>
             )}
             {availability === "invalid" && (
-              <span className="text-red-600 dark:text-red-400">
+              <Badge variant="danger">
+                <svg
+                  className="h-3 w-3"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
                 {dict.auth.usernameInvalid}
-              </span>
+              </Badge>
             )}
             {availability === "idle" && (
-              <span className="text-muted-foreground">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 {dict.auth.usernameInvalid}
-              </span>
+              </p>
             )}
           </div>
         </div>
 
-        <button
+        {errorMessage && (
+          <div
+            role="alert"
+            className="flex items-start gap-3 rounded-xl border border-destructive/25 bg-destructive/10 px-4 py-3 text-start text-sm text-destructive"
+          >
+            <svg
+              className="mt-0.5 h-4 w-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4" />
+              <path d="M12 16h.01" />
+            </svg>
+            <span className="leading-relaxed">{errorMessage}</span>
+          </div>
+        )}
+
+        <Button
           type="submit"
+          size="lg"
           disabled={
             isPending || availability === "taken" || availability === "invalid"
           }
-          className="w-full rounded-md bg-primary-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full"
         >
-          {isPending ? dict.common.loading : dict.auth.continueButton}
-        </button>
+          {isPending ? (
+            <>
+              <svg
+                className="h-4 w-4 animate-spin"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                />
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"
+                />
+              </svg>
+              {dict.common.loading}
+            </>
+          ) : (
+            dict.auth.continueButton
+          )}
+        </Button>
       </form>
     </div>
   );

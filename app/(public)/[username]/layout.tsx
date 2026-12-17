@@ -1,11 +1,10 @@
 import { getLocale } from "@/lib/get-locale";
 import LocaleSwitcher from "@/components/ui/locale-switcher";
+import { BrandMark } from "@/components/ui";
 import { getDictionary } from "@/i18n/get-dictionary";
 import Link from "next/link";
-import Image from "next/image";
 import { getOptionalSession } from "@/lib/auth-helpers";
 import { getUserByUsername } from "@/lib/get-user";
-import { notFound } from "next/navigation";
 
 export default async function UsernameLayout({
   children,
@@ -17,70 +16,52 @@ export default async function UsernameLayout({
   const { username } = await params;
   const user = await getUserByUsername(username);
 
-  if (!user) {
-    notFound();
-  }
-
   const locale = await getLocale();
   const dict = await getDictionary(locale);
   const session = await getOptionalSession();
 
   const userSettings =
-    (user.privacySettings as Record<string, unknown> | null) || {};
+    (user?.privacySettings as Record<string, unknown> | null) || {};
   const userTheme = (userSettings.theme as string) || "default";
 
   return (
     <div
       data-theme={userTheme !== "default" ? userTheme : undefined}
-      className="relative flex flex-1 flex-col min-h-screen overflow-hidden bg-background text-foreground transition-colors"
+      className="relative flex min-h-screen flex-1 flex-col overflow-x-clip bg-background text-foreground transition-colors"
     >
-      {/* Top Navbar */}
-      <header className="border-b border-border bg-background sticky top-0 z-40 transition-colors">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
-          {/* Brand Logo */}
+      {/* Sticky glass navbar */}
+      <header className="sticky top-0 z-40 border-b border-border/50 bg-background/70 backdrop-blur-2xl transition-colors">
+        <div className="oul-hairline absolute inset-x-0 top-0 h-px" aria-hidden="true" />
+        <div className="relative mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          {/* Brand */}
           <Link
             href="/"
-            className="flex items-center gap-2.5 group select-none"
+            className="group flex select-none items-center gap-2.5"
             title={dict.common.appName}
           >
-            <div className="relative w-8 h-8 shrink-0 transition-transform duration-200 group-hover:scale-105 active:scale-95">
-              <Image
-                src="/logo-light.png"
-                alt={dict.common.appName}
-                width={32}
-                height={32}
-                className="theme-logo-light w-full h-full object-contain dark:hidden"
-                priority
-              />
-              <Image
-                src="/logo-dark.svg"
-                alt={dict.common.appName}
-                width={32}
-                height={32}
-                className="theme-logo-dark w-full h-full object-contain hidden dark:block"
-                priority
-              />
-            </div>
-            <span className="text-xl font-black text-primary-600 dark:text-primary-400 tracking-tight transition-colors">
+            <span className="transition-transform duration-300 ease-apple group-hover:scale-105 group-active:scale-95">
+              <BrandMark size="sm" label={dict.common.appName} />
+            </span>
+            <span className="text-lg font-bold tracking-tight text-foreground">
               {dict.common.appName}
             </span>
           </Link>
 
-          {/* Quick Nav Links & Actions */}
+          {/* Actions */}
           <div className="flex items-center gap-2 sm:gap-3">
             <LocaleSwitcher currentLocale={locale} />
 
             {session?.user ? (
               <Link
                 href="/inbox"
-                className="inline-flex items-center justify-center text-xs sm:text-sm font-bold bg-primary-600 hover:bg-primary-700 text-white px-3.5 sm:px-4 py-1.5 rounded-md transition-colors"
+                className="inline-flex items-center justify-center rounded-xl bg-primary-600 px-4 py-2 text-xs font-semibold text-white transition-all duration-200 ease-apple hover:bg-primary-500 active:scale-[0.97] sm:text-[13px]"
               >
                 <span>{dict.nav.inbox}</span>
               </Link>
             ) : (
               <Link
                 href="/register"
-                className="inline-flex items-center justify-center text-xs sm:text-sm font-bold bg-primary-600 hover:bg-primary-700 text-white px-3.5 sm:px-4 py-1.5 rounded-md transition-colors"
+                className="inline-flex items-center justify-center rounded-xl bg-primary-600 px-4 py-2 text-xs font-semibold text-white transition-all duration-200 ease-apple hover:bg-primary-500 active:scale-[0.97] sm:text-[13px]"
               >
                 <span>{dict.nav.register}</span>
               </Link>
@@ -90,36 +71,40 @@ export default async function UsernameLayout({
       </header>
 
       {/* Page content */}
-      <main className="flex-1 flex flex-col">{children}</main>
+      <main className="flex flex-1 flex-col">{children}</main>
 
       {/* Minimal Footer */}
-      <footer className="border-t border-border bg-background py-6 mt-12 transition-colors">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+      <footer className="relative mt-12 border-t border-border/60 bg-card/20 transition-colors">
+        <div className="oul-hairline absolute inset-x-0 top-0 h-px" aria-hidden="true" />
+        <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-4 px-4 py-6 text-[11px] text-muted-foreground sm:flex-row sm:px-6">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-foreground">
+            <span className="font-semibold text-foreground">
               {dict.common.appName}
             </span>
-            <span>•</span>
+            <span className="text-border-strong">•</span>
             <span>
               © {new Date().getFullYear()} {dict.common.appName}
             </span>
           </div>
 
           <div className="flex items-center gap-4">
-            <Link href="/" className="hover:text-foreground transition-colors">
+            <Link
+              href="/"
+              className="transition-colors hover:text-foreground"
+            >
               {dict.nav.home}
             </Link>
-            <span>•</span>
+            <span className="text-border-strong">•</span>
             <Link
               href="/login"
-              className="hover:text-foreground transition-colors"
+              className="transition-colors hover:text-foreground"
             >
               {dict.nav.login}
             </Link>
-            <span>•</span>
+            <span className="text-border-strong">•</span>
             <Link
               href="/register"
-              className="font-semibold text-primary-600 dark:text-primary-400 hover:underline transition-colors"
+              className="font-semibold text-primary-300 transition-colors hover:text-primary-200"
             >
               {dict.landing.getStarted}
             </Link>

@@ -2,6 +2,8 @@ import SendMessageForm from "@/components/send-message-form";
 import CustomPromptBanner from "@/components/custom-prompt-banner";
 import EmojiReactions from "@/components/emoji-reactions";
 import ProfileShareBar from "@/components/profile-share-bar";
+import ProfileNotFound from "@/components/profile-not-found";
+import Reveal from "@/components/motion/reveal";
 import { getMultipleReactionsAction } from "@/actions/reactions";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { recordProfileVisit } from "@/lib/analytics";
@@ -13,7 +15,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
-import { notFound } from "next/navigation";
+import { Badge, EmptyState } from "@/components/ui";
 
 type Props = {
   params: Promise<{ username: string }>;
@@ -33,9 +35,9 @@ const THEME_STYLES: Record<string, ThemeStyle> = {
     avatarRing:
       "ring-primary-500/30 bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400",
     accentBadge:
-      "bg-primary-500/10 text-primary-700 dark:text-primary-300 border border-primary-500/20",
+      "bg-primary-500/10 text-primary-300 border border-primary-500/20",
     quoteBorder: "border-primary-500",
-    glowColor: "from-primary-500/20 to-purple-600/10",
+    glowColor: "from-primary-500/25 to-accent-400/10",
   },
   midnight: {
     avatarRing: "ring-emerald-400/40 bg-emerald-950/60 text-emerald-300",
@@ -76,12 +78,13 @@ function parsePromptAndContent(content: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
   const user = await getUserByUsername(username);
+  const dict = await getDictionary(await getLocale());
 
-  const title = `@${username} | أرسل لي رسالة صريحة ومجهولة - قول`;
+  const title = dict.profile.metadataTitle.replace("{username}", username);
   const description =
     user?.bio && user.bio.trim().length > 0
       ? user.bio
-      : `أرسل رسالة صريحة وسرية لـ @${username} دون معرفة هويتك على منصة قول.`;
+      : dict.profile.metadataDescription.replace("{username}", username);
 
   return {
     title,
@@ -108,21 +111,22 @@ export default async function PublicProfilePage({
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const locale = await getLocale();
   const dict = await getDictionary(locale);
+  const isAr = locale === "ar";
 
   // Look up the user by username
   const user = await getUserByUsername(username);
 
   if (!user) {
-    notFound();
+    return <ProfileNotFound />;
   }
 
   // Check if visitor is the profile owner
   const session = await getOptionalSession();
   const isOwner = Boolean(
     session?.user &&
-      (session.user.id === user.id ||
-        (user.username &&
-          session.user.username?.toLowerCase() === user.username.toLowerCase())),
+    (session.user.id === user.id ||
+      (user.username &&
+        session.user.username?.toLowerCase() === user.username.toLowerCase())),
   );
 
   // Record profile visit only for external visitors, not the owner
@@ -172,60 +176,126 @@ export default async function PublicProfilePage({
     sortedReplies.map((m) => m.id),
   );
 
+  const memberSince = user.createdAt
+    ? new Date(user.createdAt.toString()).toLocaleDateString(
+        isAr ? "ar-EG" : "en-US",
+        { month: "long", year: "numeric" },
+      )
+    : null;
+
   return (
     <div
       data-theme={userTheme !== "default" ? userTheme : undefined}
-      className="w-full min-h-screen transition-colors bg-background text-foreground relative"
+      className="relative min-h-screen w-full overflow-x-clip bg-background text-foreground transition-colors"
     >
-      {/* Dynamic ambient header glow */}
+      {/* Themed atmosphere */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-152 overflow-hidden"
+        aria-hidden="true"
+      >
+        <div
+          className={`absolute -top-44 inset-s-1/2 h-144 w-xl -translate-x-1/2 rounded-full bg-linear-to-b ${themeStyle.glowColor} opacity-40 blur-[120px]`}
+        />
+        <div className="absolute inset-0 oul-grid opacity-25" />
+      </div>
 
-      <div className="max-w-2xl mx-auto px-4 py-8 sm:py-12 space-y-8">
-        {/* ── 1. Profile Header ── */}
-        <div className="text-center relative">
-          {/* Avatar with animated aura ring */}
-          <div className="relative inline-block mb-4">
+      <main className="relative mx-auto w-full max-w-2xl px-4 py-10 sm:px-6 sm:py-16">
+        {/* ── 1. Profile header ── */}
+        <header className="stagger flex flex-col items-center text-center">
+          {/* Avatar */}
+          <div className="relative mb-5 inline-flex">
             <div
-              className={`relative inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-full text-2xl sm:text-3xl font-bold ring-2 ring-border ${themeStyle.avatarRing}`}
-            >
-              {user.avatarUrl ? (
-                <Image
-                  src={user.avatarUrl}
-                  alt={user.username || ""}
-                  width={112}
-                  height={112}
-                  className="w-full h-full rounded-full object-cover"
-                  referrerPolicy="no-referrer"
-                  unoptimized
-                  priority
-                />
-              ) : (
-                user.username?.[0]?.toUpperCase() || "?"
-              )}
+              className={`absolute -inset-5 rounded-full bg-linear-to-b ${themeStyle.glowColor} opacity-50 blur-2xl`}
+              aria-hidden="true"
+            />
+            <div className="relative rounded-full bg-linear-to-tr from-primary-400/50 via-transparent to-accent-300/50 p-[1.5px]">
+              <div className="rounded-full bg-background p-1.5">
+                <div
+                  className={`relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full text-3xl font-semibold ring-2 ring-border sm:h-28 sm:w-28 sm:text-4xl ${themeStyle.avatarRing}`}
+                >
+                  {user.avatarUrl ? (
+                    <Image
+                      src={user.avatarUrl}
+                      alt={user.username || ""}
+                      width={112}
+                      height={112}
+                      className="h-full w-full rounded-full object-cover"
+                      referrerPolicy="no-referrer"
+                      unoptimized
+                      priority
+                    />
+                  ) : (
+                    user.username?.[0]?.toUpperCase() || "?"
+                  )}
+                </div>
+              </div>
             </div>
 
-            {/* Accepting messages pulse badge */}
+            {/* Presence */}
             <span
-              className="absolute bottom-1 inset-e-1 flex h-4 w-4"
-              title={dict.profile.acceptingMessages}
-            ></span>
+              className="absolute bottom-1.5 inset-e-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-background bg-success text-background"
+              aria-hidden="true"
+            >
+              <svg
+                className="h-3 w-3"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
           </div>
 
-          {/* User Handle & Status */}
-          <div className="space-y-1.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center justify-center gap-1.5">
-              <span>@{user.username}</span>
-            </h1>
-          </div>
+          {/* Handle */}
+          <p className="text-[11px] font-medium tracking-[0.14em] text-subtle-foreground uppercase">
+            {isAr ? "ملف شخصي" : "Public profile"}
+          </p>
+          <h1
+            className="mt-2 text-[2rem] font-bold leading-tight tracking-[-0.02em] sm:text-[2.5rem]"
+            dir="ltr"
+          >
+            @{user.username}
+          </h1>
 
-          {/* User Bio */}
-          {user.bio && user.bio.trim().length > 0 && (
-            <p className="mt-3 max-w-md mx-auto leading-relaxed text-sm text-muted-foreground">
+          {/* Bio */}
+          {user.bio && user.bio.trim().length > 0 ? (
+            <p className="mx-auto mt-3 max-w-md text-pretty text-[13px] leading-relaxed text-muted-foreground sm:text-sm">
               {user.bio}
+            </p>
+          ) : (
+            <p className="mt-3 text-[13px] text-muted-foreground">
+              {isAr
+                ? "هذه مساحتي للرسائل الصريحة — اسألني أي شيء."
+                : "This is my space for honest messages — ask me anything."}
             </p>
           )}
 
-          {/* Profile Quick Actions (Copy Link, Share, Story Card) */}
-          <div className="mt-4">
+          {/* Meta row */}
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="live-dot" aria-hidden="true" />
+              {dict.profile.acceptingMessages}
+            </span>
+            {memberSince && (
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1 w-1 rounded-full bg-border-strong" />
+                {isAr
+                  ? `عضو منذ ${memberSince}`
+                  : `Member since ${memberSince}`}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1 w-1 rounded-full bg-border-strong" />
+              {sortedReplies.length} {dict.social.publicReplies}
+            </span>
+          </div>
+
+          {/* Quick actions */}
+          <div className="mt-5">
             <ProfileShareBar
               profileUrl={profileUrl}
               username={user.username!}
@@ -233,265 +303,388 @@ export default async function PublicProfilePage({
               avatarUrl={user.avatarUrl}
             />
           </div>
-        </div>
+        </header>
 
-        {/* ── 2. Custom Prompt Banner (if active) ── */}
+        {/* ── 2. Pinned prompt ── */}
         {activePrompt && (
-          <CustomPromptBanner
-            promptText={activePrompt}
-            username={user.username!}
-            titleLabel={dict.profile.customQuestionFrom}
-            subtitleLabel={dict.profile.customQuestionDesc}
-          />
+          <Reveal delay={80} className="mt-8">
+            <CustomPromptBanner
+              promptText={activePrompt}
+              titleLabel={dict.profile.customQuestionFrom}
+              subtitleLabel={dict.profile.customQuestionDesc}
+            />
+          </Reveal>
         )}
 
-        {/* ── 3. Send Anonymous Message Form Card OR Owner Profile Notice ── */}
-        {isOwner ? (
-          <div className="relative rounded-lg p-5 sm:p-6 bg-card border border-border overflow-hidden">
-            {/* Subtle top edge gradient bar */}
-            <div
-              className="absolute top-0 inset-x-0 h-0.5 bg-primary-600"
-              aria-hidden="true"
-            />
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="flex h-2 w-2 rounded-full bg-primary-600"
-                    aria-hidden="true"
-                  />
-                  <h2 className="text-base sm:text-lg font-bold text-foreground">
-                    {dict.profile.yourOwnProfileTitle}
-                  </h2>
+        {/* ── 3. Composer / owner notice ── */}
+        <Reveal delay={120} className="mt-8">
+          {isOwner ? (
+            <div className="oul-panel relative overflow-hidden p-5 sm:p-6">
+              <div className="oul-noise" aria-hidden="true" />
+              <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3.5">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary-500/25 bg-primary-500/10 text-primary-300">
+                    <svg
+                      className="h-5 w-5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                      <path d="M9 12l2 2 4-4" />
+                    </svg>
+                  </span>
+                  <div className="space-y-1">
+                    <h2 className="text-base font-semibold tracking-tight text-foreground">
+                      {dict.profile.yourOwnProfileTitle}
+                    </h2>
+                    <p className="max-w-md text-[12px] leading-relaxed text-muted-foreground">
+                      {dict.profile.yourOwnProfileDesc}
+                    </p>
+                  </div>
                 </div>
-                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                  {dict.profile.yourOwnProfileDesc}
-                </p>
-              </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <Link
-                  href="/inbox"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold transition-colors"
-                >
-                  <svg
-                    className="w-3.5 h-3.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/inbox"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary-600 px-4 py-2.5 text-xs font-semibold text-white transition-all duration-200 ease-apple hover:bg-primary-500 active:scale-[0.97]"
                   >
-                    <rect width="20" height="16" x="2" y="4" rx="2" />
-                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                  </svg>
-                  <span>{dict.profile.goToInbox}</span>
-                </Link>
-
-                <Link
-                  href="/settings"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-muted hover:bg-muted/80 text-foreground border border-border text-xs font-medium transition-colors"
-                >
-                  <svg
-                    className="w-3.5 h-3.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
+                    <svg
+                      className="h-3.5 w-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                    <span>{dict.profile.goToInbox}</span>
+                  </Link>
+                  <Link
+                    href="/settings"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card/60 px-4 py-2.5 text-xs font-medium text-foreground transition-colors hover:bg-muted/60"
                   >
-                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                  <span>{dict.profile.editProfile}</span>
-                </Link>
+                    {dict.profile.editProfile}
+                  </Link>
+                </div>
               </div>
-            </div>
-          </div>
-        ) : (
-          <div className="relative rounded-lg p-5 sm:p-6 bg-card border border-border overflow-hidden">
-            {/* Subtle top edge gradient bar */}
-            <div className="absolute top-0 inset-x-0 h-0.5 bg-primary-600" aria-hidden="true" />
-
-            <div className="flex items-center justify-between gap-3 mb-5">
-              <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-                <span>{dict.profile.sendAnonymousMessage}</span>
-              </h2>
-            </div>
-
-            <SendMessageForm
-              dict={dict}
-              recipientUsername={user.username!}
-              activePrompt={activePrompt}
-            />
-          </div>
-        )}
-
-        {/* ── 4. Public Replies Section ── */}
-        <div className="space-y-4 pt-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-1">
-            <h2 className="text-lg font-bold flex items-center gap-2">
-              <span>{dict.social.publicReplies}</span>
-              <span
-                className={`text-xs font-bold px-2 py-0.5 rounded-full ${themeStyle.accentBadge}`}
-              >
-                {sortedReplies.length}
-              </span>
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              {dict.profile.publicRepliesSubtitle}
-            </p>
-          </div>
-
-          {sortedReplies.length === 0 ? (
-            <div className="text-center py-12 px-4 space-y-2">
-              <p className="text-foreground font-semibold text-sm">
-                {dict.social.noPublicReplies}
-              </p>
-              <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                {locale === "ar"
-                  ? "كن أول من يرسل رسالة مميزة لتتم مشاركتها في هذا الملف!"
-                  : "Be the first to send a confession to be published here!"}
-              </p>
             </div>
           ) : (
-            <div className="space-y-4">
-              {sortedReplies.map((msg) => {
+            <div
+              id="composer"
+              className="oul-panel relative overflow-hidden p-5 sm:p-6"
+            >
+              <div className="oul-noise" aria-hidden="true" />
+              <div className="relative">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary-500/25 bg-primary-500/10 text-primary-300">
+                      <svg
+                        className="h-5 w-5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect width="20" height="16" x="2" y="4" rx="2.5" />
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                      </svg>
+                    </span>
+                    <div>
+                      <p className="text-[11px] font-medium text-primary-300">
+                        {dict.inbox.anonymous}
+                      </p>
+                      <h2 className="text-sm font-semibold tracking-tight text-foreground sm:text-base">
+                        {dict.profile.sendAnonymousMessage}
+                      </h2>
+                    </div>
+                  </div>
+                  <Badge variant="success" className="shrink-0">
+                    {dict.profile.anonymousEncrypted}
+                  </Badge>
+                </div>
+
+                <div className="mt-5">
+                  <SendMessageForm
+                    dict={dict}
+                    recipientUsername={user.username!}
+                    activePrompt={activePrompt}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </Reveal>
+
+        {/* ── 4. Public replies ── */}
+        <section className="mt-12">
+          <Reveal className="flex flex-col gap-2 border-b border-border/60 pb-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-[11px] font-medium text-primary-300">
+                {dict.profile.publicRepliesSubtitle}
+              </p>
+              <h2 className="mt-1 flex items-center gap-2 text-lg font-semibold tracking-tight">
+                {dict.social.publicReplies}
+                <span
+                  className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${themeStyle.accentBadge}`}
+                >
+                  {sortedReplies.length}
+                </span>
+              </h2>
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              {isAr
+                ? "ردود شاركها صاحب الملف باختياره"
+                : "Replies shared by choice"}
+            </p>
+          </Reveal>
+
+          {sortedReplies.length === 0 ? (
+            <Reveal delay={80} className="mt-5">
+              <EmptyState
+                icon={
+                  <svg
+                    className="h-5 w-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                }
+                title={dict.social.noPublicReplies}
+                description={
+                  isAr
+                    ? "كن أول من يرسل رسالة مميزة لتتم مشاركتها في هذا الملف!"
+                    : "Be the first to send a confession to be published here!"
+                }
+                action={
+                  !isOwner ? (
+                    <a
+                      href="#composer"
+                      className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-primary-300 hover:text-primary-200"
+                    >
+                      {dict.profile.sendAnonymousMessage}
+                      <span className="rtl:rotate-180">→</span>
+                    </a>
+                  ) : undefined
+                }
+              />
+            </Reveal>
+          ) : (
+            <div className="mt-5 space-y-4">
+              {sortedReplies.map((msg, replyIndex) => {
                 const isPinned = msg.id === pinnedMessageId;
                 const parsed = parsePromptAndContent(msg.content);
                 const formattedDate = msg.createdAt
                   ? new Date(msg.createdAt.toString()).toLocaleDateString(
-                      locale === "ar" ? "ar-EG" : "en-US",
+                      isAr ? "ar-EG" : "en-US",
                       { month: "short", day: "numeric" },
                     )
                   : "";
 
                 return (
-                  <div
-                    key={msg.id}
-                    className={`rounded-lg p-4 sm:p-5 space-y-3 relative bg-card border border-border ${
-                      isPinned
-                        ? "ring-2 ring-amber-400/60 bg-linear-to-b from-amber-500/5 via-card to-card shadow-md"
-                        : ""
-                    }`}
-                  >
-                    {/* Header info bar */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        {isPinned && (
-                          <div className="flex items-center gap-1.5 text-xs font-bold text-amber-500 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
-                            <span>{dict.inbox?.pinned || "مثبتة"}</span>
-                          </div>
-                        )}
-                        <span className="text-[11px] text-muted-foreground font-mono">
-                          {formattedDate}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Original anonymous message bubble */}
-                    <div
-                      className={`bg-muted/40 rounded-2xl p-4 border-s-4 shadow-2xs ${themeStyle.quoteBorder}`}
+                  <Reveal key={msg.id} delay={Math.min(replyIndex * 60, 300)}>
+                    <article
+                      className={`group relative overflow-hidden rounded-2xl border bg-card/80 backdrop-blur-sm transition-all duration-500 ease-apple hover:-translate-y-0.5 hover:shadow-oul ${
+                        isPinned
+                          ? "border-accent-400/35 shadow-oul"
+                          : "border-border/70 hover:border-primary-500/25"
+                      }`}
                     >
-                      {parsed.prompt && (
-                        <div
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold mb-2 ${themeStyle.accentBadge}`}
-                        >
-                          <span>🎯</span>
-                          <span>{parsed.prompt}</span>
-                        </div>
+                      {isPinned && (
+                        <span
+                          className="absolute inset-y-0 inset-s-0 w-0.75 bg-linear-to-b from-accent-300 to-accent-500"
+                          aria-hidden="true"
+                        />
                       )}
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground mb-1.5">
-                        <span>{dict.inbox.anonymous}</span>
-                      </div>
-                      <p className="text-sm sm:text-base text-foreground whitespace-pre-wrap leading-relaxed font-medium">
-                        &ldquo;{parsed.body}&rdquo;
-                      </p>
-                    </div>
+                      <div
+                        className="oul-hairline absolute inset-x-0 top-0 h-px"
+                        aria-hidden="true"
+                      />
 
-                    {/* Recipient's public reply bubble */}
-                    {msg.replyContent && (
-                      <div className="ps-2 sm:ps-3 space-y-2 pt-1 border-t border-border/50">
-                        <div className="flex items-center gap-2">
-                          <div className="w-5 h-5 rounded-full bg-primary-500/20 text-primary-600 dark:text-primary-400 flex items-center justify-center text-[10px] font-bold">
-                            {user.username?.[0]?.toUpperCase()}
+                      <div className="space-y-4 p-4 sm:p-5">
+                        {/* Meta */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {isPinned && (
+                              <Badge variant="accent" className="gap-1">
+                                <svg
+                                  className="h-2.5 w-2.5"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2.2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <line x1="12" y1="17" x2="12" y2="22" />
+                                  <path d="M5 17h14l-1.5-4.5A2 2 0 0 1 17 10.6V6a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v4.6a2 2 0 0 1-.5 1.9L5 17Z" />
+                                </svg>
+                                {dict.inbox.pinned}
+                              </Badge>
+                            )}
+                            {parsed.prompt && (
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium ${themeStyle.accentBadge}`}
+                              >
+                                {parsed.prompt}
+                              </span>
+                            )}
                           </div>
-                          <span className="text-xs font-bold text-primary-600 dark:text-primary-400">
-                            @{user.username}
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            •
-                          </span>
-                          <span className="text-[11px] text-muted-foreground font-medium">
-                            {dict.inbox.replied}
+                          <span className="shrink-0 font-mono text-[10px] text-subtle-foreground">
+                            {formattedDate}
                           </span>
                         </div>
-                        <p className="text-foreground/90 text-sm sm:text-base whitespace-pre-wrap leading-relaxed font-normal bg-primary-500/5 dark:bg-primary-500/10 p-3.5 rounded-2xl border border-primary-500/15">
-                          {msg.replyContent}
-                        </p>
 
-                        {/* Audio / Video attachment if present */}
-                        {msg.replyMediaUrl && (
-                          <div className="pt-2">
-                            {msg.replyMediaType?.startsWith("video/") ? (
-                              <video
-                                controls
-                                src={msg.replyMediaUrl}
-                                className="max-h-80 w-full rounded-2xl border border-border shadow-sm"
+                        {/* Anonymous quote */}
+                        <div className="relative border-s-2 border-primary-500/50 ps-4">
+                          <p className="text-[15px] font-medium leading-relaxed text-foreground sm:text-base">
+                            {parsed.body}
+                          </p>
+                          <p className="mt-2.5 flex items-center gap-1.5 text-[10px] text-subtle-foreground">
+                            <svg
+                              className="h-3 w-3"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                              <circle cx="12" cy="12" r="3" />
+                            </svg>
+                            {dict.inbox.anonymous}
+                          </p>
+                        </div>
+
+                        {/* Owner reply */}
+                        {msg.replyContent && (
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-primary-500/25 bg-primary-500/12 text-[9px] font-semibold text-primary-300">
+                                {user.username?.[0]?.toUpperCase()}
+                              </span>
+                              <span
+                                className="text-[11px] font-semibold text-primary-300"
+                                dir="ltr"
                               >
-                                <track kind="captions" />
-                              </video>
-                            ) : (
-                              <audio
-                                controls
-                                src={msg.replyMediaUrl}
-                                className="w-full h-10 rounded-xl"
-                              />
+                                @{user.username}
+                              </span>
+                              <span className="text-[10px] text-subtle-foreground">
+                                · {dict.inbox.replied}
+                              </span>
+                            </div>
+
+                            <div className="rounded-xl border border-border/60 bg-primary-500/6 p-3.5">
+                              <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-foreground/90">
+                                {msg.replyContent}
+                              </p>
+                            </div>
+
+                            {msg.replyMediaUrl && (
+                              <div>
+                                {msg.replyMediaType?.startsWith("video/") ? (
+                                  <video
+                                    controls
+                                    src={msg.replyMediaUrl}
+                                    className="max-h-80 w-full rounded-xl border border-border shadow-oul-sm"
+                                  >
+                                    <track kind="captions" />
+                                  </video>
+                                ) : (
+                                  <audio
+                                    controls
+                                    src={msg.replyMediaUrl}
+                                    className="h-10 w-full rounded-lg"
+                                  />
+                                )}
+                              </div>
                             )}
                           </div>
                         )}
-                      </div>
-                    )}
 
-                    {/* Interactive Emoji Reactions */}
-                    <div className="pt-1 flex items-center justify-between flex-wrap gap-2">
-                      <EmojiReactions
-                        messageId={msg.id}
-                        initialCounts={reactionMap[msg.id]}
-                      />
-                    </div>
-                  </div>
+                        {/* Reactions */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3">
+                          <EmojiReactions
+                            messageId={msg.id}
+                            initialCounts={reactionMap[msg.id]}
+                          />
+                        </div>
+                      </div>
+                    </article>
+                  </Reveal>
                 );
               })}
             </div>
           )}
-        </div>
+        </section>
 
-        {/* ── 5. Viral Bottom Invitation Card (only for non-owners) ── */}
+        {/* ── 5. Viral invitation ── */}
         {!isOwner && (
-          <div className="border-t border-border pt-8 pb-4 text-center space-y-3">
-            <h3 className="text-lg sm:text-xl font-extrabold text-foreground">
-              {dict.profile.getYourLinkBannerTitle}
-            </h3>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-              {dict.profile.getYourLinkBannerDesc}
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-2.5 text-sm transition-colors"
-              >
-                <span>{dict.profile.getYourLinkBtn}</span>
-              </Link>
-            </div>
-          </div>
+          <Reveal className="mt-12">
+            <section className="oul-panel relative overflow-hidden px-6 py-10 text-center sm:px-10">
+              <div className="oul-noise" aria-hidden="true" />
+              <div
+                className="pointer-events-none absolute -top-24 inset-s-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-primary-500/15 blur-2xl"
+                aria-hidden="true"
+              />
+              <div className="relative mx-auto max-w-md">
+                <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/50 px-3 py-1 font-mono text-[10px] text-muted-foreground">
+                  @{user.username}
+                  <span className="h-1 w-1 rounded-full bg-border-strong" />
+                  {isAr ? "قول" : "Oul"}
+                </span>
+                <h3 className="mt-4 text-balance text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                  {dict.profile.getYourLinkBannerTitle}
+                </h3>
+                <p className="mx-auto mt-2 max-w-sm text-pretty text-[12px] leading-relaxed text-muted-foreground">
+                  {dict.profile.getYourLinkBannerDesc}
+                </p>
+                <div className="mt-6">
+                  <Link
+                    href="/register"
+                    className="sheen inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-6 py-3 text-sm font-semibold text-white shadow-[0_16px_40px_-20px_rgba(124,58,237,0.8)] transition-all duration-200 ease-apple hover:bg-primary-500 active:scale-[0.98]"
+                  >
+                    {dict.profile.getYourLinkBtn}
+                    <svg
+                      className="h-4 w-4 rtl:rotate-180"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </Link>
+                </div>
+              </div>
+            </section>
+          </Reveal>
         )}
-      </div>
+      </main>
     </div>
   );
 }
