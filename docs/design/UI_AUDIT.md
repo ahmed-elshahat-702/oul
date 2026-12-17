@@ -1,223 +1,137 @@
-# UI Audit — قول
+# UI Audit — قول (Post-Nocturne Redesign)
 
-Comprehensive screen-by-screen analysis of the current UI, identifying generic patterns and establishing design decisions.
+> Updated December 17, 2026 · App version `0.1.0` · Design system: **Nocturne**
+
+The original audit documented a generic purple-gradient SaaS template. That redesign has shipped: the Nocturne token system (`app/globals.css`), shared UI primitives (`components/ui/`), motion primitives (`components/motion/`), landing `MessageStage`, and restyled dashboard/settings/auth/profile screens now replace the old patterns. This document tracks the **current state** and remaining polish.
 
 ---
 
 ## Landing Page (`app/page.tsx`)
 
-### Current Problems
-- Generic SaaS hero pattern: large heading + gradient text + centered CTA
-- 3 ambient glow blobs creating a generic "modern" feel
-- 6 identical feature cards with emoji icons in rounded containers
-- Every section uses `rounded-3xl` cards with `shadow-2xs`
-- Purple/pink gradient used on: brand text, CTA buttons, step badges, CTA banner, story preview
-- Announcement badge with pulsing dot — common AI pattern
-- Feature cards all have identical hover animations (`hover:-translate-y-1`)
-- "How it works" section is 3 identical cards with gradient number badges
-- Suggested prompts are 4 identical cards with emoji decorations
-- CTA banner is a full-width purple gradient rectangle
-- Footer uses glassmorphism (`backdrop-blur-md`)
+### Current State
+- Hero pairs editorial typography with an interactive typed-message `MessageStage` (story progress segments, clue/trust chips, owner reply, reactions, manual advance).
+- Signature `.oul-panel` surfaces with gradient rim, film grain, grid, aurora atmosphere, cursor glow, and scroll progress.
+- Features are a varied 12-column bento grid with meaning-bearing SVG icons and contextual mini-visuals (privacy checklist, story mockup, analytics chart).
+- "How it works" uses an editorial numbered timeline instead of identical cards; story cards section uses a 9:16 mockup; prompts run as RTL-aware marquee ribbons; closing CTA is a centered panel.
+- Header is sticky glass; footer is minimal typographic with product/account links.
 
-### Root Cause
-Every section follows the same template: badge → heading → description → grid of cards. No visual hierarchy. Everything has equal weight because everything is inside a rounded, bordered, shadowed container.
-
-### Design Decision
-1. Remove ambient glow blobs — they add nothing recognizable
-2. Make the product interaction itself the hero — show a real message being sent
-3. Reduce feature cards from 6 to 3 key differentiators, using varied layouts
-4. Replace "How it works" cards with an inline numbered list (editorial style)
-5. Remove the suggested prompts section from landing (it belongs on the profile page)
-6. Replace the giant gradient CTA banner with a typographic CTA
-7. Brand name uses solid purple, not gradient text
-8. CTA buttons use solid `bg-primary-600`, not triple gradients
-9. Reduce footer to minimal text
+### Remaining Polish
+- Keep hero motion balanced on low-end Android; verify aurora/cursor-glow performance at 360px.
+- Audit feature-grid copy density in English vs Arabic (Arabic strings are longer).
 
 ---
 
 ## Dashboard Header / Navigation (`components/dashboard-header.tsx`)
 
-### Current Problems
-- Mobile bottom nav is a floating pill (`rounded-full`) centered at bottom — very common AI pattern
-- Active indicator uses a "glow line" at the top — decorative without purpose
-- Desktop nav links use `rounded-xl` pills with `shadow-2xs` when active
-- Brand text uses gradient (`bg-linear-to-r from-primary-600 to-purple-600 bg-clip-text text-transparent`)
-- Header uses glassmorphism (`bg-card/85 backdrop-blur-xl`)
-- User avatar has a `ring-2 ring-primary-500/20` — unnecessary decoration
+### Current State
+- Sticky blurred top bar with brand mark, desktop segmented tab nav, locale switcher, avatar/settings link, and sign-out.
+- Mobile bottom dock: rounded-2xl translucent bar with three tabs, active violet tint + top indicator. No pulsing glow line.
+- Active desktop tab uses elevated background + subtle gradient underline.
 
-### Root Cause
-The navigation tries too hard to look "premium" with blur, rings, gradients, and glow effects. It should feel native and fast.
-
-### Design Decision
-1. Mobile: Use a simple bottom bar with border-top, no floating pill, no blur
-2. Active state: bold text + underline indicator, not pill background
-3. Brand text: solid color, not gradient
-4. Remove backdrop-blur from header (causes performance issues on low-end mobile)
-5. Simplify avatar — remove ring decorations
-6. Remove the glow line active indicator
+### Remaining Polish
+- Confirm safe-area padding on iOS devices with home indicator (currently uses `env(safe-area-inset-bottom)`).
+- Keep tab labels legible at 360px in Arabic.
 
 ---
 
-## Inbox Page (`app/(dashboard)/inbox/page.tsx`)
+## Inbox (`app/(dashboard)/inbox/page.tsx`, `components/inbox-client.tsx`)
 
-### Current Problems
-- Share profile banner is a heavily decorated card with ambient glow, gradient story button, glassmorphism
-- Message cards (`message-card.tsx` — 1572 lines!) are extremely complex:
-  - Each card has: avatar, trust badge pill, pinned pill, public pill, flagged pill, date with icon, copy button, star button, question prompt badge, message content, saved reply box with gradient border, reply composer, footer action bar, moderation buttons
-  - Every action is a `rounded-xl` pill button with icon
-  - Trust badges use `rounded-full` pills with colored backgrounds
-  - Reply section uses `bg-linear-to-br from-primary-500/4 to-purple-500/2`
-- The entire inbox has no visual hierarchy — every message gets the same treatment
+### Current State
+- `PageHeader` with refresh button; horizontal tab strip (All, Sent, Starred, Public, Replied, Reported) with counts, keyboard arrows, drag-to-scroll and wheel support.
+- Search input normalizes Arabic (tashkeel, alef, taa marbuta, yaa) and persists `q`/`sort`/`tab` in URL; sort dropdown supports six orders.
+- Pinned message floats to top in default newest view; unusual trust badges only (`>=70` green, `<=35` warning); flagged messages sit in destructive tint.
+- Message cards are message-first articles with accent rail, quiet inline status labels, copy/star quick actions, and viewport-aware overflow menu.
 
-### Root Cause
-Message card is over-engineered. It tries to surface every possible action and metadata simultaneously, making each card visually overwhelming.
-
-### Design Decision
-1. Message card should prioritize the MESSAGE CONTENT above all else
-2. Remove the anonymous avatar icon (the user knows it's anonymous — the whole app is anonymous)
-3. Trust badge: show only for unusual trust levels (high ≥70 or low ≤35), not for normal
-4. Hide secondary actions (report, block, delete) behind a menu button instead of always showing
-5. Reply section: use a simple indented text block, not a decorated card
-6. Pin/public badges: show as small inline text, not pills
-7. Share banner: simplify to a single-line "share link" bar
-8. Remove ambient glow from share banner
+### Remaining Polish
+- Main inbox search matches message body + reply (the Sent list also matches recipient usernames); consider debouncing for very large inboxes.
+- Verify `MessageCard` menu placement near small mobile viewports.
 
 ---
 
-## Message Card Component (`components/message-card.tsx`)
+## Message Card (`components/message-card.tsx`)
 
-### Current Problems
-- 1572 lines for a single component — too complex
-- 15+ state variables
-- Inline SVG icons repeated throughout (no icon component)
-- Every button has `rounded-xl` or `rounded-lg` pill styling
-- Colors: emerald, amber, red, purple, primary, indigo — too many accent colors per card
-- Reply composer inside the card uses `border-2 border-primary-500/30 backdrop-blur-sm shadow-md`
-- Footer action bar has 7+ buttons all visible at once
+### Current State
+- Content-first layout: `.oul-message-text`, parsed custom-prompt prefix shown as context, editorial reply block instead of gradient card.
+- Actions: copy text, star, overflow menu (report, pin/unpin, public toggle, block sender, delete), reply composer with public/private choice, media upload (audio/video/image ≤15MB), clues modal, story card modal, report/restore.
+- Trust, pinned, public, flagged states are inline icon + text.
 
-### Design Decision
-1. Keep component functionality intact but reduce visual noise
-2. Use a `...` overflow menu for secondary actions
-3. Message content gets the most visual weight — larger text, more spacing
-4. Time/date shown subtly, not with a clock icon
-5. Maximum 3 visible action buttons; rest in overflow menu
-6. Reduce border-radius from `rounded-2xl` to `rounded-lg` (14px max on cards)
-7. Reply composer: clean border, no gradient, no backdrop-blur
+### Remaining Polish
+- Reply media preview styling for audio vs video vs image (ensure consistent heights and controls).
+- Review long Arabic messages with URLs for wrapping.
 
 ---
 
 ## Send Message Form (`components/send-message-form.tsx`)
 
-### Current Problems
-- Suggested prompts are `rounded-full` pill buttons — generic
-- Quick emoji toolbar has 10 emojis in a horizontal scroll
-- Submit button uses triple gradient (`from-primary-600 via-purple-600 to-pink-600`)
-- Success state is a large celebratory card with 🎉 emoji and `zoom-in-95` animation
-- "Send Another" button uses gradient
-- Error banner uses ⚠️ emoji as icon
+### Current State
+- Suggested prompts (3 visible, shuffleable), quick emoji row, textarea with counter, privacy note, solid primary submit button.
+- Success state: animated check with "send another" button and toast confirmation; errors use inline destructive banner with SVG icon.
 
-### Design Decision
-1. Prompts: show as plain text links or a stacked list, not pills
-2. Quick emojis: keep but reduce to 6 most-used
-3. Submit button: solid `bg-primary-600`, not gradient
-4. Success state: simple inline confirmation, not a celebration card
-5. Error banner: use proper SVG icon, not emoji
+### Remaining Polish
+- Emoji strip scroll affordance in RTL on narrow screens.
+- Success confirmation uses an `animate-ping` ring — evaluate whether to replace with a calmer `.oul-signal` motif.
 
 ---
 
-## Public Profile Page (`app/(public)/[username]/page.tsx`)
+## Public Profile (`app/(public)/[username]/page.tsx`)
 
-### Current Problems
-- Avatar has animated aura ring (`blur-md`) behind it — decorative
-- Accepting messages badge is a `rounded-full` pill
-- Bio is in a `rounded-2xl` card with `backdrop-blur-xs`
-- Message form card has a gradient top bar and `shadow-xl backdrop-blur-xl`
-- Public replies section uses 💬 emoji as section icon
-- Empty state uses 📭 emoji in a `rounded-3xl border-dashed` card
-- Bottom CTA banner uses gradient background
-- All reply cards use `rounded-3xl` with `shadow-sm`
+### Current State
+- Themed `data-theme` wrapper with five themes and tokenized atmosphere.
+- Centered identity header: avatar with soft glow (not blur aura), handle, bio, presence-style indicator, member-since, public reply count, share bar.
+- Pinned prompt banner; `.oul-panel` composer for visitors; owner view shows "This is your profile" notice with Inbox/Edit Profile actions (self-messaging blocked).
+- Public replies are cards with `.oul-quote` typography, reactions, media attachments, and reactions footer.
+- Public profiles show the 30 most recent public replies with the pinned item first.
+- Owner view replaces the composer with a "your own profile" panel linking to Inbox and Settings; self-messaging is blocked server-side.
 
-### Design Decision
-1. Profile header: clean, personal feel — remove aura glow
-2. Avatar: simple ring or no ring, not glowing
-3. Remove "accepting messages" badge — the form is visible, that's enough
-4. Message form: remove gradient top bar, use a subtle border-top accent
-5. Bio: display as plain text under username, no card wrapper
-6. Public replies: use quotation marks or left-border style, not full cards
-7. Empty state: text only, no emoji, no dashed border
-8. CTA: text link, not a banner card
+### Remaining Polish
+- Presence dot is currently a static online-style indicator; real last-seen/online state is roadmap work.
+- Add theme contrast tests for all five themes (especially `minimal` on mobile).
 
 ---
 
-## Analytics Page (`app/(dashboard)/analytics/page.tsx`)
+## Analytics (`app/(dashboard)/analytics/page.tsx`)
 
-### Current Problems
-- 4 stat cards in identical layout with colored accent corners (sky, purple, emerald, amber)
-- Each card uses `bg-linear-to-br from-card via-card to-[color]/5`
-- Bar chart for 14-day visits has hover tooltips and gradient bars
-- Time-of-day distribution has progress bars with gradient fills
-- Engagement summary at bottom is another card-in-card layout
-- Section headings use 📊, 🕒, 💬 emojis
-- Everything is in `rounded-2xl` or `rounded-3xl` cards
+### Current State
+- Hero panel: 30-day visitors with animated `Counter`, "Live" badge, and a 14-day visit bar chart (`oul-bar` animation, hover value tooltips).
+- `MiniStat` tiles: unique senders (with visitor→sender conversion rate), total messages (with replied count and response rate), and additional engagement stats.
+- Time-of-day breakdown (night / morning / afternoon / evening) derived from `visitedHour` (UTC), plus peak hour.
+- All numbers use `Intl`-based formatting via `Counter` and locale-aware dates; story export produces a 9:16 canvas card.
 
-### Design Decision
-1. Show ONE primary number prominently (total messages or visitors)
-2. Reduce stat cards to 2-3 key metrics, inline or in a simple row
-3. Keep the bar chart but simplify — single color, no gradient
-4. Time-of-day: keep but simplify progress bars — single color
-5. Remove emojis from section headings — use typography weight
-6. Engagement summary: inline text stats, not a nested card
+### Remaining Polish
+- Replace remaining emoji accents inside the generated insights canvas labels with typographic/SVG marks if desired.
+- Verify chart and time-of-day labels wrap in Arabic at 360px.
 
 ---
 
-## Settings Page (`components/settings-client.tsx`)
+## Settings (`components/settings-client.tsx`)
 
-### Current Problems (deferred to component audit)
-- Settings typically use sectioned cards for each setting group
-- Expected patterns: rounded cards, toggle switches, form inputs
+### Current State
+- Tabbed settings in this order: `profile`, `username`, `filters` (word filters), `privacy`, `blocked` — using `Card`, `PageHeader`, `Badge`, field primitives, and toast feedback.
+- Avatar upload/preview/remove/restore Google; bio editor; username change with 30-day cooldown and live availability; privacy toggles; word filters; blocked senders; theme picker; custom prompt manager; push toggle + test notification; PWA install prompt.
 
-### Design Decision
-1. Use grouped sections with headings and dividers, not cards for each setting
-2. Form inputs: consistent `rounded-lg` borders
-3. Toggles: system-native style
-
----
-
-## Auth Screens (`app/(auth)/layout.tsx` + forms)
-
-### Current Problems
-- Auth layout uses gradient background (`from-primary-50 via-white to-primary-100`)
-- Auth card is centered with `rounded-2xl border shadow-lg`
-- Google sign-in button is `rounded-xl`
-- Standard form layout
-
-### Design Decision
-1. Auth background: plain white/dark, no gradient
-2. Auth card: keep but reduce shadow to `shadow-sm`
-3. Inputs: consistent `rounded-lg` (10px), not `rounded-xl` (16px)
-4. Google button: add subtle branding, keep rounded-lg
+### Remaining Polish
+- Consolidate repeated success/error copy mapping (some fallbacks remain inline).
+- Confirm all tab labels wrap cleanly in English at 360px.
 
 ---
 
-## Story Card Modal (`components/story-card-modal.tsx`)
+## Auth Screens (`app/(auth)/**`)
 
-### Design Decision
-1. Story card should have a distinctive قول visual identity
-2. Use the brand purple as an accent, not the entire background
-3. Typography-first design — the message content is the visual
-4. Consistent logo placement and branding
-5. Should be recognizable without seeing the logo
+### Current State
+- Reduced visual noise versus original gradients; standard form fields, Google sign-in button, locale switcher in root layout, toast/inline errors.
+
+### Remaining Polish
+- Verify loading/disabled states and Arabic error copy for every Neon Auth failure path.
 
 ---
 
-## Error & Empty States
+## Shared Components & Motion
 
-### Current Problems
-- 404 page uses emoji (🔍) with `text-8xl font-black`
-- Error page uses ⚠️ emoji and 🔄 emoji
-- Inbox empty state uses emojis and dashed borders
+### Current State
+- `components/ui/` primitives use semantic tokens and consistent focus rings.
+- `ConfirmDialog`, `ToastProvider`, `EmptyState`, `PageHeader` are reused across inbox/settings/analytics.
+- Motion primitives check reduced motion and pointer type; no-JS fallback keeps `.reveal` content visible.
 
-### Design Decision
-1. Error states: use proper SVG illustrations or simple typography
-2. Empty states: helpful text with clear action, no emoji decoration
-3. Loading states: subtle skeleton or spinner, not animated celebrations
+### Remaining Polish
+- Some legacy utility classes (`text-[11px]`, arbitrary spacing) remain from earlier iterations; replace opportunistically when touching those files.
+- Run a dedicated dark/light contrast sweep for muted text on `--elevated`.

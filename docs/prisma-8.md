@@ -1,4 +1,63 @@
-# Welcome to Prisma ORM!
+# Prisma 8 in this project (Oul)
+
+> App version `0.1.0` · Updated December 17, 2026
+
+This project uses **Prisma 8** with the contract workflow (`prisma` `8.0.0-rc.15`, `@prisma/orm-postgres` `8.0.0-rc.11`).
+
+## Project-specific setup
+
+- Contract: [`prisma/contract.prisma`](prisma/contract.prisma) — models `User`, `Message`, `ProfileVisit`, `BlockedFingerprint`, `WordFilter`, `Report`, plus `Account`, `Session`, `VerificationToken`.
+- Generated artifacts: `prisma/contract.json` and `prisma/contract.d.ts` (commit both).
+- Client entrypoint: [`prisma/db.ts`](prisma/db.ts) — `import { db } from "@/prisma/db"`.
+- CLI config: [`prisma.config.ts`](prisma.config.ts) — contract path, `DATABASE_URL`, and `skills.agents` targets.
+- Migrations: `migrations/` (baseline + phase 6/7 analytics/media snapshots). Never hand-edit the database.
+
+## Query style used in this repo
+
+```typescript
+import { db } from "@/prisma/db";
+
+// Find by unique field
+const user = await db.orm.public.User.where({ username }).first();
+
+// Create
+await db.orm.public.Message.create({
+  recipientId: user.id,
+  content,
+  senderFingerprint: fingerprint,
+});
+
+// Update
+await db.orm.public.Message.where({ id }).update({ status: "approved" });
+
+// Filtered list with ordering/limit
+const replies = await db.orm.public.Message.where({
+  recipientId: user.id,
+  isReplyPublic: true,
+})
+  .orderBy((m) => m.createdAt.desc())
+  .limit(30)
+  .all();
+```
+
+Notes:
+- Field names are `camelCase` in code and mapped to `snake_case` columns with `@map`.
+- Every model has an explicit `@@map("plural_snake_case")` table name.
+- `@prisma/client` is still installed for compatibility, but new code must use `db.orm.public.*` from `@/prisma/db`.
+- `updatedAt` on `Message` uses `temporal.updatedAt()`; `prisma/db.ts` imports `temporal-polyfill/full/global`.
+
+## Commands in this repo
+
+```bash
+pnpm contract:emit        # regenerate contract.json / contract.d.ts
+pnpm exec prisma db init  # create tables on a fresh database
+pnpm exec prisma db update --no-interactive  # sync an existing database (used by integration tests)
+pnpm exec prisma migration status
+```
+
+---
+
+# Prisma ORM reference
 
 Prisma ORM lets you query your database in simple, easy-to-read TypeScript. Define what your data looks like, and Prisma ORM gives you a fully typed client — with autocomplete for every table, column, and relation.
 
